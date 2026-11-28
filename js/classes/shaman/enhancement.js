@@ -214,8 +214,8 @@ export class EnhancementFight extends ShamanFight {
   }
 
   // Windfury Weapon (wowsims weapon_imbues.go RegisterWindfuryImbue, 439431): a landed main-hand swing or melee ability
-  // rolls 20%, once per 1.5 s, and two strikes follow in the same instant. The strikes are main-hand abilities: they
-  // roll Windfury Totem's proc like any, and land inside the 1.5 s they started, so never Windfury Weapon again.
+  // rolls 20%, once per 1.5 s, and two strikes follow in the same instant. The strikes never roll Windfury Totem
+  // (wowsims 36c70c7, drivers.go names 439440, EV-0008), and land inside the 1.5 s they started, so never Windfury Weapon again.
   maybeWindfury() {
     super.maybeWindfury();
     this.maybeWindfuryWeapon();
@@ -244,7 +244,6 @@ export class EnhancementFight extends ShamanFight {
     this.deal('windfuryWeapon', 'Windfury Weapon', this.landed(outcome) ? this.weaponDamage('mh', false, ap) : 0, outcome, target, { yellow: true });
     this.afterMelee(outcome, target, { hand: 'mh', yellow: true, windfuryWeapon: true, id: 'windfuryWeapon' });
     this.via = via;
-    if (this.landed(outcome)) super.maybeWindfury();
   }
 
   flametongue(target) {

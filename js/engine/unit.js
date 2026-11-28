@@ -1448,7 +1448,8 @@ export class Unit {
   }
 
   // Windfury Totem (a shaman in the raid), as wowsims 8f415b4 (WINDFURY in data/buffs.js): a landed main-hand auto or
-  // main-hand melee ability rolls it, each target's hit of one that cleaves on its own. Since hotfix push 114060
+  // main-hand melee ability rolls it, each target's hit of one that cleaves on its own; Windfury Weapon's hits and hits made
+  // with the shield never do (wowsims 36c70c7/caf7578, drivers.go NewWindfuryTotemProcTrigger, EV-0008). Since hotfix push 114060
   // (wowsims 91aeeee, core/buffs/drivers.go newWindfuryTotemStrike) the proc casts one main-hand strike, 10610, in the
   // instant of the hit that fired it: no extra swing, no attack power aura with charges, no swing timer reset.
   windfuryTotemAp() { return this.c.windfuryAp || 0; }
@@ -1504,14 +1505,15 @@ export class Unit {
       .sort((a, b) => this.geo.dist[a.i] - this.geo.dist[b.i]);
   }
 
-  // A yellow main-hand strike on the primary target. Returns the outcome.
-  strike(id, name, raw, { bonusCrit = 0, refund = 0, noWeaponProcs = false } = {}) {
+  // A yellow main-hand strike on the primary target. Returns the outcome. withShield: a hit made with the shield
+  // (Shield Slam, Shield Bash), which never rolls Windfury Totem (wowsims 36c70c7/caf7578, Spell.StrikesWithShield, EV-0008).
+  strike(id, name, raw, { bonusCrit = 0, refund = 0, noWeaponProcs = false, withShield = false } = {}) {
     const target = this.target;
     const outcome = this.rollYellow('mh', target, bonusCrit);
     this.deal(id, name, this.landed(outcome) ? raw() : 0, outcome, target, { yellow: true });
     this.afterMelee(outcome, target, { noWeaponProcs });
     if (!this.landed(outcome) && refund) this.gain(refund * REFUND_ON_MISS, 'refund');
-    if (this.landed(outcome)) this.maybeWindfury();
+    if (this.landed(outcome) && !withShield) this.maybeWindfury();
     return outcome;
   }
 }

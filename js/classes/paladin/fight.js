@@ -577,7 +577,9 @@ export class PaladinFight extends Unit {
         // applySacredArbiter, as the tooltip; EV-0117's logs show no refresh line, its TODO).
         if (this.tal.sacredArbiter && this.landed(o)) this.refreshJudgements(target);
         this.afterMelee(o, target);
-        if (this.landed(o)) this.maybeWindfury(); // logs show Holy Strike rolling Windfury Totem (wowsims 8f415b4)
+        // A landed Holy Strike rolls Windfury Totem (wowsims 8f415b4), but not a Shieldsworn one with a shield on: that
+        // strikes with the shield (SpellFlagStrikesWithShield, wowsims 36c70c7/caf7578, EV-0008); weapon procs still roll.
+        if (this.landed(o) && !(this.tal.shieldsworn && this.c.shield)) this.maybeWindfury();
         // Iron Creed: a Holy Strike with Righteous Fury up, whatever its outcome, cuts damage taken for 6 sec.
         if (this.tal.ironCreed && this.aura('righteousFury')) this.setAura('ironCreed', TALENT.ironCreed.duration);
         // Shieldsworn: a Holy Strike that lands with a shield on strikes with it: Holy Shield's damage, which can crit (no charge

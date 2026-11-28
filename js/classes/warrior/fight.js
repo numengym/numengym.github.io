@@ -744,8 +744,8 @@ export class WarriorFight extends Unit {
       }
       // Protection.
       case 'shieldSlam': {
-        // Its row requires the shield: no weapon proc hears it (wowsims 87a3086).
-        this.strike(id, ab.name, () => physicalRoll(ab, this.rng()) + 2 * this.blockValue(), { refund: cost, noWeaponProcs: true });
+        // Its row requires the shield: no weapon proc hears it (wowsims 87a3086), nor Windfury Totem (wowsims 36c70c7).
+        this.strike(id, ab.name, () => physicalRoll(ab, this.rng()) + 2 * this.blockValue(), { refund: cost, noWeaponProcs: true, withShield: true });
         break;
       }
       case 'revenge': {
@@ -805,7 +805,7 @@ export class WarriorFight extends Unit {
         break;
       }
       case 'shieldBash': {
-        this.strike(id, ab.name, () => ab.damage, { refund: cost, noWeaponProcs: true }); // as Shield Slam (wowsims 87a3086)
+        this.strike(id, ab.name, () => ab.damage, { refund: cost, noWeaponProcs: true, withShield: true }); // as Shield Slam (wowsims 87a3086, 36c70c7)
         break;
       }
       case 'berserkerRage': {
