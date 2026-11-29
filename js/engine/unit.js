@@ -1178,10 +1178,17 @@ export class Unit {
     c.schoolPower = Object.fromEntries(Object.entries(c.schoolPower || {}).map(([k, v]) => [k, v + (to.schoolPower[k] || 0) - (from.schoolPower[k] || 0)]));
     for (const k of ['ranged', 'shield', 'procs', 'uses', 'itemIds', 'sets', 'poisons', 'bsT2']) c[k] = to[k];
     this.swapped = !this.swapped;
+    // Before the pull the current health and mana move with their maximum, both ways (the player tops up before the
+    // pull); from the pull on a change in the maximum only caps the current amount (wowsims R-0060, sim/core/unit.go
+    // followMaxResource, wowsims efeeb61 / 90c41ce).
+    const hasMana = typeof this.maxMana === 'number';
+    const [health0, maxHealth0] = [this.health, this.maxHealth];
+    const [mana0, maxMana0] = hasMana ? [this.mana, this.maxMana] : [0, 0];
     this.maxHealth += delta.health || 0;
-    this.health = Math.min(this.maxHealth, this.health + Math.max(0, delta.health || 0));
     this.equipWeapons(to);
     this.onItemSwap(delta, to, from);
+    this.health = Math.min(this.maxHealth, this.started ? health0 : Math.max(0, health0 + this.maxHealth - maxHealth0));
+    if (hasMana && !this.started) this.mana = mana0 + this.maxMana - maxMana0;
     if (this.started) {
       this.resetSwings();
       this.gcdEnd = Math.max(this.gcdEnd, this.t + GCD);
