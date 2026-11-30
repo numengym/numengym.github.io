@@ -6,7 +6,9 @@
 // level 50+ explosive as of 2facf7b: Reckless Swings, Revenge above Shield Slam, Heroic Strike
 // from 20 rage above Cleave, and a pre-pull of Bloodrage, Battle Shout, Battle Stance, Retaliation and Defensive
 // Stance. Lines the trainer does not model (healthstone, defensive potion, item swaps, Retaliation, the Engineering
-// group's explosives other than the one you carry, Mortal Strike and Bloodthirst without the talent) are skipped by the rotation helper. An imported wowsims export with its own APL, or one pasted in Settings, replaces it.
+// group's explosives other than the one you carry, Mortal Strike and Bloodthirst without the talent) are skipped by the rotation helper. As of wowsims 41db2c3 and 69b290b it builds Sunder Armor to
+// 5 stacks right after the Thunder Clap refresh (above Demoralizing Shout) and fills any GCD nothing else takes with
+// Sunder, unless Shield Slam is less than 1.5 s from ready. An imported wowsims export with its own APL, or one pasted in Settings, replaces it.
 export const PROT_APL = {
 	"type": "TypeAPL",
 	"prepullActions": [
@@ -45,8 +47,9 @@ export const PROT_APL = {
 		{"action":{"castSpell":{"spellId":{"spellId":23894,"rank":4}}}},
 		{"action":{"castSpell":{"spellId":{"spellId":21553,"rank":4}}}},
 		{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":11581,"rank":6}}}},
-		{"action":{"condition":{"and":{"vals":[{"auraShouldRefresh":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11556},"maxOverlap":{"const":{"val":"6s"}}}}]}},"castSpell":{"spellId":{"spellId":11556,"rank":5}}}},
 		{"action":{"condition":{"and":{"vals":[{"auraIsInactive":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":27648}}},{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11581}}},"rhs":{"const":{"val":"6s"}}}}]}},"castSpell":{"spellId":{"spellId":11581,"rank":6}}}},
+		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11597}}},"rhs":{"const":{"val":"5"}}}},"castSpell":{"spellId":{"spellId":11597,"rank":5}}}},
+		{"action":{"condition":{"and":{"vals":[{"auraShouldRefresh":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11556},"maxOverlap":{"const":{"val":"6s"}}}}]}},"castSpell":{"spellId":{"spellId":11556,"rank":5}}}},
 		{"action":{"condition":{"and":{"vals":[{"not":{"val":{"auraIsKnown":{"auraId":{"spellId":11551,"tag":-1}}}}},{"not":{"val":{"auraIsKnown":{"auraId":{"spellId":25289,"tag":-1}}}}},{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"auraId":{"spellId":11551}}},"rhs":{"const":{"val":"10s"}}}}]}},"castSpell":{"spellId":{"spellId":11551}}}},
 		{"action":{"condition":{"and":{"vals":[{"auraIsInactive":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11574},"includeReactionTime":true}},{"or":{"vals":[{"and":{"vals":[{"not":{"val":{"variableRef":{"name":"Shield Equipped"}}}}]}},{"and":{"vals":[{"variableRef":{"name":"Shield Equipped"}},{"variableRef":{"name":"Delay Check"}}]}}]}}]}},"castSpell":{"spellId":{"spellId":11574,"rank":7}}}},
 		{"action":{"condition":{"or":{"vals":[{"cmp":{"op":"OpLt","lhs":{"auraNumStacks":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11597},"includeReactionTime":true}},"rhs":{"const":{"val":"5"}}}},{"and":{"vals":[{"variableRef":{"name":"Delay Check"}},{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"sourceUnit":{"type":"CurrentTarget"},"auraId":{"spellId":11597}}},"rhs":{"const":{"val":"10s"}}}}]}}]}},"castSpell":{"spellId":{"spellId":11597,"rank":5}}}},
@@ -55,6 +58,7 @@ export const PROT_APL = {
 		{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"90"}}}},"castSpell":{"spellId":{"spellId":2687}}}},
 		{"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":1719}}}},
 		{"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":20230}}}},
+		{"action":{"condition":{"or":{"vals":[{"not":{"val":{"variableRef":{"name":"Shield Equipped"}}}},{"variableRef":{"name":"Delay Check"}}]}},"castSpell":{"spellId":{"spellId":11597,"rank":5}}}},
 		{"hide":true,"action":{"autocastOtherCooldowns":{}}}
 	],
 	"groups": [
