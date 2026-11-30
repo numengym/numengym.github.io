@@ -562,8 +562,9 @@ Object.assign(SPECS, {
     bars: SPECS.demonology.bars,
   },
   // The feral Hybrid talents (cat and bear in one tree), on each form's build.
-  catHybrid: { ...SPECS.feralCat, build: 'Hybrid', base: 'feralCat', loadout: { ...SPECS.feralCat.loadout, talentsString: FERAL.HYBRID_TALENTS } },
-  bearHybrid: { ...SPECS.feralBear, build: 'Hybrid', base: 'feralBear', loadout: { ...SPECS.feralBear.loadout, talentsString: FERAL.HYBRID_TALENTS } },
+  // On each form's Hybrid gear set (wowsims #1256).
+  catHybrid: { ...SPECS.feralCat, build: 'Hybrid', base: 'feralCat', loadout: { ...SPECS.feralCat.loadout, items: FERAL.GEAR.catHybrid, talentsString: FERAL.HYBRID_TALENTS } },
+  bearHybrid: { ...SPECS.feralBear, build: 'Hybrid', base: 'feralBear', loadout: { ...SPECS.feralBear.loadout, items: FERAL.GEAR.bearHybrid, talentsString: FERAL.HYBRID_TALENTS } },
   // The hunter's weave build (the wowsims Melee Weave APL: shots from range, a walk in for a melee swing after each
   // Auto Shot) and the melee build (two one-handers, Aspect of the Beast, in melee all fight). wowsims 5e115e6 dropped
   // MM Weave (SV Weave's talents under another name) and BM Weave (below the BM build).
@@ -623,15 +624,13 @@ Object.assign(SPECS, {
 });
 
 // ---- enchants for the presets wowsims leaves bare -----------------------------------------------------------
-// The wowsims gear sets for these specs carry no enchants (resto on its P1 set, the Feral
-// sets, Protection Paladin, the priest's): they get the usual ones for the role, by slot (head, neck, shoulders,
+// The wowsims gear sets for these specs carry no enchants (resto on its P1 set, Protection Paladin, the priest's; the
+// Feral sets are enchanted since wowsims #1256): they get the usual ones for the role, by slot (head, neck, shoulders,
 // back, chest, wrist, hands, waist, legs, feet, rings, trinkets, main hand, off hand, ranged). Casters as wowsims'
-// Balance pre-raid set has them (Balance itself plays that set with its own enchants, wowsims a6b8a65), with the gloves of the school the build casts most; healers healing power; the cat as
-// wowsims' Feral pre-raid set, the bear the same with +25 Agility on the weapon; Protection Paladin as Protection Warrior,
+// Balance pre-raid set has them (Balance itself plays that set with its own enchants, wowsims a6b8a65), with the gloves of the school the build casts most; healers healing power; Protection Paladin as Protection Warrior,
 // with spell power for its holy threat. Only empty slots of items worn are filled.
 const CASTER = (hands, mh) => ({ 0: 2544, 1: 8218, 3: 2621, 4: 8492, 5: 7665, 6: hands, 8: 2544, 9: 8492, 14: mh });
 const HEALER = (mh) => ({ 0: 1509, 1: 8219, 3: 2621, 4: 1891, 5: 2566, 6: 2617, 8: 1509, 9: 8492, 14: mh });
-const FERAL_ENCHANTS = (mh) => ({ 0: 1508, 1: 904, 3: 7667, 4: 1891, 5: 7656, 6: 2564, 8: 1508, 9: 1887, 14: mh });
 const SHADOW_POWER = 2614;
 const HOLY_POWER = 7646;
 const SPELL_POWER = 2504;      // a one-hander
@@ -640,8 +639,6 @@ export const PRESET_ENCHANTS = {
   smite: CASTER(HOLY_POWER, SPELLBLASTING),
   holyPriest: HEALER(8212), // Mighty Healing Power on the staff
   restoDruid: HEALER(2505), // Healing Power on the one-hander
-  feralCat: FERAL_ENCHANTS(1896), catHybrid: FERAL_ENCHANTS(1896), // Superior Impact
-  feralBear: FERAL_ENCHANTS(2646), bearHybrid: FERAL_ENCHANTS(2646), // +25 Agility
   protPaladin: { 0: 2543, 1: 8218, 3: 7667, 4: 1891, 5: 8214, 6: HOLY_POWER, 8: 2543, 9: 1887, 14: SPELL_POWER, 15: 1886 },
 };
 // A gear list with those enchants in its empty slots.

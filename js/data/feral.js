@@ -65,6 +65,10 @@ export const HOWLING_IDOL = { id: 272427, cd: 0.5 };
 // Enrage's periodic rage, in the row's tenths of rage: 1 more rage each tick. As wowsims 3b79b02 (PR #970,
 // druid/enrage.go and item_idols.go).
 export const ENRAGED_IDOL = { id: 272428, perTick: 1 };
+// Idol of the Dream (220606, equip 446212 Improved Rip): Rip lasts 2 s longer (a flat 2000 ms duration modifier on
+// Rip's class mask), one more 2 s tick at the same damage; Rake is untouched. As wowsims sim/druid/items.go (in the
+// Feral presets since #1256).
+export const IMPROVED_RIP_IDOL = { id: 220606, duration: 2 };
 // Idol of Ferocity (22397, equip 27851): Claw and Rake cost 2 less energy; Idol of Brutality (23198, equip 28855):
 // Maul and Swipe 2 less rage (its -20 in the row's tenths of rage). Flat cost modifiers on their class masks (Claw and
 // Rake 4096, Maul and Swipe 2048), as wowsims 944f2ac (PR #972, druid/item_idols.go).
@@ -178,31 +182,45 @@ export const METER_NAMES = {};
 export const METER_ICONS = {};
 export const THREAT_NAMES = {};
 
-// The wowsims gear sets (ui/specs/druid/feralcat/gear_sets/default.gear.json, feralbear/gear_sets/default.gear.json).
-// Boots as wowsims 462dbef (class quest rewards keep their quests' classes): cat Swiftwalker Boots 12553, bear
-// Marshal's Dragonhide Boots 16459, where both wore the rogue's Dunestalker's Boots 20715.
+// The wowsims gear sets of PR #1256 (b138f08, "Feral presets"), enchanted there: Cat (feralcat/gear_sets/cat.gear.siml,
+// Feralheart and Timbermaw leather, The Unstoppable Force, Idol of the Dream), Bear (feralbear/gear_sets/bear.gear.siml,
+// Feralheart tanking leather, Unyielding Maul with Weapon Recovery, Idol of Brutality) and each form's Hybrid set
+// (hybrid.gear.siml: the bear leather with Don Julio's Band, Glimmering Mithril Insignia and Adaptive Combat Assistant;
+// the cat's The Unstoppable Force and Idol of Ferocity, the bear's the Maul and Idol of Brutality).
+const FERALHEART_TANK = [
+  { id: 226801, enchant: 1507 }, { id: 19491, enchant: 904 }, { id: 226798, enchant: 2488 }, { id: 272415, enchant: 1889 },
+  { id: 226804, enchant: 8490 }, { id: 226796, enchant: 1886 }, { id: 13258, randomSuffix: 13015, enchant: 8490 }, { id: 272396 },
+  { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 19325 }, { id: 260216 }, { id: 10418 }, { id: 272437 },
+];
 export const GEAR = {
   cat: [
-    { id: 279253 }, { id: 18404 }, { id: 272105 }, { id: 18511 }, { id: 252483 }, { id: 19587 }, { id: 19049 }, { id: 272396 },
-    { id: 15065 }, { id: 12553 }, { id: 19325 }, { id: 275981 }, { id: 19120 }, {}, { id: 21188 }, {}, { id: 272427 },
+    { id: 226792, enchant: 1508 }, { id: 19491, enchant: 904 }, { id: 226790, enchant: 2488 }, { id: 13340, enchant: 7667 },
+    { id: 252484, enchant: 1891 }, { id: 226788, enchant: 7656 }, { id: 19049, enchant: 8206 }, { id: 272396 },
+    { id: 15065, enchant: 1508 }, { id: 226794, enchant: 1887 }, { id: 19325 }, { id: 272408 }, { id: 13965 }, { id: 280065 },
+    { id: 19323, enchant: 1896 }, {}, { id: 220606 },
   ],
   bear: [
-    { id: 252485 }, { id: 19491 }, { id: 271955 }, { id: 18511 }, { id: 252483 }, { id: 272754 }, { id: 19049 }, { id: 272396 },
-    { id: 22749 }, { id: 16459 }, { id: 21202 }, { id: 18879 }, { id: 17904 }, { id: 19120 }, { id: 272848 }, {}, {},
+    { id: 226801, enchant: 1507 }, { id: 275736, enchant: 856 }, { id: 226798, enchant: 2488 }, { id: 272415, enchant: 1889 },
+    { id: 226804, enchant: 8490 }, { id: 226796, enchant: 1886 }, { id: 13258, randomSuffix: 13015, enchant: 8490 }, { id: 287040 },
+    { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 15855 }, { id: 260216 }, { id: 10418 }, { id: 14557 },
+    { id: 18531, enchant: 8721 }, {}, { id: 23198 },
   ],
+  catHybrid: [...FERALHEART_TANK, { id: 19323, enchant: 1896 }, {}, { id: 22397 }],
+  bearHybrid: [...FERALHEART_TANK, { id: 18531, enchant: 8721 }, {}, { id: 23198 }],
 };
 
-// The wowsims default consumables. Cat: the potion slot is the Major Mana Potion (for Shifting Power), Demonic Rune.
-// Bear: the Mighty Rage Potion. Not modelled: a second explosive (Goblin Sapper Charge), the defensive potion and the
-// Major Healthstone.
+// The wowsims default consumables (#1256). Cat: the potion slot is the Major Mana Potion (for Shifting Power), Demonic
+// Rune. Bear: the Mighty Rage Potion; its explosive is the Goblin Sapper Charge its list uses. Not modelled: a second
+// explosive (the cat's Goblin Sapper Charge, the bear's E-Z-Thro Dark Bomb), the cat's offensive potion, the defensive
+// potion and the Major Healthstone.
 export const CONSUMABLES = {
   cat: {
     flaskId: 274274, foodId: 250072, conjuredId: 12662, explosiveId: 260817, mhImbueId: 12643, resourcePotId: 13444,
-    elixirIds: [250328, 250329, 250341, 250351], extraIds: [12460, 8412], // no Elixir of Sages since wowsims #1185
+    elixirIds: [13452, 250329, 250341, 9088, 247755, 13454, 6373], extraIds: [12460, 8412, 12451, 21151, 12217],
   },
   bear: {
-    flaskId: 274275, foodId: 21023, mhImbueId: 18262, offensivePotId: 13442, explosiveId: 10646,
-    elixirIds: [9088, 250351, 250328, 250329], extraIds: [12460, 8411], // no Greater Defense or Stamina scroll since #1185
+    flaskId: 13510, foodId: 250068, mhImbueId: 12643, offensivePotId: 13442, explosiveId: 10646,
+    elixirIds: [9088, 13452, 250329, 247755, 13454, 6373], extraIds: [12460, 8411, 21151, 12451, 12217],
   },
 };
 // Raid buffs and debuffs as the presets have them; your own Leader of the Pack is on. Rend and Tear assumes another

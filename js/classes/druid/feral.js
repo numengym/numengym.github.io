@@ -4,7 +4,7 @@
 // resource (Shifting Power, Innervate, the mana potion). Formulas follow wowsims/forever sim/druid/*.go.
 import {
   ABILITIES, AURAS, BEAR_GCD, CAT_GCD, CLEARCASTING, ENERGY, ENRAGE, FEROCITY_ENERGY, FEROCITY_RAGE, FORMS, GENESIS,
-  COST_IDOLS, ENRAGED_IDOL, HOWLING_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
+  COST_IDOLS, ENRAGED_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
 } from '../../data/feral.js';
 import { MANA } from '../../data/class-stats.js';
 import { DAMAGE_TAKEN_RAGE, PLAYER_LEVEL, RAGE, THREAT } from '../../data/warrior.js';
@@ -78,6 +78,7 @@ export class FeralFight extends Unit {
     this.idolCd = (sheet.itemIds || []).includes(HOWLING_IDOL.id) ? HOWLING_IDOL.cd : 0;
     this.enrageTick = ENRAGE.perSec + ((sheet.itemIds || []).includes(ENRAGED_IDOL.id) ? ENRAGED_IDOL.perTick : 0);
     this.costIdols = COST_IDOLS.filter((x) => (sheet.itemIds || []).includes(x.id));
+    this.ripIdolTicks = (sheet.itemIds || []).includes(IMPROVED_RIP_IDOL.id) ? IMPROVED_RIP_IDOL.duration / ABILITIES.rip.period : 0;
     this.setAura(this.form === 'cat' ? 'catForm' : 'bearForm', Infinity);
     if (this.form === 'cat') this.setAura('poised', Infinity); // Poised: full energy out of combat at the pull
     Object.assign(this.review, { energyWasted: 0, cpWasted: 0, rageWasted: 0, ripDown: 0, rageFromDamage: 0, mauls: 0 });
@@ -583,7 +584,7 @@ export class FeralFight extends Unit {
         const o = this.rollYellow('mh', target, -1000);
         if (!this.landed(o)) { this.record(id, ab.name, 0, o, target.i); this.refund(cost); this.afterMelee(o, target, { yellow: true, id }); break; }
         const points = this.cp;
-        this.bleed(target, 'rip', ab.ticks, ab.period, () => ab.tick + ab.perPoint * points + ab.apPerPoint * Math.min(points, ab.maxApPoints) * this.ap());
+        this.bleed(target, 'rip', ab.ticks + this.ripIdolTicks, ab.period, () => ab.tick + ab.perPoint * points + ab.apPerPoint * Math.min(points, ab.maxApPoints) * this.ap());
         this.spendCombo();
         this.afterMelee(o, target, { yellow: true, id });
         this.maybeWindfury(); // the landed cast rolls Windfury Totem (wowsims 8f415b4)

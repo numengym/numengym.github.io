@@ -8,7 +8,7 @@ for (const [id, ab] of Object.entries(ABILITIES)) if (ab.spellId) SPELLS[ab.spel
 for (const r of Object.values(RACIALS)) if (r.active && r.active.spellId) SPELLS[r.active.spellId] = 'racial';
 SPELLS[1238073] = 'primalBite'; // Primal Bite's rank 4 before hotfix 113531, in rotations made before it
 
-const AURAS = { 768: 'catForm', 9634: 'bearForm', 16870: 'clearcasting', 1328827: 'poised', 5229: 'enrage', 29166: 'innervate' };
+const AURAS = { 768: 'catForm', 9634: 'bearForm', 16870: 'clearcasting', 1328827: 'poised', 5229: 'enrage', 29166: 'innervate', 22812: 'barkskin' };
 for (const r of Object.values(RACIALS)) if (r.active && r.active.spellId) AURAS[r.active.spellId] = 'racial';
 const TALENTS = {
   1322605: 'shiftingPower', 407995: 'primalBite', 1238070: 'primalBite', 1328617: 'lacerate', 1235827: 'lacerate', 1328613: 'predatoryDiscipline',
@@ -52,6 +52,9 @@ function excessEnergy(ev) {
   }
   return powerAt(f, st, dt) - keep;
 }
+
+const FEROCITY_IDOL_AURA = 27851;
+const wearsFerocityIdol = (f) => (f.costIdols || []).some((x) => x.id === 22397);
 
 export const FERAL_APL_HOOKS = {
   strictTiming: true,
@@ -105,10 +108,16 @@ export const FERAL_APL_HOOKS = {
     }
     return undefined;
   },
-  // Judgement of Wisdom: the raid's, on every target when you have it.
+  // Judgement of Wisdom: the raid's, on every target when you have it. Idol of Ferocity's equip aura (27851), known
+  // and up while the idol is worn (the cat APL's Ferocity Hybrid tuning, wowsims #1256).
   known(ev, sid) {
     if (sid === 20355) return !!ev.f.c.jow;
+    if (sid === FEROCITY_IDOL_AURA) return wearsFerocityIdol(ev.f);
     return undefined;
+  },
+  aura(ev, sid) {
+    if (sid === FEROCITY_IDOL_AURA && wearsFerocityIdol(ev.f)) return { active: true, remaining: Infinity, stacks: 1 };
+    return null;
   },
   // Your bleeds on the target: Rake, Rip, Lacerate (with its stacks); Demoralizing Roar or Shout (anyone's) and the
   // raid's Judgement of Wisdom.
