@@ -79,7 +79,14 @@ export class ShamanFight extends CasterFight {
 
   // ---- spell stats -----------------------------------------------------------------------------------
 
+  // Blood Fury: 10% more spell damage and healing, each school's included (wowsims 20572 racials.go, db94c39/EV-0238),
+  // on the whole of it, Mental Quickness' share too (a stat dependency the multiplier follows).
   spellPower(school) {
+    const sp = this.baseSpellPower(school);
+    const r = this.racialActive();
+    return r && r.apMult ? sp * r.apMult : sp;
+  }
+  baseSpellPower(school) {
     return (this.c.spellPower || 0) + ((this.c.schoolPower || {})[school] || 0) + this.tempStats().spellPower;
   }
 

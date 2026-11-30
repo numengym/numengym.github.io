@@ -65,7 +65,7 @@ export class WarlockFight extends CasterFight {
 
   // ---- stats ---------------------------------------------------------------------------------------------
 
-  // Demonic Knowledge with a demon out; Blood Fury raises spell damage too.
+  // Demonic Knowledge with a demon out; Blood Fury raises spell damage too, each school's included (wowsims db94c39, EV-0238).
   spellPower(school) {
     let sp = (this.c.spellPower || 0) + ((this.c.schoolPower || {})[school] || 0) + this.tempStats().spellPower;
     if (this.petOut) sp += 60 * (TALENT.demonicKnowledge.spellPowerPerLevel[this.tal.demonicKnowledge] || 0);

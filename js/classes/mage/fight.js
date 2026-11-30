@@ -75,6 +75,10 @@ export class MageFight extends CasterFight {
     let sp = (this.c.spellPower || 0) + own + this.tempStats().spellPower;
     const charges = this.aura('arcaneCharges');
     if (charges) sp += ARCANE_CHARGES.intShare * this.intellect() * charges.stacks; // every magic school
+    // Blood Fury: 10% more spell damage, each school's included (wowsims 20572 racials.go, db94c39/EV-0238); Arcane
+    // Wrath's share of maximum mana is that spell's own bonus (arcane_wrath.go BonusSpellDamage), not raised by it.
+    const r = this.racialActive();
+    if (r && r.apMult) sp *= r.apMult;
     if (id === 'arcaneWrath') sp += ABILITIES.arcaneWrath.manaShare * this.maxMana;
     return sp;
   }

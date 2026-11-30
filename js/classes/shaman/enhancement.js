@@ -46,7 +46,7 @@ export class EnhancementFight extends ShamanFight {
   // ---- stats ---------------------------------------------------------------------------------------
 
   // Mental Quickness: spell damage from Intellect.
-  spellPower(school) { return super.spellPower(school) + this.intellect() * (TALENT.mentalQuickness.spPerInt[this.tal.mentalQuickness] || 0); }
+  baseSpellPower(school) { return super.baseSpellPower(school) + this.intellect() * (TALENT.mentalQuickness.spPerInt[this.tal.mentalQuickness] || 0); }
 
   // Your own Strength of Earth Totem.
   tempStats() {

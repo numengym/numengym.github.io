@@ -5293,7 +5293,7 @@ function effectText(fx) {
 function racialText(r) {
   if (!r) return 'Your race has no offensive racial.';
   const parts = [];
-  if (r.apMult) parts.push(`+${pctText(r.apMult - 1)} attack power`);
+  if (r.apMult) parts.push(`+${pctText(r.apMult - 1)} attack power and spell damage`);
   if (r.hasteMult) parts.push(`+${pctText(r.hasteMult - 1)} attack speed`);
   if (r.critPct) parts.push(`+${r.critPct}% crit`);
   if (r.costPct) parts.push(`abilities cost ${-r.costPct}% less rage`);
