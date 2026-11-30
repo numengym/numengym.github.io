@@ -483,9 +483,9 @@ export class Unit {
     return dmg;
   }
 
-  // Spell pushback: a hit while you cast delays the cast, 1 sec for the first hit and 0.2 sec less for each after; a
-  // hit while you channel cuts 25% of the channel's full length off it. pushbackResist(c): the share the class's
-  // talents and auras take off (wowsims/forever spell modifier 9, "pushback": they add up, to all of it at most); a
+  // Spell pushback: a hit while you cast delays the cast, 1 sec for the first hit and 0.2 sec less for each after, down
+  // to 0.2 sec; a hit while you channel cuts 25% of the channel's full length off it. pushbackResist(c): the share the
+  // class's talents and auras take off (wowsims/forever spell modifier 9, "pushback": they add up, to all of it at most); a
   // priest's Focused Casting (Martyrdom) takes it all.
   pushBack(c) {
     if (c.end <= this.t) return;
@@ -504,8 +504,13 @@ export class Unit {
       });
       return;
     }
+    // A hardcast: the first push moves it 1.0 sec, each later one 0.2 sec less down to 0.2 sec (0.8, 0.6, 0.4, then 0.2
+    // for every hit after), and no push leaves more than the full cast time to go (wowsims 5e8798f sim/core/cast.go
+    // Hardcast.pushBack, SpellPushbackFirst / SpellPushbackStep, EV-0240).
+    const castTime = (c.castTime ||= c.end - c.start); // the full cast time, kept from the first hit
+    const step = Math.max(0.2, 1 - 0.2 * (c.pushes || 0));
     c.pushes = (c.pushes || 0) + 1;
-    const d = Math.max(0, 1.2 - 0.2 * c.pushes) * (1 - resist);
+    const d = Math.min(step, this.t + castTime - c.end) * (1 - resist);
     if (d <= 0) return;
     c.end += d;
     this.schedule(c.end, () => this.finishCast(c));
