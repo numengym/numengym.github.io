@@ -318,7 +318,8 @@ export class MageFight extends CasterFight {
     if (id === 'arcaneMissiles') this.rollClearcasting('arcaneMissilesChannel');
     // A Blizzard cast rolls it once as the channel starts, however many enemies stand in the area, after the cast spent
     // Clearcasting; its ticks are procs the talent's row cannot proc from, so they never roll (wowsims 4a77492 / 539ce26,
-    // talents_arcane.go 'Arcane Concentration - Cast Trigger', EV-0116).
+    // talents_arcane.go 'Arcane Concentration - Cast Trigger', EV-0116). That roll takes the spell level share
+    // (wowsims 5781a85, core.SpellLevelShare): rank 6 (10187) is spell level 60, so it keeps the full chance here.
     if (id === 'blizzard') this.rollClearcasting('blizzardCast');
     const c = { id, start: this.t, end: this.t + period * ab.ticks, channel: true, resets: false };
     this.casting = c;
