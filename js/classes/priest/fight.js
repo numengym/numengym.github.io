@@ -6,6 +6,7 @@ import { ABILITIES, AURAS, POWER_IN_LIGHT, REVELATION, SPELL_CRIT_BONUS, SPELL_M
 import { MANA } from '../../data/class-stats.js';
 import { RATING } from '../../data/warrior.js';
 import { CasterFight } from '../caster.js';
+import { DB } from '../../data/db.js';
 import { RACES } from '../../data/warrior.js';
 
 // Twilight Focus (wowsims/forever 14913): a priest's spells are pushed back 23/47/70% less. Martyrdom (14531): a crit
@@ -17,6 +18,12 @@ const IMPROVED_HEALING = new Set(['heal', 'greaterHeal', 'prayerOfMending']);
 const AGILE_HEALS = new Set(['renew', 'powerWordShield', 'dispelMagic', 'abolishDisease', 'prayerOfMending']);
 const LITANY_HEALS = new Set(['flashHeal', 'heal', 'greaterHeal', 'renew', 'prayerOfHealing', 'prayerOfMending']);
 const SPIRITUAL_DIRECT = new Set(['flashHeal', 'heal', 'greaterHeal', 'prayerOfHealing', 'prayerOfMending']);
+// A recorded hit's spell is Shadow: one of yours, an item's proc (proc:<spell id>, its school mask) or Touch of the Grave.
+const shadowSpell = (id) => {
+  if (id === 'touchOfTheGrave') return true;
+  if (typeof id === 'string' && id.startsWith('proc:')) { const sp = DB.spells[id.slice(5)]; return !!sp && ((sp.sc || 0) & 32) !== 0; }
+  return !!ABILITIES[id] && ABILITIES[id].school === 'shadow';
+};
 const HOLY_REACH = new Set(['smite', 'smiteR5', 'holyFire', 'holyFireR5']);
 
 export class PriestFight extends CasterFight {
@@ -189,12 +196,15 @@ export class PriestFight extends CasterFight {
     if (this.lastHeal && this.lastHeal !== id && this.tal.litanyOfLight) this.addMana(h.cost * TALENT.litanyOfLight.refund[this.tal.litanyOfLight], 'Litany of Light');
     this.lastHeal = id;
   }
-  // A direct heal: Holy Specialization's crit, Inner Focus's, Spiritual Healing.
+  // A direct heal: Holy Specialization's crit, Inner Focus's, Spiritual Healing; Prayer of Mending's heal also takes
+  // Twin Disciplines, times Spiritual Healing (wowsims 216650d, sim/priest/prayer_of_mending.go: the heal's class flag).
   healMods(id) {
     const t = this.tal;
+    let mult = SPIRITUAL_DIRECT.has(id) ? 1 + (TALENT.spiritualHealing.heal[t.spiritualHealing] || 0) : 1;
+    if (id === 'prayerOfMending') mult *= 1 + (TALENT.twinDisciplines.dmg[t.twinDisciplines] || 0);
     return {
       critPct: (TALENT.holySpecialization.critPct[t.holySpecialization] || 0) + (this.healFocusAt === this.t ? ABILITIES.innerFocus.critPct : 0),
-      mult: SPIRITUAL_DIRECT.has(id) ? 1 + (TALENT.spiritualHealing.heal[t.spiritualHealing] || 0) : 1,
+      mult,
     };
   }
   hotMult(id) {
@@ -450,11 +460,11 @@ export class PriestFight extends CasterFight {
     }
   }
 
-  // Vampiric Embrace on the target: your Shadow damage to it heals you for a share.
+  // Vampiric Embrace on the target: your Shadow damage to it heals you for a share: every Shadow spell, racials and
+  // item procs included, never the wand's Shoot (wowsims 216650d/39e826f, sim/priest/vampiric_embrace.go, EV-0242).
   record(id, name, dmg, outcome, i = 0, ...rest) {
     super.record(id, name, dmg, outcome, i, ...rest);
-    const ab = ABILITIES[id];
-    if (dmg > 0 && ab && ab.school === 'shadow' && this.own(this.targets[i]).veEnd > this.t) this.selfHeal(dmg * ABILITIES.vampiricEmbrace.heal);
+    if (dmg > 0 && id !== 'wand' && this.own(this.targets[i]).veEnd > this.t && shadowSpell(id)) this.selfHeal(dmg * ABILITIES.vampiricEmbrace.heal);
   }
   // Holy Nova and Shadowguard's strikes cause no threat.
   threatOf(key, amount) { return key === 'holyNova' || key === 'shadowguard' ? 0 : super.threatOf(key, amount); }

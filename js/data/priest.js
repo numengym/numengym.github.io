@@ -39,7 +39,7 @@ export const TALENT = {
   spiritualHealing: { heal: curve(0.03, 0.07, 0.1) },           // 14898: your heals, not Power Word: Shield
   spellWarding: { taken: steps(0.1, 5) },                       // 27900: spell damage taken
   holyReach: { range: curve(0.1, 0.2) },                        // 27789: Smite's and Holy Fire's range
-  twinDisciplines: { dmg: steps(0.05, 5) },                     // 1225132: Shadow Word: Pain, Mind Flay, Devouring Plague, Shadow Word: Death
+  twinDisciplines: { dmg: steps(0.05, 5) },                     // 1225132: Shadow Word: Pain, Mind Flay, Devouring Plague, Shadow Word: Death; Prayer of Mending's heal (wowsims 216650d)
   mentalStrength: { int: steps(0.1, 5) },                       // 18551: Intellect
   mentalAgility: { cost: steps(0.1, 3) },                       // 14520: instant spells
   meditation: { casting: steps(0.5, 3) },                       // 14521: regen while casting
@@ -205,7 +205,7 @@ export const TALENT_EFFECTS = {
   holyReach: (p) => `Smite and Holy Fire reach ${pct(T.holyReach.range[p])} further.`,
   prayerOfMending: () => 'Learn Prayer of Mending: a heal that jumps through your group, 5 heals in all.',
   holyBinding: () => 'Your Flash Heal on someone else heals you for 50% as much.',
-  twinDisciplines: (p) => `Shadow Word: Pain, Mind Flay, Devouring Plague and Shadow Word: Death deal ${pct(T.twinDisciplines.dmg[p])} more damage.`,
+  twinDisciplines: (p) => `Shadow Word: Pain, Mind Flay, Devouring Plague and Shadow Word: Death deal ${pct(T.twinDisciplines.dmg[p])} more damage, and Prayer of Mending heals ${pct(T.twinDisciplines.dmg[p])} more.`,
   mentalStrength: (p) => `+${pct(T.mentalStrength.int[p])} Intellect.`,
   mentalAgility: (p) => `Your instant spells cost ${pct(T.mentalAgility.cost[p])} less mana.`,
   innerFocus: () => 'Learn Inner Focus: your next spell is free and crits 25% more.',
