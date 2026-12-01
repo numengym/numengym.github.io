@@ -18,6 +18,11 @@ const group = (name, condition) => ({ action: { groupReference: { groupName: nam
 // A pre-pull cast landing as the fight starts (its cast time before, as wowsims times it), or one at a fixed time.
 const precast = (id) => ({ action: { castSpell: S(id) }, doAtValue: { math: { op: 'OpMul', lhs: { math: { op: 'OpAdd', lhs: { spellCastTime: S(id) }, rhs: { spellTravelTime: S(id) } } }, rhs: c('-0.9') } } });
 const at = (id, when) => ({ action: { castSpell: S(id) }, doAtValue: c(when) });
+// Headmaster's Charge (13937) used with the first pre-pull cast, listed before it (wowsims b45e7bb): no GCD, so the
+// opener keeps its timing and the staff's Intellect (18264) is up for the pre-pull cast.
+const STAFF = 13937;
+const staffWith = (first) => ({ action: { castSpell: { spellId: { itemId: STAFF } } }, doAtValue: first.doAtValue });
+const withStaff = (...rows) => [staffWith(rows[0]), ...rows];
 
 // The trainer's top ranks, as every wowsims build casts them since wowsims 3a3abfa (#1166).
 const SHADOW_BOLT = 11661;
@@ -107,7 +112,7 @@ export const AFFLICTION_APL = {
     waitingCosts('Eureka', { spellId: EUREKA }),
     waitingCosts('Blood Fury', { spellId: BLOOD_FURY }),
   ],
-  prepullActions: [precast(SHADOW_BOLT)],
+  prepullActions: withStaff(precast(SHADOW_BOLT)),
   groups: [{
     name: 'Cooldowns',
     actions: [
@@ -139,7 +144,7 @@ export const AFFLICTION_APL = {
 // with Searing Pain in its last 15 s, Soul Fire on Decimation while it lands in time, Death Coil at the end, Life Tap
 // below 35% mana, Searing Pain, Life Tap.
 export const DEMONOLOGY_APL = {
-  prepullActions: [precast(SOUL_FIRE), at(IMMOLATE, '-0.1s')],
+  prepullActions: withStaff(precast(SOUL_FIRE), at(IMMOLATE, '-0.1s')),
   groups: [demoCooldowns(SEARING_PAIN, '15s')],
   priorityList: [
     { action: { autocastOtherCooldowns: {} } },
@@ -164,7 +169,7 @@ export const DEMONOLOGY_APL = {
 // its last 15 s, Searing Pain and Death Coil at the end, Life Tap below 35% mana, Immolate before it falls off, Incinerate,
 // Life Tap.
 export const DESTRUCTION_APL = {
-  prepullActions: [precast(SOUL_FIRE), at(IMMOLATE, '-0.1s')],
+  prepullActions: withStaff(precast(SOUL_FIRE), at(IMMOLATE, '-0.1s')),
   groups: [doomCooldowns(FROZEN_HEART, [
     cast(IMMOLATE, and(doomLast('15s'), cmp({ dotRemainingTime: S(IMMOLATE) }, 'OpLt', { spellCastTime: S(INCINERATE) }))),
     cast(INCINERATE, doomLast('15s')),
@@ -193,6 +198,8 @@ export const DESTRUCTION_APL = {
 // Tap. The sim weighs each damage over time against Shadow Bolt's damage per cast time; on one target with this gear
 // they all win, so they are cast whenever they are down and will tick out.
 export const SM_RUIN_APL = {
+  // wowsims b45e7bb: a pre-pull holding only the staff, at -1.5 s.
+  prepullActions: [{ action: { castSpell: { spellId: { itemId: STAFF } } }, doAtValue: c('-1.5s') }],
   priorityList: [
     { action: { autocastOtherCooldowns: {} } },
     cast(ELEMENTS, not(onTarget(ELEMENTS))),
@@ -214,7 +221,7 @@ export const SM_RUIN_APL = {
 // Immolate while they tick out, the cooldowns (above) around Doom, Searing Pain and Death Coil at the end, Shadow Bolt,
 // Life Tap. (Its Shadow Bolt on Revelation is left out: the trainer has no Revelation.)
 export const DEMO_SHADOW_BRAND_APL = {
-  prepullActions: [precast(SHADOW_BOLT), at(CORRUPTION, '-0.1s')],
+  prepullActions: withStaff(precast(SHADOW_BOLT), at(CORRUPTION, '-0.1s')),
   groups: [demoCooldowns(SHADOW_BOLT, '15s')],
   priorityList: [
     { action: { autocastOtherCooldowns: {} } },

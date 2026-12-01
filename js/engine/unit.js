@@ -13,6 +13,9 @@ import { POTION_ACTIONS } from '../data/potion-classes.js';
 import { THREAT_TALENTS } from '../data/threat-talents.js';
 import { Encounter, SUNDER, raidOf } from './target.js';
 
+// A party item's buff spell and the party buff (js/data/buffs.js) of its wowsims category (items_party.go).
+const PARTY_BUFF_OF_SPELL = { 18264: 'headmastersCharge' };
+
 export const GCD = 1.5;
 const SWAP_LOCKOUT = 30; // seconds a use effect you just equipped waits (sim/core/item_swaps.go RegisterActive)
 const DUAL_WIELD_MISS = 0.19;
@@ -1047,6 +1050,11 @@ export class Unit {
           }
           default: break;
         }
+      } else if (e.t === 'E_APPLY_AREA_AURA_PARTY' && e.a === 'A_MOD_STAT' && e.m === 3) {
+        // A party item's use puts the party buff's own copy on the wearer (Headmaster's Charge 13937: 18264, 20
+        // Intellect; wowsims sim/common/forever/items_party.go registerPartyItemUse). It joins the party buff's
+        // category, so with that buff ticked in the settings the wearer's copy adds nothing.
+        if (!(PARTY_BUFF_OF_SPELL[fx.b] && (this.c.partyBuffs || []).includes(PARTY_BUFF_OF_SPELL[fx.b]))) stats.int = (stats.int || 0) + bp;
       } else if (e.t === 'E_TRIGGER_SPELL' && e.tr) {
         this.applyEffect({ b: e.tr }, key + ':stack', label, icon, this.t + duration);
       } else if (e.t === 'E_ADD_EXTRA_ATTACKS') {

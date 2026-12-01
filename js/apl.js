@@ -98,7 +98,12 @@ class Evaluation {
   resolve(spell) {
     if (!spell) return null;
     if (spell.spellId) return this.k.spells[spell.spellId] || null;
-    if (spell.itemId) return this.items[spell.itemId] || null;
+    // An item the class does not name: the weapon in hand when it is that item, so a caster's pre-pull Headmaster's
+    // Charge (13937, wowsims b45e7bb) uses the staff, and a row naming a weapon you do not hold is left out.
+    if (spell.itemId) {
+      const w = this.f.c && this.f.c.uses && this.f.c.uses.weapon;
+      return this.items[spell.itemId] || (w && w.id === spell.itemId ? 'weapon' : null);
+    }
     if (spell.otherId) return (this.k.other || {})[spell.otherId] || null;
     return null;
   }

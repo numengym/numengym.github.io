@@ -404,6 +404,8 @@ export function computeSheet(loadout, opts = {}) {
     variant: loadout.variant || null, // a class played another way (the Feral druid: classes/index.js)
     form: loadout.form || null, // the form a Feral druid fights in: cat or bear
     classOptions: loadout.classOptions || null, // a class's own settings wowsims has (the warlock's demon)
+    // The party buffs ticked, by key: a party item's own use adds nothing beside its party buff (unit.js applyEffect).
+    partyBuffs: Object.keys(loadout.partyBuffs || {}).filter((k) => effectLevel(loadout.partyBuffs[k])),
     talents: loadout.talentsString ?? DEFAULT_TALENTS, // '' is a build with no talents (Reset in the Talents tab)
     str: Math.round(str),
     agi: Math.round(agi),
