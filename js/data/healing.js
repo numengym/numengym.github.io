@@ -20,8 +20,10 @@ export const HEALS = {
   greaterHeal: { cls: P, school: 'holy', name: 'Greater Heal', spellId: 25314, icon: 'spell_holy_greaterheal', key: '1', cost: 710, castTime: 3, base: 1960, variance: 0.1096, coef: 0.857, desc: 'A slow, large heal: 1960 plus 85.7% of your healing power. 3 sec cast.' },
   // 10917 (Rank 7): 1.5 sec, 380 mana, 825 + 4.2 x 4 levels, 42.9%.
   flashHeal: { cls: P, school: 'holy', name: 'Flash Heal', spellId: 10917, icon: 'spell_holy_flashheal', key: '2', cost: 380, castTime: 1.5, base: 841.8, variance: 0.165, coef: 0.429, desc: 'A fast, costly heal: 842 plus 42.9% of your healing power. 1.5 sec cast.' },
-  // 6064 (Rank 4): 3 sec, 305 mana, 651 + 4.5 x 5 levels, 85.7%: the cheap one.
-  heal: { cls: P, school: 'holy', name: 'Heal', spellId: 6064, icon: 'spell_holy_heal', key: '3', cost: 305, castTime: 3, base: 673.5, variance: 0.1214, coef: 0.857, desc: 'An efficient heal: 674 plus 85.7% of your healing power. 3 sec cast.' },
+  // 6064 (Rank 4): 3 sec, 305 mana, 651 + 4.5 x 5 levels, 85.7%: the cheap one. A low rank keeps
+  // clamp((32 + MaxLevel - level) / 20, 0.1, 1) of its coefficient: MaxLevel 39 at 60 keeps 0.55, 47.1%
+  // (wowsims sim/priest/priest.go downrankMultiplier, ff8cd15, EV-0243).
+  heal: { cls: P, school: 'holy', name: 'Heal', spellId: 6064, icon: 'spell_holy_heal', key: '3', cost: 305, castTime: 3, base: 673.5, variance: 0.1214, coef: 0.857 * 0.55, desc: 'An efficient heal: 674 plus 47.1% of your healing power (a low rank keeps 55% of its coefficient). 3 sec cast.' },
   // 425277: instant, 410 mana, 194 every 3 sec for 15 sec, 23% a tick.
   renew: { cls: P, school: 'holy', name: 'Renew', spellId: 425277, icon: 'spell_holy_renew', key: '4', cost: 410, hot: { tick: 194, coef: 0.23, period: 3, ticks: 5 }, desc: '194 plus 23% of your healing power every 3 sec for 15 sec.' },
   // 10901 (Rank 10): instant, 500 mana, 4 sec cooldown, absorbs 928 + 10% for 30 sec; Weakened Soul for 15 sec.
