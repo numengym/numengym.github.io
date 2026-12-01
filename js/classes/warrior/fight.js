@@ -264,8 +264,10 @@ export class WarriorFight extends Unit {
     if (id === 'overpowerWindow') this.review.overpowerMissed++;
     if (id === 'revengeWindow') this.review.revengeMissed = (this.review.revengeMissed || 0) + 1;
     if (id === 'lastStand') {
+      // The fade takes the health it gave away again, down to 1 at the lowest (sim/core/health.go UpdateMaxHealth,
+      // wowsims 9b54021 PR #655, EV-0235).
       this.maxHealth -= this.lastStandHealth || 0;
-      this.health = Math.min(this.health, this.maxHealth);
+      if (!this.dead) this.health = Math.max(Math.min(this.health, 1), this.health - (this.lastStandHealth || 0));
     }
   }
 

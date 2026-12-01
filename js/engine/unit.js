@@ -33,6 +33,9 @@ const TRACKED_DEBUFFS = [
 ];
 const RUN_SPEED = 7;            // yards a second, as the arena's run (a bot's walk)
 export const EXECUTE_PHASE = 0.2;
+// Health regen ticks every 2.02 s from the pull, HP5 x 2.02 / 5 each; no base health regenerates in combat
+// (sim/core/health.go healthRegenTickDuration, wowsims 9b54021 PR #655, EV-0158).
+const HEALTH_REGEN_TICK = 2.02;
 const TRAINING_HIT = 0.06;      // a "take a hit" drill hit, as a share of your maximum health (healed back over time)
 const EXECUTE_ALWAYS_PCT = 0.15; // the dummies' health shown in an always-in-execute fight
 const AGGRO_PULL = 1.1;         // another player takes a target over at 110% of the holder's threat (melee range)
@@ -63,7 +66,7 @@ export function attackTable(skillBonus) {
 function statsFromEnum(sparse) {
   const out = {};
   const map = { [STAT.str]: 'str', [STAT.agi]: 'agi', [STAT.ap]: 'ap', [STAT.hit]: 'hitRating', [STAT.crit]: 'critRating', [STAT.haste]: 'hasteRating', [STAT.arpen]: 'arpen',
-    [STAT.int]: 'int', [STAT.spi]: 'spi', [STAT.spellDmg]: 'spellPower', [STAT.mp5]: 'mp5' };
+    [STAT.int]: 'int', [STAT.spi]: 'spi', [STAT.spellDmg]: 'spellPower', [STAT.mp5]: 'mp5', [STAT.hp5]: 'hp5' };
   for (const [k, v] of Object.entries(sparse || {})) if (map[k]) out[map[k]] = (out[map[k]] || 0) + v;
   return out;
 }
@@ -266,7 +269,7 @@ export class Unit {
 
   // Sum of the temporary stats from active item, consumable and potion auras.
   tempStats() {
-    const out = { str: 0, agi: 0, ap: 0, hitRating: 0, critRating: 0, hasteRating: 0, arpen: 0, critPct: 0, dmgPct: 0, int: 0, spi: 0, spellPower: 0, mp5: 0 };
+    const out = { str: 0, agi: 0, ap: 0, hitRating: 0, critRating: 0, hasteRating: 0, arpen: 0, critPct: 0, dmgPct: 0, int: 0, spi: 0, spellPower: 0, mp5: 0, hp5: 0 };
     let hasteMult = 1;
     for (const a of Object.values(this.auras)) {
       if (!a.stats || a.end <= this.t) continue;
@@ -766,6 +769,11 @@ export class Unit {
       this.bossAt = this.targets.map(() => this.t + this.rng() * BOSS_MELEE.speed);
       if (this.o.hps > 0) this.every(1, () => this.heal(this.o.hps));
     }
+    // HP5 from gear, elixirs and item effects (sim/core/health.go RunTask): a tick heals only below full health.
+    this.every(HEALTH_REGEN_TICK, () => {
+      const hp5 = (this.c.hp5 || 0) + this.tempStats().hp5;
+      if (hp5 > 0 && this.health < this.maxHealth) this.heal(hp5 * HEALTH_REGEN_TICK / 5);
+    });
     this.emit({ type: 'start' });
     this.scheduleHelpSunders();
   }

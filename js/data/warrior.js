@@ -14,7 +14,7 @@ export const STAT = {
   str: 0, agi: 1, sta: 2, int: 3, healing: 4, spellDmg: 5, arcaneDmg: 6, fireDmg: 7, frostDmg: 8, holyDmg: 9, natureDmg: 10,
   shadowDmg: 11, spellPen: 12, spi: 13, ap: 14, hit: 17, crit: 18, haste: 19,
   arpen: 20, expertise: 21, defense: 22, block: 23, blockValue: 24, dodge: 25, parry: 26,
-  armor: 27, bonusArmor: 28, health: 29, mana: 30, mp5: 31, physDmg: 37, armorNoMods: 38,
+  armor: 27, bonusArmor: 28, health: 29, mana: 30, mp5: 31, physDmg: 37, armorNoMods: 38, hp5: 39,
 };
 
 // Rating needed for 1% (sim/core/base_stats_auto_gen.go); defense rating is one defense skill point per point.

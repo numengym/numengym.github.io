@@ -444,6 +444,7 @@ export function computeSheet(loadout, opts = {}) {
     itemIds: gear.map((g) => g.id), // for items whose effect a class module models (a libram)
     // The first 20 Stamina give 1 health each, the rest 10 (sim/core/character.go).
     health: Math.round(base.health + 20 + Math.max(0, sta - 20) * 10 + (s[STAT.health] || 0)),
+    hp5: s[STAT.hp5] || 0, // health regenerated every 5 s in combat (StatHP5, wowsims 9b54021 PR #655)
     // What a cost in base health is a share of (Reckless Swings): the class base plus the base Stamina's health (class
     // and race, first 20 at 1 each, the rest 10), no gear or buffs (Character.BaseHealth, sim/core/health.go, wowsims 841a787).
     baseHealth: base.health + 20 + (base.sta + race.sta - 20) * 10,
