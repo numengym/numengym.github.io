@@ -252,9 +252,10 @@ const DAGGERS = [
   { id: 226830, enchant: 7656 }, { id: 15063, enchant: 8206 }, { id: 272395 }, { id: 15062, enchant: 1508 }, { id: 226831, enchant: 8737 },
   { id: 19325 }, { id: 272408 }, { id: 11815 }, { id: 22321 }, { id: 12590, enchant: 1900 }, { id: 18392, enchant: 1900 }, { id: 18323 },
 ];
-// muti.gear.json keeps Stormshroud Shoulders, Gloves and Pants and the Darkmantle Tunic where backstab now wears
-// Darkmantle Spaulders, Dawn Armor and Devilsaur Gauntlets and Leggings.
-const MUTI = DAGGERS.map((it, i) => ({ 2: { id: 15058 }, 4: { id: 226825, enchant: 1891 }, 6: { id: 21278, enchant: 8206 }, 8: { id: 15057, enchant: 1508 } })[i] || it);
+// muti.gear.json keeps Stormshroud Shoulders, Armor and Gloves and wears Darkmantle Pants (590c4a1 swapped the
+// Darkmantle Tunic and Stormshroud Pants for those) where backstab now wears Darkmantle Spaulders, Dawn Armor and
+// Devilsaur Gauntlets and Leggings.
+const MUTI = DAGGERS.map((it, i) => ({ 2: { id: 15058 }, 4: { id: 15056, enchant: 1891 }, 6: { id: 21278, enchant: 8206 }, 8: { id: 226827, enchant: 1508 } })[i] || it);
 export const GEAR = {
   backstab: DAGGERS,
   hemo: DAGGERS,
