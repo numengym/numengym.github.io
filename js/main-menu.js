@@ -78,7 +78,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // under the specs while it is picked. Empty once they are current again.
 export const SPEC_NOTES = {
   // wowsims 84d67ad, 202831a: Aff (Wrack) cuts Wrack after two ticks (its interruptIf); the bots channel it to its end.
-  affliction: 'Aff (Wrack): wowsims now cuts Wrack early (after two ticks, when a damage over time falls off or Blood Fury is ready); the trainer\'s bots still channel it to its end.',
+  affliction: 'Aff (Wrack): wowsims now cuts Wrack early (after two ticks, when Corruption or Bane of Agony falls off); the trainer\'s bots still channel it to its end.',
 };
 const noteOf = (spec) => SPEC_NOTES[spec] || SPEC_NOTES[baseSpec(spec)] || null;
 

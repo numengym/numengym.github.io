@@ -76,64 +76,40 @@ const baneOfAgony = () => [
 // The cooldowns run while Doom is up, or once no whole Doom fits in what is left.
 const DOOM_WINDOW = or(and(cmp({ math: { op: 'OpDiv', lhs: { math: { op: 'OpSub', lhs: LEFT, rhs: c('5s') } }, rhs: c('60s') } }, 'OpLt', c(1)), not(dotUp(DOOM))), dotUp(DOOM));
 
-// Affliction (Wrack), wowsims 202831a (one target): Shadow Bolt before the pull; the curse, no Bane of Doom (wowsims
-// casts it only on more than one target), Amplify Curse and Bane of Agony once Agony is gone (while 12 s are left),
-// Corruption (9 s), Siphon Life while it will tick out and neither Shadow Vulnerability nor Blood Fury is up, Shadow
-// Bolt on Shadow Trance, the cooldowns, Death Coil at the end, Life Tap below 30% with over a minute left, Wrack, Life
-// Tap. The cooldowns (no Berserking) wait for Corruption, Agony and Siphon Life all ticking on the target ("Wrack Dots
-// Up"), and for an amplified Agony (Amplify Curse used within Agony's 24 s + 1.5 s, "Amp Agony Up") unless waiting for
-// the next one (Amplify's cooldown left + 24 s, "Amp Agony Wait") would cost a use in the fight ("Waiting Costs ...":
-// under that left, or it would push the uses that fit in what is left, up to 3 cooldowns, below the count); Life Tap
-// below 1800 mana there with over a minute left. (wowsims' Shadow Bolt on Revelation needs the Revelation weapon
-// enchant, which this set lacks; its Siphon Life also waits out a Wrack channel, which the bots never cut.) Not yet
-// here: wowsims cuts Wrack after two ticks when Corruption, or Agony and Doom, fell off, or when Blood Fury is ready
-// (its interruptIf); the bots channel Wrack to its end.
+// Affliction (Wrack), wowsims e94215c (one target): Shadow Bolt before the pull, Headmaster's Charge listed after it at
+// the same moment; "Cooldowns (Aff)" first: Amplify Curse once Agony is gone (while 12 s are left), then Blood Fury, the
+// trinket (272438) and the potion once Bane of Agony, Corruption and Siphon Life all tick on the target; the other
+// cooldowns as they come; the curse, no Bane of Doom (wowsims casts it only on more than one target); Corruption while
+// 6 s are left, or refreshed under 1.5 s while 8 s are left; Bane of Agony while 6 s are left; Siphon Life while 10 s
+// are left, or refreshed under 3 s; Shadow Bolt on Shadow Trance, Death Coil at the end, Life Tap below 6% with over
+// 15 s left, Wrack, Life Tap. (wowsims keeps its Doom-timed "Cooldowns (Non-aff)" group hidden, so it never runs.) Not
+// yet here: wowsims cuts Wrack after two ticks when Corruption or Agony fell off (its interruptIf); the bots channel
+// Wrack to its end.
 const WRACK_CHANNEL = (condition) => ({ action: { channelSpell: { ...S(WRACK), interruptIf: {} }, ...(condition ? { condition } : {}) } });
-const AGONY_DURATION = '24s'; // dotBaseDuration of Bane of Agony 11713: 12 ticks of 2 s
-const ref = (name) => ({ variableRef: { name } });
-const math = (op, lhs, rhs) => ({ math: { op, lhs, rhs } });
-const waitingCosts = (name, spellId) => ({
-  name: `Waiting Costs ${name}`,
-  value: or(cmp(LEFT, 'OpLt', ref('Amp Agony Wait')), ...[1, 2, 3].map((n) => {
-    const cds = n === 1 ? { spellFullCooldown: { spellId } } : math('OpMul', c(n), { spellFullCooldown: { spellId } });
-    return and(cmp(LEFT, 'OpGe', cds), cmp(math('OpSub', LEFT, ref('Amp Agony Wait')), 'OpLt', cds));
-  })),
-});
-// A cooldown on one target: Doom's end, as the other builds (always true with no Doom), the damage over time all up and
-// an amplified Agony, or waiting for one costs a use.
-const affCooldown = (s, name) => and(doomEnding(s), ref('Wrack Dots Up'), or(ref('Amp Agony Up'), ref(`Waiting Costs ${name}`)));
+const RUNE = 272438; // the Aff set's use trinket
+const AFF_DOTS_UP = and(dotUp(AGONY), dotUp(CORRUPTION), dotUp(SIPHON_LIFE));
+const refreshBelow = (id, s) => and(cmp({ dotRemainingTime: S(id) }, 'OpLt', c(s)), dotUp(id));
 export const AFFLICTION_APL = {
-  valueVariables: [
-    { name: 'Wrack Dots Up', value: and(dotUp(CORRUPTION), dotUp(AGONY), or(dotUp(SIPHON_LIFE), not({ spellIsKnown: S(SIPHON_LIFE) }))) },
-    { name: 'Amp Agony Up', value: and(dotUp(AGONY), not({ spellIsReady: S(AMPLIFY) }), cmp(math('OpSub', { spellFullCooldown: S(AMPLIFY) }, { spellTimeToReady: S(AMPLIFY) }), 'OpLe', math('OpAdd', c(AGONY_DURATION), c('1.5s')))) },
-    { name: 'Amp Agony Wait', value: math('OpAdd', { spellTimeToReady: S(AMPLIFY) }, c(AGONY_DURATION)) },
-    waitingCosts('Frozen Heart', { itemId: FROZEN_HEART }),
-    waitingCosts('Potion', { itemId: OFFENSIVE_POTION }),
-    waitingCosts('Eureka', { spellId: EUREKA }),
-    waitingCosts('Blood Fury', { spellId: BLOOD_FURY }),
-  ],
-  prepullActions: withStaff(precast(SHADOW_BOLT)),
+  prepullActions: [precast(SHADOW_BOLT), staffWith(precast(SHADOW_BOLT))],
   groups: [{
-    name: 'Cooldowns',
+    name: 'Cooldowns (Aff)',
     actions: [
-      item(FROZEN_HEART, affCooldown('15s', 'Frozen Heart')),
-      item(OFFENSIVE_POTION, affCooldown('30s', 'Potion')),
-      cast(EUREKA, affCooldown('8s', 'Eureka')),
-      cast(BLOOD_FURY, affCooldown('15s', 'Blood Fury')),
-      cast(LIFE_TAP, and(or(cmp({ dotRemainingTime: S(DOOM) }, 'OpLt', c('22s')), not(dotUp(DOOM))), cmp({ currentMana: {} }, 'OpLt', c(1800)), cmp(LEFT, 'OpGt', c('60s')))),
+      cast(AMPLIFY, and(not(dotUp(AGONY)), fits('12s'))),
+      cast(BLOOD_FURY, AFF_DOTS_UP),
+      item(RUNE, AFF_DOTS_UP),
+      item(OFFENSIVE_POTION, AFF_DOTS_UP),
     ],
   }],
   priorityList: [
+    group('Cooldowns (Aff)'),
     { action: { autocastOtherCooldowns: {} } },
     cast(ELEMENTS, not(onTarget(ELEMENTS))),
-    cast(AMPLIFY, and(not(dotUp(AGONY)), fits('12s'))),
-    cast(AGONY, and(not(dotUp(AGONY)), fits('12s'))),
-    cast(CORRUPTION, and(not(dotUp(CORRUPTION)), fits('9s'))),
-    cast(SIPHON_LIFE, and(not(dotUp(SIPHON_LIFE)), fits('30s'), not(onTarget(17794)), not({ auraIsActive: { auraId: { spellId: BLOOD_FURY } } }))),
+    cast(CORRUPTION, or(and(not(dotUp(CORRUPTION)), fits('6s')), and(refreshBelow(CORRUPTION, '1.5s'), fits('8s')))),
+    cast(AGONY, and(not(dotUp(AGONY)), fits('6s'))),
+    cast(SIPHON_LIFE, or(and(not(dotUp(SIPHON_LIFE)), fits('10s')), and(refreshBelow(SIPHON_LIFE, '3s'), fits('10s')))),
     cast(SHADOW_BOLT, { auraIsActive: { auraId: { spellId: 17941 } } }),
-    group('Cooldowns'),
     cast(DEATH_COIL, cmp({ math: { op: 'OpAdd', lhs: { spellCastTime: S(SHADOW_BOLT) }, rhs: { spellTravelTime: S(SHADOW_BOLT) } } }, 'OpGt', LEFT)),
-    cast(LIFE_TAP, MANA_LOW),
+    cast(LIFE_TAP, and(cmp({ currentManaPercent: {} }, 'OpLt', c('6%')), fits('15s'))),
     WRACK_CHANNEL(),
     cast(LIFE_TAP),
   ],
@@ -216,13 +192,14 @@ export const SM_RUIN_APL = {
   ],
 };
 
-// Demonology (Shadow Brand) (ui/specs/warlock/dps/builds/demo_shadow_brand), Sesam's, one target: Shadow Bolt and
-// Corruption before the pull; the curse, Bane of Doom, Searing Pain to keep the brand, Bane of Agony, Corruption and
-// Immolate while they tick out, the cooldowns (above) around Doom, Searing Pain and Death Coil at the end, Shadow Bolt,
-// Life Tap. (Its Shadow Bolt on Revelation is left out: the trainer has no Revelation.)
+// Demonology (Shadow Brand) (ui/specs/warlock/dps/builds/demo_shadow_brand), Sesam's, wowsims 25beeb8, one target:
+// Shadow Bolt and Corruption before the pull (no Headmaster's Charge any more); the curse, Bane of Doom, Searing Pain to
+// keep the brand, Bane of Agony and Corruption while they tick out (its Immolate is hidden), the cooldowns (above, with
+// the 272438 trinket for the Talisman) around Doom, Searing Pain and Death Coil at the end, Shadow Bolt, Life Tap. (Its
+// Shadow Bolt on Revelation is left out: the trainer has no Revelation.)
 export const DEMO_SHADOW_BRAND_APL = {
-  prepullActions: withStaff(precast(SHADOW_BOLT), at(CORRUPTION, '-0.1s')),
-  groups: [demoCooldowns(SHADOW_BOLT, '15s')],
+  prepullActions: [precast(SHADOW_BOLT), at(CORRUPTION, '-0.1s')],
+  groups: [doomCooldowns(RUNE, [cast(SHADOW_BOLT, doomLast('15s'))])],
   priorityList: [
     { action: { autocastOtherCooldowns: {} } },
     cast(ELEMENTS, not(onTarget(ELEMENTS))),
@@ -230,7 +207,6 @@ export const DEMO_SHADOW_BRAND_APL = {
     cast(SEARING_PAIN, and(not({ spellIsCasting: S(SEARING_PAIN) }), or(not(onTarget(1293696)), cmp({ auraRemainingTime: { auraId: { spellId: 1293696 }, sourceUnit: { type: 'CurrentTarget' } } }, 'OpLt', c('2.5s'))))),
     cast(AGONY, and(not(dotUp(DOOM)), not(dotUp(AGONY)), cmp(LEFT, 'OpGt', c('24s')))),
     cast(CORRUPTION, and(not(dotUp(CORRUPTION)), cmp(LEFT, 'OpGt', c('18s')))),
-    cast(IMMOLATE, and(not(dotUp(IMMOLATE)), cmp(LEFT, 'OpGt', c('15s')))),
     group('Cooldowns', DOOM_WINDOW),
     cast(SEARING_PAIN, cmp({ spellCastTime: S(SHADOW_BOLT) }, 'OpGt', LEFT)),
     cast(DEATH_COIL, cmp({ spellCastTime: S(SEARING_PAIN) }, 'OpGt', LEFT)),
