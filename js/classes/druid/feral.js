@@ -55,7 +55,7 @@ export class FeralFight extends Unit {
     if (this.form === 'bear') {
       // Dire Bear Form: the items' armor 360% higher, Thick Hide's base armor with it, more health.
       c.armor = (sheet.armor || 0) + (sheet.itemArmor || 0) * (form.armorMult - 1) + (TALENT.thickHide.armor[tal.thickHide] || 0) * form.armorMult;
-      this.maxHealth = (sheet.health || 4000) + form.health + staMore * 10;
+      this.maxHealth = (sheet.health || 4000) + form.health + staMore * 15; // 15 health per Stamina (wowsims f56d0f2)
       this.health = this.maxHealth;
     }
     this.baseArmor = c.armor;
@@ -209,7 +209,7 @@ export class FeralFight extends Unit {
     this.c.ap += (delta.agi || 0) * f.apPerAgi + strMore * this.cs.apPerStr;
     this.baseArmor += (delta.armor || 0) + (form === 'bear' ? (delta.itemArmor || 0) * (f.armorMult - 1) : 0);
     if (form === 'bear') this.enrageArmor += (delta.itemArmor || 0) * f.armorMult + 2 * (delta.agi || 0);
-    if (form === 'bear') this.maxHealth += (delta.sta || 0) * (TALENT.heartOfTheWild.sta[tal.heartOfTheWild] || 0) * 10;
+    if (form === 'bear') this.maxHealth += (delta.sta || 0) * (TALENT.heartOfTheWild.sta[tal.heartOfTheWild] || 0) * 15;
     const mana = this.mana;
     this.maxMana += (delta.mana || 0) + (delta.int || 0) * (TALENT.heartOfTheWild.int[tal.heartOfTheWild] || 0) * MANA.perInt;
     this.mana = mana;

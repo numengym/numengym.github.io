@@ -36,7 +36,8 @@ export const BOSS_MELEE = {
   min: 2601, spread: 0.5, speed: 2, ap: 320, apCoef: 0.00052, critPct: 5.6, crush: 0.15, levelDelta: -0.006,
 };
 
-// Level 60 warrior before race (sim/core/base_stats.go). Health is the class base plus 10 per Stamina.
+// Level 60 warrior before race (sim/core/base_stats.go). Health is the class base plus 15 per Stamina
+// above the first 20 (wowsims f56d0f2).
 export const BASE = { str: 120, agi: 80, sta: 110, ap: 160, health: 1689 };
 
 // Racials (sim/core/racials.go). `active` is the racial on the action bar; the rest are passives.

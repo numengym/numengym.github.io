@@ -444,12 +444,13 @@ export function computeSheet(loadout, opts = {}) {
     poisons: { mh: cons.mhWeaponImbueId || 0, oh: cons.ohWeaponImbueId || 0 },
     sets,
     itemIds: gear.map((g) => g.id), // for items whose effect a class module models (a libram)
-    // The first 20 Stamina give 1 health each, the rest 10 (sim/core/character.go).
-    health: Math.round(base.health + 20 + Math.max(0, sta - 20) * 10 + (s[STAT.health] || 0)),
+    // The first 20 Stamina give 1 health each, the rest 15 since the 2026-12-01 hotfix (HealthPerStamina,
+    // sim/core/character.go, wowsims f56d0f2).
+    health: Math.round(base.health + 20 + Math.max(0, sta - 20) * 15 + (s[STAT.health] || 0)),
     hp5: s[STAT.hp5] || 0, // health regenerated every 5 s in combat (StatHP5, wowsims 9b54021 PR #655)
-    // What a cost in base health is a share of (Reckless Swings): the class base plus the base Stamina's health (class
-    // and race, first 20 at 1 each, the rest 10), no gear or buffs (Character.BaseHealth, sim/core/health.go, wowsims 841a787).
-    baseHealth: base.health + 20 + (base.sta + race.sta - 20) * 10,
+    // What a cost in base health is a share of (Reckless Swings): the class base health alone, with no Stamina's
+    // health in it (Character.BaseHealth, sim/core/health.go, wowsims 81d0e8c, EV-0245).
+    baseHealth: base.health,
     sta: Math.round(sta), // for talents that raise Stamina (Sacred Duty)
     // Armor from gear, Agility, elixirs ("armor no mods") and Gift of the Wild. APPROX: the wowsims boss's hits on the
     // Protection preset imply about 20% more than this sum.
