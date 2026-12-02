@@ -219,12 +219,13 @@ export const FROST_GEAR = [
 // scroll, which wowsims does not put on the Sageblade. Not modelled: a second Mana Spring Totem (wowsims has 2), Mana
 // Tide Totem and Innervate.
 export const CONSUMABLES = {
-  flaskId: 13512, elixirIds: [13454, 250348, 20007], foodId: 13935, mhImbueId: 20749, resourcePotId: 13444, // Elixir of the Whale again since wowsims 490b3bc; Baked Salmon for Nightfin Soup since c4fb9b1 (#1295)
+  flaskId: 13512, elixirIds: [13454, 250348, 250341, 250329], foodId: 13933, mhImbueId: 20750, resourcePotId: 13444, // Greater Mageblood, Elixir of the Phalanx, Lobster Stew and Wizard Oil since wowsims 57873e2
 };
-// On the Fire and Frost builds' staff wowsims' Scroll of Imbue Precision (277502) fits, so the Frost build takes it too.
-export const FROST_CONSUMABLES = { ...CONSUMABLES, mhWeaponImbueId: 277502 };
-// The Fire build takes Scroll of Imbue Greater Flame (277500, +20 Fire spell power) instead (wowsims a0da6a2, #1228:
-// FireBuild's settings, mhWeaponImbueId ScrollOfImbueGreaterFlame).
+// The Frost builds take Scroll of Imbue Greater Frost (277501) on their staff (wowsims cba3250: Frost Incin and Frost
+// Med, mhWeaponImbueId ScrollOfImbueGreaterFrost).
+export const FROST_CONSUMABLES = { ...CONSUMABLES, mhWeaponImbueId: 277501 };
+// The Fire and FFB builds take Scroll of Imbue Greater Flame (277500, +20 Fire spell power) (wowsims a0da6a2, #1228;
+// FFB too since cba3250).
 export const FIRE_CONSUMABLES = { ...CONSUMABLES, mhWeaponImbueId: 277500 };
 export const RAID_BUFFS = { prayerOfSpirit: true, arcaneBrilliance: true, giftOfTheWild: true, prayerOfFortitude: true, moonkinAura: true };
 export const PARTY_BUFFS = { manaSpringTotem: 1, darkInspiration: 5 }; // counts in wowsims (Dark Inspiration 5/5 as wowsims 630b5b6)
