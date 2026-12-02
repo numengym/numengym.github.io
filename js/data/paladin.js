@@ -108,7 +108,7 @@ export const TALENT = {
   shieldsworn: { holyStrikeCd: 4, spellBlock: 6 },
   // Retribution
   improvedJudgement: { cd: curve(1, 2) },                                  // 25956: Judgement's cooldown
-  conviction: { critPct: curve(2, 4, 6) },                                 // 20117: A_MOD_CRIT_PCT with a weapon on: every spell and attack
+  conviction: { critPct: curve(2, 4, 6) },                                 // 20117: A_MOD_CRIT_PCT with a weapon on: every spell and attack but HoW, JoR, JoF (wowsims eaf385d)
   deflection: { parry: curve(1, 2, 3, 4, 5) },                             // 20060: parry chance, in percent
   benediction: { cost: curve(0.02, 0.04, 0.06, 0.08, 0.1) },               // 20101: less mana for your spells
   sacredArbiter: { holyStrike: 0.2 },                                      // 1311087: Holy Strike damage
@@ -339,7 +339,7 @@ export const TALENT_EFFECTS = {
   shieldsworn: () => 'Holy Strike\'s cooldown is 4 sec shorter, and with a shield on it triggers Holy Shield\'s damage (no charge spent) and Shield Specialization\'s mana.',
   // Retribution
   improvedJudgement: (p) => `Judgement's cooldown is ${T.improvedJudgement.cd[p]} sec shorter.`,
-  conviction: (p) => `+${T.conviction.critPct[p]}% crit with every spell and attack.`,
+  conviction: (p) => `+${T.conviction.critPct[p]}% crit with every spell and attack, except Hammer of Wrath and the Judgements of Righteousness and Fury (a game bug).`,
   benediction: (p) => `Your seals, Judgement, Holy Strike, Consecration, Holy Shock, Exorcism, Holy Shield, Retribution Aura and Righteous Fury cost ${pct(T.benediction.cost[p])} less mana.`,
   sanctifiedJudgement: (p) => `Judgement has a ${pct(T.sanctifiedJudgement.chance[p])} chance to refund ${pct(T.sanctifiedJudgement.refund[p])} of your seal's mana.`,
   sealOfCommand: () => 'Learn Seal of Command.',

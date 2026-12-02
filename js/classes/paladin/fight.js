@@ -123,7 +123,9 @@ export class PaladinFight extends Unit {
     }
     return ap;
   }
-  // Conviction (20117, A_MOD_CRIT_PCT with a weapon on): crit with every spell and attack.
+  // Conviction (20117, A_MOD_CRIT_PCT with a weapon on): crit with every spell and attack, except the paladin's
+  // ranged-defense attacks: in game it misses Hammer of Wrath, Judgement of Righteousness and Judgement of Fury
+  // (wowsims eaf385d, talents_retribution.go noRangedCrit mod, EV-0249, forever-bugs#643), so those leave it out.
   convictionCrit() { return TALENT.conviction.critPct[this.tal.conviction] || 0; }
   addCritBonus(crit) { return crit + this.convictionCrit(); }
   addHitBonus(hand, hit) { return hit + (TALENT.precision.hitPct[this.tal.precision] || 0); }
@@ -185,9 +187,11 @@ export class PaladinFight extends Unit {
     return (this.c.spellPower || 0) + ((this.c.schoolPower || {}).holy || 0) + this.tempStats().spellPower
       + this.int * (TALENT.championOfTheLight.intToSp[this.tal.championOfTheLight] || 0);
   }
-  // Spell crit: Intellect and gear, and Conviction (Holy Power gives crit healing now, not crit).
-  spellCrit() {
-    const crit = this.baseSpellCrit + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.convictionCrit();
+  // Spell crit: Intellect and gear, and Conviction (Holy Power gives crit healing now, not crit), which misses Hammer of
+  // Wrath (wowsims eaf385d, EV-0249).
+  spellCrit(id) {
+    const crit = this.baseSpellCrit + this.tempStats().critRating / RATING.crit + this.tempStats().critPct
+      + (id === 'hammerOfWrath' ? 0 : this.convictionCrit());
     return Math.min(1, crit / 100);
   }
   spellHits() {
@@ -243,7 +247,8 @@ export class PaladinFight extends Unit {
   rollJudgementRanged(target) {
     const tb = RANGED_TABLE;
     if (this.rng() < Math.max(0, tb.miss - this.hitPct('mh') / 100)) return 'miss';
-    return this.rng() < Math.max(0, this.critPctOn(target) / 100 - tb.critSuppression) ? 'crit' : 'hit';
+    // Conviction's crit misses these two (wowsims eaf385d, EV-0249).
+    return this.rng() < Math.max(0, (this.critPctOn(target) - this.convictionCrit()) / 100 - tb.critSuppression) ? 'crit' : 'hit';
   }
 
   // A Holy spell: spell hit, spell crit (150%). Divine Favor's charge makes Holy Shock a crit; the cast spends it
