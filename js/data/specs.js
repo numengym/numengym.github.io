@@ -597,7 +597,7 @@ Object.assign(SPECS, {
   holyPriest: {
     classId: 'priest', name: 'Holy', build: 'Holy', healer: true,
     // The caster gear, on wowsims' Holy talents (ui/specs/priest/healer/presets.ts).
-    loadout: { ...exportLoadout(PRIEST_LOADOUT, SMITE), variant: 'healer', talentsString: '00520101133-33505003030121531' },
+    loadout: { ...exportLoadout(PRIEST_LOADOUT, SMITE), variant: 'healer', talentsString: '00500502103-33505003030121531' },
     apl: NO_APL,
     bars: { main: ['greaterHeal', 'flashHeal', 'heal', 'renew', 'powerWordShield', 'prayerOfHealing', 'prayerOfMending'], stances: [], cds: ['dispelMagic', 'abolishDisease', 'powerInfusion', 'innerFocus', ...HEALER_CDS] },
   },

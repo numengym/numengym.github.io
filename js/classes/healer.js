@@ -187,22 +187,21 @@ export function withHealing(Base, cls) {
       if (h.hot) this.applyHot(c.id, h, u);
     }
 
-    // Prayer of Mending, as wowsims' healer sim has it (sim/priest/prayer_of_mending.go, wowsims 216650d/39e826f, EV-0242):
-    // a heal on the target (you, if they are not in your group) firstDelay after the cast, then on another of your group
-    // delay after each heal, until its charges are gone. A recast ends the running chain. wowsims times the jumps by
-    // these delays, read off the logs, not by the hits that set them off in the game.
+    // Prayer of Mending, as wowsims' healer sim has it (sim/priest/prayer_of_mending.go, wowsims 216650d/39e826f, EV-0242;
+    // raid-wide since PR 502, 2d0e4b8): a heal on the target (any raid member) firstDelay after the cast, then on another
+    // raid member at random (Raid.GetRandomPlayer) delay after each heal, until its charges are gone. A recast ends the
+    // running chain. wowsims times the jumps by these delays, read off the logs, not by the hits that set them off.
     prayerOfMending(id, h, u) {
       const raid = this.raid;
-      const group = raid.groupOf(raid.me);
       const m = h.mending;
       const chain = this.mendingChain = Symbol(id);
       const hop = (target, left, after) => this.schedule(this.t + after, () => {
         if (this.mendingChain !== chain) return;
         if (!raid.isDead(target)) this.landHeal(id, h, target, this.rollHeal(m, this.healMods ? this.healMods(id, h, target) : null));
-        const others = group.filter((x) => x !== target && !raid.isDead(x));
+        const others = raid.units.filter((x) => x !== target && !raid.isDead(x));
         if (left > 0 && others.length) hop(others[Math.floor(this.rng() * others.length)], left - 1, m.delay);
       });
-      hop(group.includes(u) ? u : raid.me, m.charges - 1, m.firstDelay ?? m.delay);
+      hop(raid.units.includes(u) ? u : raid.me, m.charges - 1, m.firstDelay ?? m.delay);
     }
 
     // A direct heal's amount: its roll, your healing power at its coefficient, a crit for 50% more. mods (the class's
