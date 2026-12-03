@@ -36,9 +36,19 @@ const TRACKED_DEBUFFS = [
 ];
 const RUN_SPEED = 7;            // yards a second, as the arena's run (a bot's walk)
 export const EXECUTE_PHASE = 0.2;
-// Health regen ticks every 2.02 s from the pull, HP5 x 2.02 / 5 each; no base health regenerates in combat
-// (sim/core/health.go healthRegenTickDuration, wowsims 9b54021 PR #655, EV-0158).
+// Health regen ticks every 2.02 s from the pull, HP5 x 2.02 / 5 each; no base health regenerates in combat but a
+// Troll's share (sim/core/health.go healthRegenTickDuration, wowsims 9b54021 PR #655, EV-0158).
 const HEALTH_REGEN_TICK = 2.02;
+// Each class's out-of-combat health a tick per Spirit at level 60, the first 50 Spirit and above, before the 1.517
+// every class reads in the logs (sim/core/health.go spiritHealthRegenRates, wowsims 64eacd6..8f641a3, EV-0158).
+const SPIRIT_HEALTH_REGEN = {
+  warrior: [5 / 8, 1 / 2], paladin: [5 / 19, 1 / 8], hunter: [5 / 25, 1 / 8], rogue: [5 / 14, 1 / 3],
+  priest: [5 / 26, 1 / 24], shaman: [5 / 29, 1 / 14], mage: [5 / 42, 1 / 24], warlock: [5 / 39, 1 / 22], druid: [5 / 36, 1 / 16],
+};
+const SPIRIT_HEALTH_REGEN_SCALE = 1.517;
+// Troll Regeneration 20555: regen +20% and 20% of it continues in combat, so 0.2 x 1.2 of the out-of-combat Spirit
+// tick goes on in combat on the HP5 tick (sim/core/racials.go regenerateSpiritInCombat, wowsims 64eacd6 PR #1361).
+const TROLL_COMBAT_REGEN_SHARE = 0.2 * 1.2;
 const TRAINING_HIT = 0.06;      // a "take a hit" drill hit, as a share of your maximum health (healed back over time)
 const EXECUTE_ALWAYS_PCT = 0.15; // the dummies' health shown in an always-in-execute fight
 const AGGRO_PULL = 1.1;         // another player takes a target over at 110% of the holder's threat (melee range)
@@ -772,10 +782,17 @@ export class Unit {
       this.bossAt = this.targets.map(() => this.t + this.rng() * BOSS_MELEE.speed);
       if (this.o.hps > 0) this.every(1, () => this.heal(this.o.hps));
     }
-    // HP5 from gear, elixirs and item effects (sim/core/health.go RunTask): a tick heals only below full health.
+    // HP5 from gear, elixirs and item effects, and a Troll's in-combat share of its Spirit regen (sim/core/health.go
+    // RunTask, regenPerTick): a tick heals only below full health.
+    const spiritRate = this.c.race === 'RaceTroll' && SPIRIT_HEALTH_REGEN[this.c.classId || 'warrior'];
     this.every(HEALTH_REGEN_TICK, () => {
-      const hp5 = (this.c.hp5 || 0) + this.tempStats().hp5;
-      if (hp5 > 0 && this.health < this.maxHealth) this.heal(hp5 * HEALTH_REGEN_TICK / 5);
+      const temp = this.tempStats();
+      let amount = ((this.c.hp5 || 0) + temp.hp5) * HEALTH_REGEN_TICK / 5;
+      if (spiritRate) {
+        const spi = (this.c.spi || 0) + temp.spi, scale = TROLL_COMBAT_REGEN_SHARE * SPIRIT_HEALTH_REGEN_SCALE;
+        amount += scale * (spiritRate[0] * Math.min(spi, 50) + spiritRate[1] * Math.max(spi - 50, 0));
+      }
+      if (amount > 0 && this.health < this.maxHealth) this.heal(amount);
     });
     this.emit({ type: 'start' });
     this.scheduleHelpSunders();
