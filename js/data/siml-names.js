@@ -738,6 +738,7 @@ export const SIML_NAMES = {
     `,
     target_aura: `
       armor_shatter_tag0:16928 blaze:16898 brain_damage:1290950 caustic_smog_potion:1252543 chilled:16927
+      chilled_20005:20005
       cold_eye:1139 deadly_poison:2818 deadly_poison_ii:2819 deadly_poison_iii:11353 deadly_poison_iv:11354
       deadly_poison_v:25349 dragonfire_potion:1252554 drain_life:16608 elemental_vulnerability:28772
       everlook_delivery_bot:1295271 ez_thro_radiation_bomb:435968 fireball_10578:10578 fireball_133:133
