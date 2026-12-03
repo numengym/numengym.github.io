@@ -534,8 +534,11 @@ export class FeralFight extends Unit {
   // Pays an ability's cost; Clearcasting is used up by an ability it makes free.
   payCost(id) {
     const cost = this.cost(id);
-    if (this.aura('clearcasting') && CLEARCASTING.has(id) && ABILITIES[id].cost) this.dropAura('clearcasting');
-    if (this.aura('poised') && POISED.abilities.has(id)) this.dropAura('poised'); // its one charge, Clearcasting or not
+    const free = this.aura('clearcasting') && CLEARCASTING.has(id) && ABILITIES[id].cost;
+    // A cast Clearcasting makes free keeps Poised, hit or avoided, for the next energy ability (wowsims b488fb6
+    // poised.go: the spender skips a cast whose class flags match 16870's while Clearcasting is up; EV-0252).
+    if (this.aura('poised') && POISED.abilities.has(id) && !free) this.dropAura('poised'); // its one charge
+    if (free) this.dropAura('clearcasting');
     this.spendPower(cost, id);
     this.spendMana(this.manaCost(id));
     return cost;

@@ -156,7 +156,7 @@ export const CLEARCASTING = new Set(['shred', 'claw', 'rake', 'rip', 'ferociousB
 // Poised 1328829 (hotfix 113578, wowsims sim/druid/poised.go): "While at maximum Energy, and out of combat, reduce the
 // Energy cost of your next ability." The druid starts the fight out of combat at full energy, so its buff 1328827 (-10
 // energy, 1 charge) is up from the pull until the first of Claw, Rake, Shred, Ravage, Pounce, Rip, Ferocious Bite or
-// Cower (not modelled here) spends it.
+// Cower (not modelled here) spends it. A cast Clearcasting makes free keeps it (wowsims b488fb6, EV-0252).
 export const POISED = { buffId: 1328827, energy: 10, abilities: new Set(['claw', 'rake', 'shred', 'ravage', 'pounce', 'rip', 'ferociousBite']) };
 
 export const ACTION_BAR = [
