@@ -702,6 +702,14 @@ export class RogueFight extends Unit {
   // ---- the pull, the review ---------------------------------------------------------------------------------
 
   onStart() {
+    // Out of combat before the pull energy regenerates, and Poised comes back once it is full again (wowsims
+    // 422c293 / c3ffbb9 poised.go: re-checked when regen fills energy, last at -1 s). The pre-pull here has no
+    // clock, so the APL's stands in: Blade Flurry at -3 s, 15 energy with Poised, is back by -1 s at 10/s; its
+    // full 25 refills only by the pull, too late for Poised.
+    this.syncEnergy();
+    const deficit = this.maxEnergy - this.energyNow;
+    if (deficit > 0 && deficit <= ENERGY.regen * 2 && !this.aura('poised')) this.setAura('poised', Infinity);
+    this.energyNow = Math.min(this.maxEnergy, this.energyNow + ENERGY.regen * 3);
     this.energyAt = this.t;
   }
 
