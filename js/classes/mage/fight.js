@@ -316,6 +316,10 @@ export class MageFight extends CasterFight {
     // The Arcane Missiles channel rolls Arcane Concentration once as it starts (it always lands), after a plain
     // channel spent Clearcasting, so a proc here is a fresh one (wowsims 53b0b6a, talents_arcane.go).
     if (id === 'arcaneMissiles') this.rollClearcasting('arcaneMissilesChannel');
+    // The channel's always-hit landing on its target is a harmful spell hit, so it rolls Draconic Infused Emblem once as
+    // it starts, beside each missile (wowsims items_trinkets.go 1318931 harmfulSpells, arcane_missiles.go; counted at 7.5%
+    // of 11,178 channel starts in EV-0115, wowsims e43ec27 / #1368).
+    if (id === 'arcaneMissiles') this.rollSpellHitProcs();
     // A Blizzard cast rolls it once as the channel starts, however many enemies stand in the area, after the cast spent
     // Clearcasting; its ticks are procs the talent's row cannot proc from, so they never roll (wowsims 4a77492 / 539ce26,
     // talents_arcane.go 'Arcane Concentration - Cast Trigger', EV-0116). That roll takes the spell level share
