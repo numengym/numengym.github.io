@@ -107,7 +107,8 @@ export const AFFLICTION_APL = {
     cast(CORRUPTION, or(and(not(dotUp(CORRUPTION)), fits('6s')), and(refreshBelow(CORRUPTION, '1.5s'), fits('8s')))),
     cast(AGONY, and(not(dotUp(AGONY)), fits('6s'))),
     cast(SIPHON_LIFE, or(and(not(dotUp(SIPHON_LIFE)), fits('10s')), and(refreshBelow(SIPHON_LIFE, '3s'), fits('10s')))),
-    cast(SHADOW_BOLT, { auraIsActive: { auraId: { spellId: 17941 } } }),
+    // wowsims 2bbc8c2: Shadow Trance known (Nightfall talented) as well as up.
+    cast(SHADOW_BOLT, and({ auraIsActive: { auraId: { spellId: 17941 } } }, { auraIsKnown: { auraId: { spellId: 17941 } } })),
     cast(DEATH_COIL, cmp({ math: { op: 'OpAdd', lhs: { spellCastTime: S(SHADOW_BOLT) }, rhs: { spellTravelTime: S(SHADOW_BOLT) } } }, 'OpGt', LEFT)),
     cast(LIFE_TAP, and(cmp({ currentManaPercent: {} }, 'OpLt', c('6%')), fits('15s'))),
     WRACK_CHANNEL(),

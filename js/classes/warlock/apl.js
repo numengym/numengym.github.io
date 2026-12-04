@@ -27,6 +27,8 @@ export const WARLOCK_APL_HOOKS = {
   other: { OtherActionResourcePotion: 'potion', OtherActionOffensivePotion: 'offensivePotion', OtherActionDefensivePotion: 'defensivePotion' },
   items: { 12662: 'conjured', 250937: 'offensivePotion' },
 
+  // Shadow Trance (17941) is known with Nightfall (18094) talented (wowsims 2bbc8c2 asks for it on Affliction's Shadow Bolt line).
+  known(ev, sid) { return sid === 17941 ? ev.f.tal.nightfall > 0 : undefined; },
   state: (f) => ({ mana: f.mana }),
   withState(f, st, dt, fn) {
     const keep = f.mana;
