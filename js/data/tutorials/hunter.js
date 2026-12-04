@@ -4,7 +4,7 @@
 export const TUTORIALS = {
   marksmanship: [
     { title: 'Marksmanship Hunter', text: 'A ranged turret: you stand about 12 yards from the target, let <b>Auto Shot</b> fire on its own timer and put shots between, built around Aimed Shot. Every shot costs <b>mana</b>, and you fight without a pet.' },
-    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk', 'sniperShot'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec, then starts a <b>Sniper Shot</b> 4 sec out so it lands as the fight starts. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 143 more attack power for 2 min." },
+    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk', 'sniperShot'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec, then starts a <b>Sniper Shot</b> 4 sec out so it lands as the fight starts. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 90 more attack power for 2 min." },
     { title: 'Serpent Sting', abilities: ['serpentSting'], text: 'Put it back whenever it has fallen off the target. It ticks every 3 sec for 15 sec. Only one sting of yours fits on a target, so Scorpid Sting would push it off.' },
     { title: 'Arcane Shot', abilities: ['arcaneShot'], text: 'Next, the instant <b>Arcane Shot</b> whenever its 6 sec cooldown is up.' },
     { title: 'Aimed Shot', abilities: ['aimedShot'], text: 'Then <b>Aimed Shot</b> whenever it is ready: a 2 sec cast on a 6 sec cooldown it shares with Multi-Shot, so Marksmanship spends that cooldown on Aimed Shot alone. Auto Shot keeps firing through the cast.' },
@@ -15,7 +15,7 @@ export const TUTORIALS = {
   ],
   survival: [
     { title: 'Survival Hunter', text: 'A ranged turret: Serpent Sting, Arcane Shot and Aimed Shot between your <b>Auto Shots</b>, from about 12 yards. Every shot costs <b>mana</b>, and you fight without a pet.' },
-    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 143 more attack power for 2 min." },
+    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 90 more attack power for 2 min." },
     { title: 'Serpent Sting', abilities: ['serpentSting'], text: 'Right after the Mark: put Serpent Sting back whenever it has fallen off the target. It ticks every 3 sec for 15 sec. Only one sting of yours fits on a target, so never let Scorpid Sting replace it.' },
     { title: 'Arcane Shot', abilities: ['arcaneShot'], text: 'Instant Arcane damage on a 6 sec cooldown: fire it every time it is ready and the Sting is ticking.' },
     { title: 'Aimed Shot', abilities: ['aimedShot'], text: 'Last in the list: <b>Aimed Shot</b> whenever it is ready, a 2 sec cast on a 6 sec cooldown it shares with Multi-Shot, so the list spends that cooldown on Aimed Shot alone. Auto Shot keeps firing through the cast.' },
@@ -25,7 +25,7 @@ export const TUTORIALS = {
   ],
   beastMastery: [
     { title: 'Beast Mastery Hunter', text: 'A ranged turret with a raptor at your side: your pet does much of the damage while you shoot between Auto Shots from about 12 yards. Everything you cast costs <b>mana</b>.' },
-    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 143 more attack power for 2 min." },
+    { title: 'Before the pull', abilities: ['huntersMark', 'aspectOfTheHawk'], text: "The helper marks the target 22 sec before the pull and takes Aspect of the Hawk at 20 sec. In the fight Hunter's Mark comes first whenever it is not on the target: it gives your ranged attacks 90 more attack power for 2 min." },
     { title: 'Serpent Sting', abilities: ['serpentSting'], text: 'Right after the Mark: put Serpent Sting back whenever it has fallen off the target. Only one sting of yours fits on a target, so keep Scorpid Sting off it.' },
     { title: 'Summon Hawk and Arcane Shot', abilities: ['summonHawk', 'arcaneShot'], text: 'Then <b>Summon Hawk, Summon Hawk, Arcane Shot</b> in turn, each the moment their shared 6 sec cooldown is up, then over again. A hawk dives at the target and fights for 18 sec, two at a time.' },
     { title: 'Aimed Shot', abilities: ['aimedShot'], text: 'The bottom of the list: a 2 sec Aimed Shot when the Mark, the Sting and the hawk cycle have nothing to do. Its 6 sec cooldown is shared with Multi-Shot. Auto Shot keeps firing through the cast.' },

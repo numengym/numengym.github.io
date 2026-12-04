@@ -577,7 +577,7 @@ export class HunterFight extends CasterFight {
     return cd;
   }
 
-  // Aimed Shot and Multi-Shot share one cooldown.
+  // Aimed Shot and Multi-Shot share one cooldown, Strider Kick with them (category 2), Arcane Shot and Summon Hawk one.
   cdLeft(id) {
     const ab = ABILITIES[id];
     if (ab && ab.cdGroup) {
@@ -816,10 +816,12 @@ export class HunterFight extends CasterFight {
   petHitPct() { return this.hitPct('mh'); }
   glanceMult() { return PET_MELEE.glanceMin + this.rng() * (PET_MELEE.glanceMax - PET_MELEE.glanceMin); }
   command() { return this.c.race === 'RaceOrc' ? ORC_COMMAND : 1; }
-  // Happy, the Raptor's own, Unleashed Fury, Focused Fire, the Orc's Command, Bestial Wrath.
+  // Happy, the Raptor's own, Unleashed Fury, Focused Fire, the Orc's Command, Bestial Wrath; Lone Wolf's bonus taken
+  // back off a pet out under it (wowsims talents_marksmanship.go registerLoneWolf, d847055).
   petMult() {
     const t = this.tal;
     let m = PET.happiness * (1 + this.pet.dmg) * (1 + (TALENT.unleashedFury.dmg[t.unleashedFury] || 0)) * this.focusedFire() * this.command();
+    if (t.loneWolf) m /= 1 + TALENT.loneWolf.dmg;
     if (this.aura('bestialWrath')) m *= 1 + ABILITIES.bestialWrath.dmg;
     return m;
   }

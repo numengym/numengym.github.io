@@ -39,7 +39,7 @@ export const QUIVER_HASTE = 0.15;
 // a spell's hit and crit when its proc mask is ranged: spell_result.go).
 export const SCOPES = { 2523: { hitPct: 3 }, 8720: { critPct: 2 } };
 // Aspect of the Hawk (14322, Rank 6, the trainer's last; wowsims 6ef3332): 110 ranged attack power, held through the fight; its Quick Shots (6150, Deadly Aspects'
-// chance on Auto Shot): 30% faster shots for 12 s. Trueshot Aura (20906): 100 ranged attack power for the raid.
+// chance on Auto Shot): 30% faster shots for 12 s. Trueshot Aura (20906): 90 ranged attack power for the raid.
 export const HAWK = { rap: 110, quickShots: 0.3, quickShotsDuration: 12 };
 // The aspects (aspects.go), one at a time: Aspect of the Beast's Quick Strikes (1299448: 30% faster swings for 12 s,
 // Deadly Aspects' chance on a melee swing); Aspect of the Cheetah's and the Pack's Dazed when struck (15571: 70% slower
@@ -55,7 +55,7 @@ export const TRAP = { arm: 0.8, check: 0.4, lateCheck: 0.24, radius: 5, life: 60
 // Multi-Shot and Aimed Shot hit 9 harder than their rows' normalized weapon damage (wowsims hunter.go
 // normalizedShotBonus, 47a1687: read off the leveling combat logs, a TODO there); Sniper Shot takes none.
 export const NORMALIZED_SHOT_BONUS = 9;
-export const TRUESHOT_RAP = 100; // 20906 (wowsims 6ef3332, live hotfix 70707: 50 before)
+export const TRUESHOT_RAP = 90; // 20906 (wowsims d847055, hotfixes of 2026-12-04: 100 before; 6ef3332, live hotfix 70707: 50 before that)
 // Beaststalker Armor 5 pieces (450577): a landed autoattack has a 5% chance to restore 200 mana (Sudden Insight).
 export const BEASTSTALKER = { chance: 0.05, mana: 200 };
 // Wildstalker Armor (2101, the Tier 1 set, wowsims f5e30d4 item_sets.go): 2 pieces +1% attack and casting speed
@@ -136,8 +136,8 @@ export const PET_FAMILIES = {
   'wind-serpent': fam('Wind Serpent', 0.07, ['bite', 'lightningBreath']),
   wolf: fam('Wolf', 0, ['bite', 'furiousHowl']),
 };
-// Summon Hawk (1293527, rank 4): 108 + 5% of ranged attack power (it only rolls a crit, as a ranged attack) a second or
-// more after the cast (MinDuration), 190 mana, 6 s, then a hawk (1293248) for 18 s, two at a time (the oldest makes
+// Summon Hawk (1293527, rank 4): 81 + 4% of ranged attack power (wowsims d847055, hotfixes of 2026-12-04: 108 + 5%
+// before; it only rolls a crit, as a ranged attack) a second or more after the cast (MinDuration), 190 mana, 6 s, then a hawk (1293248) for 18 s, two at a time (the oldest makes
 // room). A hawk swings every 2.5 s at your ranged speed for 0.153 of the creature dps over the swing (0.22 either side;
 // level 60 logs, wowsims b39ac4c) plus 80% of your ranged attack power and what the main-hand weapon adds to it in game
 // (14 a point of its dps; the ranged weapon and off hand nothing; 7 with no main hand: wowsims 46a3f90, EV-0134) at 60
@@ -145,7 +145,7 @@ export const PET_FAMILIES = {
 // 77a901a, sim/hunter/summon_hawk.go); your crit as the tamed pet's, the higher of
 // melee and ranged, Ferocity on top (wowsims e2ac76a: half before); your ranged hit and expertise; your damage done when it came.
 export const HAWKS = {
-  dive: { base: 108, rapCoef: 0.05, travel: 35, minTravel: 1 }, count: 2, duration: 18,
+  dive: { base: 81, rapCoef: 0.04, travel: 35, minTravel: 1 }, count: 2, duration: 18,
   swing: { avg: 0.153 * CREATURE_DPS * 2.5, spread: 0.22, speed: 2.5 }, apShare: 0.8, apPerDps: 60, critShare: 1,
   weaponAp: { unarmed: 7, perDps: 14 },
 };
@@ -169,7 +169,7 @@ export const TALENT = {
   carefulAim: { rapPerInt: curve(0.2, 0.4, 0.6, 0.8, 1) },              // 1223984: ranged attack power from Intellect
   rapidKilling: { rapidFireCd: curve(60, 120) },                        // 415405
   improvedArcaneShot: { cd: curve(0.3, 0.6, 0.9, 1.2, 1.5) },           // 19454
-  loneWolf: { dmg: 0.2 },                                               // 415370: no pet out
+  loneWolf: { dmg: 0.15 },                                              // 415370: no pet out; a pet out is divided by it (wowsims d847055: 20%)
   mortalShots: { critBonus: curve(0.06, 0.12, 0.18, 0.24, 0.3) },       // 19485: the shots' crit bonus
   rapidRecuperation: { casting: curve(0.25, 0.5), duration: 15 },       // 1223987 / 1242512: after a Serpent Sting lands
   barrage: { dmg: curve(0.05, 0.1, 0.15) },                             // 19461: Aimed Shot, Multi-Shot and Volley
@@ -200,9 +200,9 @@ export const ABILITIES = {
   // 2643: 0.5 s, 6 s (shared with Aimed Shot), 13.9% of base mana: normalized weapon damage to 3 targets.
   multiShot: { name: 'Multi-Shot', spellId: 2643, icon: 'ability_upgrademoonglaive', key: '2', castTime: 0.5, cd: 6, cdGroup: 'aimedMulti', costPct: 0.139, base: 0, weapon: true, targets: 3, school: 'physical', shot: true, gcd: true },
   // 14287 (Rank 8): instant, 6 s (one cooldown with Summon Hawk, category 1173), 11% of base mana (190 mana before build
-  // 70888, wowsims aa89718): 280 + 15% of ranged attack power, Arcane (wowsims 6ef3332, live hotfix 70707: 217 + 10%
-  // before; the share is a wowsims hand value).
-  arcaneShot: { name: 'Arcane Shot', spellId: 14287, icon: 'ability_impalingbolt', key: '3', cd: 6, cdGroup: 'arcaneHawk', costPct: 0.11, base: 280, rapCoef: 0.15, school: 'arcane', shot: true, gcd: true },
+  // 70888, wowsims aa89718): 196 + 15% of ranged attack power, Arcane (wowsims d847055, hotfixes of 2026-12-04: 280
+  // before; 6ef3332, live hotfix 70707: 217 + 10% before that; the share is a wowsims hand value).
+  arcaneShot: { name: 'Arcane Shot', spellId: 14287, icon: 'ability_impalingbolt', key: '3', cd: 6, cdGroup: 'arcaneHawk', costPct: 0.11, base: 196, rapCoef: 0.15, school: 'arcane', shot: true, gcd: true },
   // 13555 (Rank 8, the trainer's last; rank 9, 25295, is a book's: wowsims 7535c88): 230 mana: 100 + 5% of ranged
   // attack power every 3 s for 15 s, Nature (wowsims 6ef3332: 83 + 3% before; the share is a wowsims hand value).
   // 3043: 9% of base mana: the target's attacks have 2% less chance to hit for 20 sec. One sting of yours on a target: it
@@ -212,13 +212,14 @@ export const ABILITIES = {
   // (1279715): a spell's hit and crit.
   // Volley (14295 Rank 3, wowsims volley.go, 47a1687/d7a3412): six waves a second apart from the cast, over cast speed
   // only; each wave (1279715) hits every enemy within 8 yards for 112 Arcane + 3% of ranged attack power (14295 effect
-  // 1's coefficient), on the ranged hit and crit tables.
-  volley: { name: 'Volley', spellId: 14295, icon: 'ability_marksmanship', key: '', cost: 490, channel: 6, ticks: 6, tick: 112, rapCoef: 0.03, radius: 8, ground: true, school: 'arcane', shot: true, gcd: true },
+  // 1's coefficient), on the ranged hit and crit tables. A 30 s cooldown (category 2521, wowsims d847055: none before).
+  volley: { name: 'Volley', spellId: 14295, icon: 'ability_marksmanship', key: '', cost: 490, cd: 30, channel: 6, ticks: 6, tick: 112, rapCoef: 0.03, radius: 8, ground: true, school: 'arcane', shot: true, gcd: true },
   // 1310786 (Rank 3, talent): 4 s, 15 s cooldown, 365 mana: normalized ranged weapon damage + 590 (295 before wowsims 6ef3332).
   sniperShot: { name: 'Sniper Shot', spellId: 1310786, icon: 'hunter_pvp_snipershot', key: '', castTime: 4, cd: 15, cost: 365, base: 590, weapon: true, school: 'physical', talent: 'sniperShot', shot: true, gcd: true, range: 45, buff: { duration: 10, charges: 3, yards: 10 } },
   serpentSting: { name: 'Serpent Sting', spellId: 13555, icon: 'ability_hunter_quickshot', key: '4', cost: 230, dot: { tick: 100, rapCoef: 0.05, period: 3, ticks: 5 }, school: 'nature', shot: true, gcd: true },
-  // 14325 (Rank 4): 60 mana: the target gives your ranged attacks 143 more attack power for 2 min.
-  huntersMark: { name: "Hunter's Mark", spellId: 14325, icon: 'ability_hunter_snipershot', key: 'Q', cost: 60, rap: 143, duration: 120, gcd: true },
+  // 14325 (Rank 4): 60 mana: the target gives your ranged attacks 90 more attack power for 2 min (wowsims d847055,
+  // hotfixes of 2026-12-04: 143 before).
+  huntersMark: { name: "Hunter's Mark", spellId: 14325, icon: 'ability_hunter_snipershot', key: 'Q', cost: 60, rap: 90, duration: 120, gcd: true },
   // 3045: 100 mana, 5 min: 40% faster shots for 15 s.
   // Rapid Fire (3045): 40% ranged haste and 40% melee haste (its A_MOD_MELEE_HASTE_3, which the pet inherits).
   rapidFire: { name: 'Rapid Fire', spellId: 3045, icon: 'ability_hunter_runningshot', key: 'R', cost: 100, cd: 300, duration: 15, haste: 0.4, meleeHaste: 0.4 },
@@ -241,8 +242,9 @@ export const ABILITIES = {
   // 2974 (Rank 1): 5 damage and a 50% snare, 40 mana: a cheap main-hand special for its on-hit procs alone (wowsims
   // 6e542a8 wing_clip.go registers both ranks; SIML wing_clip_rank1).
   wingClipRank1: { name: 'Wing Clip (Rank 1)', spellId: 2974, icon: 'ability_rogue_trip', key: '', cost: 40, flat: 5, snare: 50, melee: true, gcd: true },
-  // 1317257 (talent): normalized weapon damage, 8 s, 5.81% of base mana; 30% faster for 3 s.
-  striderKick: { name: 'Strider Kick', spellId: 1317257, icon: 'ability_hunter_pet_tallstrider', key: '', costPct: 0.0581, cd: 8, normalized: true, bonus: 0, melee: true, gcd: true, talent: 'striderKick' },
+  // 1317257 (talent): normalized weapon damage, 8 s, 5.81% of base mana; 30% faster for 3 s. Category 2 with Aimed Shot
+  // and Multi-Shot (wowsims d847055): a Strider Kick holds both for 8 s, either of them holds it for 6 s.
+  striderKick: { name: 'Strider Kick', spellId: 1317257, icon: 'ability_hunter_pet_tallstrider', key: '', costPct: 0.0581, cd: 8, cdGroup: 'aimedMulti', normalized: true, bonus: 0, melee: true, gcd: true, talent: 'striderKick' },
   // The aspects: the global cooldown, no cooldown of their own; casting one ends the other.
   // 14322 (Rank 6, the trainer's last; rank 7, 25296, is a book's): 110 mana: 110 ranged attack power (55 before wowsims 6ef3332).
   aspectOfTheHawk: { name: 'Aspect of the Hawk', spellId: 14322, icon: 'spell_nature_ravenform', key: '', cost: 110, aspect: true, gcd: true, rap: 110 },
@@ -409,8 +411,8 @@ export const TALENT_EFFECTS = {
   carefulAim: (p) => `You gain ranged attack power equal to ${pct(T.carefulAim.rapPerInt[p])} of your Intellect.`,
   rapidKilling: (p) => `Rapid Fire\'s cooldown is ${T.rapidKilling.rapidFireCd[p] / 60} min shorter.`,
   improvedArcaneShot: (p) => `Arcane Shot\'s cooldown is ${T.improvedArcaneShot.cd[p]} sec shorter.`,
-  loneWolf: () => 'With no pet out you deal 20% more damage.',
-  trueshotAura: () => 'Your raid gains 100 ranged attack power.',
+  loneWolf: () => 'With no pet out you deal 15% more damage; a pet out deals 15% less.',
+  trueshotAura: () => 'Your raid gains 90 ranged attack power.',
   mortalShots: (p) => `Your shots crit for ${pct(T.mortalShots.critBonus[p])} more bonus damage.`,
   rapidRecuperation: (p) => `Serpent Sting lets ${pct(T.rapidRecuperation.casting[p])} of your mana regeneration continue while casting for 15 sec.`,
   barrage: (p) => `Aimed Shot, Multi-Shot and Volley deal ${pct(T.barrage.dmg[p])} more.`,
