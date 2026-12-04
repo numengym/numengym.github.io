@@ -234,7 +234,7 @@ export const GEAR = [
 
 // The build's consumables, raid buffs and debuffs. No party buffs: the shaman's own totems give them.
 export const CONSUMABLES = {
-  flaskId: 13512, foodId: 13935, conjuredId: 12662, mhImbueId: 20750, elixirIds: [250343, 13454, 250338, 250341, 250335], // Elixir of Sages again since wowsims 490b3bc; Greater Arcane Elixir since ad464c6 (defaults.siml)
+  flaskId: 13512, foodId: 13935, conjuredId: 12662, mhImbueId: 20750, elixirIds: [250343, 6373, 13454, 250338, 250341, 250335], // Elixir of Sages again since wowsims 490b3bc; Greater Arcane Elixir since ad464c6; Elixir of Fire Power (+10 fire damage, its own group beside Nature Power) since f76a764 (defaults.siml)
   extraIds: [8423], resourcePotId: 13444,
 };
 export const RAID_BUFFS = { arcaneBrilliance: true, giftOfTheWild: true, moonkinAura: true, prayerOfFortitude: true, prayerOfSpirit: true };
