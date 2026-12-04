@@ -2,7 +2,7 @@
 // no melee, casts with a cast time, channels, the global cooldown, pressing and queueing, and the review's idle time.
 // A class module (mage, priest, ...) extends it with its spells: completeCast(c) resolves a cast, and the hooks below
 // (castingShare, castTime, cost, classBlocker, spellRange, ...) say how its spells differ.
-import { MANA } from '../data/class-stats.js';
+import { MANA, spiritManaRegen } from '../data/class-stats.js';
 import { Unit } from '../engine/unit.js';
 import { DB } from '../data/db.js';
 
@@ -68,7 +68,7 @@ export class CasterFight extends Unit {
 
   spiritRegen() {
     const spi = (this.c.spi || 0) + this.tempStats().spi;
-    return MANA.spiritBase + spi * MANA.perSpirit;
+    return spiritManaRegen(spi);
   }
   // The share of the spirit regen that goes on while casting (Meditation, Mage Armor...).
   castingShare() { return 0; }

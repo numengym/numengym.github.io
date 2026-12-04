@@ -5,7 +5,7 @@
 // Righteous Fury's 33% on all threat, Shieldsworn, Iron Creed, and for a Holy paladin's heals (classes/healer.js)
 // Holy Power's crit healing, Oath of Light, Boundless Light, Light's Vigil, Healing Light and Divine Favor.
 import { ABILITIES, AURAS, BENEDICTION, PALADIN_AURAS, SEALS, SEAL_DURATION, SPELL_MISS, TALENT, UNSEALED_WRATH, parseTalents } from '../../data/paladin.js';
-import { MANA } from '../../data/class-stats.js';
+import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { RATING } from '../../data/warrior.js';
 import { Unit, attackTable } from '../../engine/unit.js';
 
@@ -59,7 +59,7 @@ export class PaladinFight extends Unit {
   regenRates() {
     const spi = (this.c.spi || 0) + this.tempStats().spi;
     const mp5 = ((this.c.mp5 || 0) + this.tempStats().mp5) / 5;
-    const spirit = MANA.spiritBase + spi * MANA.perSpirit;
+    const spirit = spiritManaRegen(spi);
     return { free: mp5 + spirit, casting: mp5 + spirit * (TALENT.reverence.casting[this.tal.reverence] || 0) };
   }
   syncMana() {

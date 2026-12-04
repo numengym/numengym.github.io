@@ -64,5 +64,8 @@ export const CLASS_RACES = {
 };
 
 // Mana: the first 20 Intellect give 1 mana each, the rest 15 (sim/core/character.go); Spirit restores
-// 6.25 + Spirit / 8 mana per second outside the five-second rule (sim/core/mana.go).
-export const MANA = { perInt: 15, spiritBase: 6.25, perSpirit: 1 / 8, fiveSecondRule: 5 };
+// Spirit / 4 mana per second up to 50 Spirit and 6.25 + Spirit / 8 above, outside the five-second rule
+// (sim/core/mana.go baseManaPerSpirit / bonusManaPerSpirit, EV-0253, wowsims 25abfb2).
+export const MANA = { perInt: 15, basePerSpirit: 1 / 4, bonusPerSpirit: 1 / 8, fiveSecondRule: 5 };
+// Spirit's mana regen per second (wowsims regenFromSpirit): basePerSpirit for each of the first 50, bonusPerSpirit above.
+export const spiritManaRegen = (spi) => MANA.basePerSpirit * Math.min(spi, 50) + MANA.bonusPerSpirit * Math.max(spi - 50, 0);

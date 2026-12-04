@@ -3,7 +3,7 @@
 // channel, Shadowform, Inner Focus, Shadow Weaving and Dark Inspiration; for the Smite build Smite, Holy Fire, Penance's
 // bolts and Power Infusion. Formulas follow wowsims/forever sim/priest/*.go.
 import { ABILITIES, AURAS, POWER_IN_LIGHT, REVELATION, SPELL_CRIT_BONUS, SPELL_MISS, TALENT, TWIN_DISCIPLINES, parseTalents } from '../../data/priest.js';
-import { MANA } from '../../data/class-stats.js';
+import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { RATING } from '../../data/warrior.js';
 import { CasterFight } from '../caster.js';
 import { DB } from '../../data/db.js';
@@ -58,7 +58,7 @@ export class PriestFight extends CasterFight {
     const spi = (this.c.spi || 0) + this.tempStats().spi;
     return this.aura('darkInspiration') ? spi * (1 + (TALENT.darkInspiration.spi[this.tal.darkInspiration] || 0)) : spi;
   }
-  spiritRegen() { return MANA.spiritBase + this.spirit() * MANA.perSpirit; }
+  spiritRegen() { return spiritManaRegen(this.spirit()); }
   castingShare() { return TALENT.meditation.casting[this.tal.meditation] || 0; }
   regenAura(id) { return id === 'darkInspiration'; }
 

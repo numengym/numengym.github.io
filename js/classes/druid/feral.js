@@ -6,7 +6,7 @@ import {
   ABILITIES, AURAS, BEAR_GCD, CAT_GCD, CLEARCASTING, ENERGY, ENRAGE, FEROCITY_ENERGY, FEROCITY_RAGE, FORMS, GENESIS,
   COST_IDOLS, ENRAGED_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
 } from '../../data/feral.js';
-import { MANA } from '../../data/class-stats.js';
+import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { DAMAGE_TAKEN_RAGE, PLAYER_LEVEL, RAGE, THREAT } from '../../data/warrior.js';
 import { Unit } from '../../engine/unit.js';
 
@@ -180,7 +180,7 @@ export class FeralFight extends Unit {
   innervateRegen() { return this.aura('innervate') ? ABILITIES.innervate.regen : 1; }
   spiritRegen() {
     const spi = (this.c.spi || 0) + this.tempStats().spi;
-    return (MANA.spiritBase + spi * MANA.perSpirit) * this.innervateRegen();
+    return spiritManaRegen(spi) * this.innervateRegen();
   }
   // A periodic energize aura's MP5 (Mana Spring, Blessing of Wisdom) is not scaled (wowsims 64aea07, EV-0114).
   mp5Regen() {
