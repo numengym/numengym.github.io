@@ -12,13 +12,13 @@ const TEA = { title: 'Thistle Tea', abilities: ['conjured', 'offensivePotion'], 
 const WATCH = { title: 'What to watch', text: 'Watch your <b>energy</b>, your combo points and the Slice and Dice timer. Your first ability costs 10 less (<b>Poised</b>). Turn on the <b>rotation helper</b> (Settings): a green border marks the next ability on the global cooldown, a blue one something to press now, off it.' };
 const OPENER = { title: 'Opener', abilities: ['bladeFlurry'], text: 'Before the pull the rotation uses <b>Blade Flurry</b>; you start out of Stealth.' };
 const COMBAT_CDS = { title: 'Blade Flurry and Adrenaline Rush', abilities: ['bladeFlurry', 'adrenalineRush'], text: 'Use <b>Blade Flurry</b> whenever it is ready, even on one target: it adds 20% attack speed, and your hits strike a second enemy. Use <b>Adrenaline Rush</b> at 50 energy or less while Slice and Dice is up.' };
-const COMBAT_EVIS = (at) => ({ title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: `Spend combo points on <b>Eviscerate</b> at ${at} (at 3 or more when the fight is about to end). At 5 points, <b>Cold Blood</b> goes first for a sure crit. Rupture is not part of this rotation.` });
+const COMBAT_EVIS = (at) => ({ title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: `Spend combo points on <b>Eviscerate</b> at ${at} (at 3 or more when the fight is about to end). At 5 points, <b>Cold Blood</b> goes first for a sure crit. Rupture is not part of this rotation. If Cold Blood is still up (its strike missed), Eviscerate at once with any combo points.` });
 
 export const TUTORIALS = {
   assassination: [
     { title: 'Assassination Rogue', text: 'You fight with two daggers on <b>energy</b> and <b>combo points</b>. Mutilate builds 2 points at a time; spend them on Slice and Dice and Eviscerate, and keep Venom up with Shank.' },
     SND,
-    { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Otherwise spend combo points on <b>Eviscerate</b> at 3 or more (Mutilate gives 2 at a time). At 4 or 5 points, <b>Cold Blood</b> goes first for a sure crit. With Flawless Execution, Rupture is not part of this rotation.' },
+    { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Otherwise spend combo points on <b>Eviscerate</b> at 3 or more (Mutilate gives 2 at a time). At 4 or 5 points, <b>Cold Blood</b> goes first for a sure crit. With Flawless Execution, Rupture is not part of this rotation. If Cold Blood is still up (its strike missed), Eviscerate at once with any combo points.' },
     SHANK(`${SHANK_TEXT} With <b>Venom</b>, each Shank makes your poisons 30% stronger and 20% more likely for 6 s.`),
     { title: 'Mutilate', abilities: ['mutilate'], text: 'Below 5 combo points, build with <b>Mutilate</b>: both daggers strike for 2 combo points, 20% harder on a poisoned target.' },
     VANISH,
@@ -81,7 +81,7 @@ export const TUTORIALS = {
     AMBUSH,
     { title: 'Rupture', abilities: ['rupture'], text: 'At 3 or more combo points, put <b>Rupture</b> back up whenever it is not on the target; Hemorrhage makes it 15% stronger.' },
     SND,
-    { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Spend 5 combo points on <b>Eviscerate</b> while Rupture has 3 s or more left. <b>Cold Blood</b> goes first for a sure crit.' },
+    { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Spend 5 combo points on <b>Eviscerate</b> while Rupture has 3 s or more left. <b>Cold Blood</b> goes first for a sure crit. If Cold Blood is still up (its strike missed), Eviscerate at once with any combo points.' },
     SHANK(`${SHANK_TEXT} With <b>Venom</b>, each Shank makes your poisons 30% stronger and 20% more likely for 6 s.`),
     HEMO,
     { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 3 combo points.' },

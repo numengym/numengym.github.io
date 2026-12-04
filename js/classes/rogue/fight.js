@@ -197,8 +197,12 @@ export class RogueFight extends Unit {
   // A yellow strike with its own crit bonus and crit multiplier: one roll for miss, dodge, parry and block, then crit.
   rogueStrike(id, name, raw, { hand = 'mh', bonusCrit = 0, cast = id } = {}) {
     const target = this.target;
-    if (this.aura('coldBlood') && COLD_BLOODED.has(id)) { bonusCrit += 100; this.dropAura('coldBlood'); }
+    const coldBlooded = this.aura('coldBlood') && COLD_BLOODED.has(id);
+    if (coldBlooded) bonusCrit += 100;
     const outcome = this.rollYellow(hand, target, bonusCrit + this.handCrit(hand));
+    // Cold Blood is used up only by a strike that lands: a miss, dodge or parry keeps it (wowsims d6e881b,
+    // talents_assassination.go OnCastResult result.Landed()).
+    if (coldBlooded && this.landed(outcome)) this.dropAura('coldBlood');
     let dmg = 0;
     if (this.landed(outcome)) {
       dmg = raw() * this.abilityMult(id);
