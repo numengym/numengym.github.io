@@ -146,7 +146,7 @@ export const PET_FAMILIES = {
 // melee and ranged, Ferocity on top (wowsims e2ac76a: half before); your ranged hit and expertise; your damage done when it came.
 export const HAWKS = {
   dive: { base: 81, rapCoef: 0.04, travel: 35, minTravel: 1 }, count: 2, duration: 18,
-  swing: { avg: 0.153 * CREATURE_DPS * 2.5, spread: 0.22, speed: 2.5 }, apShare: 0.8, apPerDps: 60, critShare: 1,
+  swing: { avg: 0.153 * CREATURE_DPS * 2.5, spread: 0.22, speed: 2.5 }, apShare: 0.8, apPerDps: 112, critShare: 1, // wowsims f0bc8b8: 2.5/112 of its AP a swing after the 2026-12-04 hotfix (was 60)
   weaponAp: { unarmed: 7, perDps: 14 },
 };
 
