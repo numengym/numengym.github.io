@@ -1,6 +1,7 @@
 // The SIML name table for rotations (js/siml.js), trimmed from wowsims Forever's sim/siml/names.json (MIT,
 // https://github.com/wowsims/forever, master of 2026-10-30; the classes' spell names of master of 2026-11-03, f61d169,
-// the rogue's names of 6ee3c30 (hotfix 113578), which name every talent too, for talent_is_known and talent_rank), the table that says which spell, aura or item a
+// the rogue's names of 6ee3c30 (hotfix 113578), which name every talent too, for talent_is_known and talent_rank;
+// the lower ranks by rank name, as cabfdc2 and e5872f1, and the Balance druid's lower ranks of 9bc420a), the table that says which spell, aura or item a
 // name in a .siml file means (sim/siml/SPEC.md section 7.4). Kept: every class's and the shared spell, aura,
 // target_aura, target_spell and pet_aura names with their spell id, tag and rank; and the items a rotation can cast or
 // read, those of the game's database (js/data/db.js) with a use effect, its consumables and the items the game's APLs
@@ -37,44 +38,52 @@ export const SIML_NAMES = {
         dire_bear_form:9634 eclipse:408255 elemental_blessing:1259688 elunes_light:1259799 energized:1270842
         enrage:5229 feral_charge_bear:16979:1 fire_resistance_aura:19900:-1 frenzied_regeneration:22842
         frost_resistance:10477:-1 frost_resistance_aura:19898:-1 furious_howl:24597:-1 grace_of_air:25360:-1
-        hurricane:17402:0:3 innervate:29166 innervate_external:29166:-1 mana_spring:10494:-1 mana_tide:1325257:-1
-        mass_salvation:25895:-1 maul:9881:1:7 moonkin_form:24858 natures_grace:16886 natures_swiftness:17116
-        omen_of_clarity:16864 power_infusion:10060:-1 prowl:9913:0:3 retribution_aura:10301:-1
-        shadow_resistance_aura:19896:-1 spell_20580:20580 strength_of_earth:25362:-1 thorns:9910:0:6
-        thorns_external:9910:-1 windfury_totem:10610:-1 windfury_totem_10612:10612:-1 windfury_totem_10614:10614:-1
+        hurricane:17402:0:3 hurricane_rank1:16914:0:1 hurricane_rank2:17401:0:2 innervate:29166
+        innervate_external:29166:-1 mana_spring:10494:-1 mana_tide:1325257:-1 mass_salvation:25895:-1 maul:9881:1:7
+        moonkin_form:24858 natures_grace:16886 natures_swiftness:17116 omen_of_clarity:16864
+        power_infusion:10060:-1 prowl:9913:0:3 retribution_aura:10301:-1 shadow_resistance_aura:19896:-1
+        spell_20580:20580 strength_of_earth:25362:-1 thorns:9910:0:6 thorns_external:9910:-1
+        windfury_totem:10610:-1 windfury_totem_10612:10612:-1 windfury_totem_10614:10614:-1
       `,
       spell: `
-        barkskin:22812 bash:8983:0:3 bear_form:5487 berserk:417141 blood_frenzy:16958 bloom:1328621 brutal_impact:16940
-        cat_form:768 challenging_roar:5209 claw:9850:0:5 cower:9892:0:3 dash:9821:0:2 demoralizing_roar:9898:0:5
-        dire_bear_form:9634 dreamstate:408258 eclipse:408248 elunes_light:1259799 enrage:5229 faerie_fire:9907:0:4 feral_charge:1238122
-        feral_charge_bear:16979 feral_charge_cat:414924 feral_instinct:16947 feral_swiftness:17002
-        ferocious_bite:22829:0:5 ferocious_bite_rank6:31018:0:6 ferocity:16934 frenzied_regeneration:22842 furor:17056
-        genesis:1223081 gift_of_nature:17104 growl:6795 heart_of_the_wild:17003 hurricane:17402:0:3
-        hurricane_1278759:1278759:0:3 improved_entangling_roots:16918 improved_regrowth:17074
-        improved_rejuvenation:17111 improved_starfire:16850 improved_tranquility:17123
-        innervate:29166 innervate_external:29166:-1 insect_swarm:24977:0:5 insect_swarm_5570:5570
-        judgement_of_light:20343:0:4 lacerate:1235827:0:3 lacerate_1328617:1328617 leader_of_the_pack:17007
-        living_spirit:1309631 maul:9881 maul_tag1:9881:1:7 moon_and_stars:16821 moonfire:9835:0:10 moonglow:16845
-        moonkin_form:24858 natural_instinct:1223242 natural_reaction:417051 natural_shapeshifter:16833 naturalist:17069
-        natures_focus:17063 natures_grace:16880 natures_majesty:1223082 natures_reach:16819 natures_splendor:1223083
-        natures_swiftness:17116 overgrowth:17245 pounce:9827:0:3 pounce_bleed:9826:0:3 power_infusion:10060:-1
-        predatory_discipline:1328613 predatory_strikes:16972 primal_bite:1238070:0:3 primal_bite_407995:407995
-        prowl:9913:0:3 rake:9904:0:4 ravage:9867:0:4 read_leyline:1259705 read_leyline_tag1:1259705:1 reflection:17106
-        rend_and_tear:1223246 retribution_aura:10301:1 rip:9896:0:6 savage_fury:16998 sharpened_claws:16942
-        shifting_power:1322605 shred:9830:0:5 shredding_attacks:16966 skysight:1259686 skysight_tag1:1259686:1
-        spell_20580:20580 starfire:9876:0:6 starfire_rank7:25298:0:7 starlight_wrath:16814 subtlety:17118 swiftmend:18562 swipe:9908:0:5
-        thick_hide:16929 thorns:9910:0:6 thorns_9910_tag2:9910:2 thorns_tag1:9910:1 tranquil_spirit:24968
-        vengeance:16909 wild_growth:408120 wrath:9912:0:8
+        barkskin:22812 bash:8983:0:3 bear_form:5487 berserk:417141 blood_frenzy:16958 bloom:1328621 brutal_impact:16940 cat_form:768
+        challenging_roar:5209 claw:9850:0:5 cower:9892:0:3 dash:9821:0:2 demoralizing_roar:9898:0:5 dire_bear_form:9634
+        dreamstate:408258 eclipse:408248 elunes_light:1259799 enrage:5229 faerie_fire:9907:0:4 feral_charge:1238122
+        feral_charge_bear:16979 feral_charge_cat:414924 feral_instinct:16947 feral_swiftness:17002 ferocious_bite:22829:0:5
+        ferocious_bite_rank6:31018:0:6 ferocity:16934 frenzied_regeneration:22842 furor:17056 genesis:1223081 gift_of_nature:17104
+        growl:6795 heart_of_the_wild:17003 hurricane:17402:0:3 hurricane_1278759:1278759:0:3 hurricane_1278965:1278965:0:1
+        hurricane_1278968:1278968:0:2 hurricane_rank1:16914:0:1 hurricane_rank1_tag1:16914:1:1 hurricane_rank2:17401:0:2
+        hurricane_rank2_tag1:17401:1:2 improved_entangling_roots:16918 improved_regrowth:17074 improved_rejuvenation:17111
+        improved_starfire:16850 improved_tranquility:17123 innervate:29166 innervate_external:29166:-1 insect_swarm:24977:0:5
+        insect_swarm_rank1:5570:0:1 insect_swarm_rank2:24974:0:2 insect_swarm_rank3:24975:0:3 insect_swarm_rank4:24976:0:4
+        judgement_of_light:20343:0:4 lacerate:1235827:0:3 lacerate_1328617:1328617 leader_of_the_pack:17007 living_spirit:1309631
+        maul:9881 maul_tag1:9881:1:7 moon_and_stars:16821 moonfire:9835:0:10 moonfire_rank1:8921:0:1 moonfire_rank2:8924:0:2
+        moonfire_rank3:8925:0:3 moonfire_rank4:8926:0:4 moonfire_rank5:8927:0:5 moonfire_rank6:8928:0:6 moonfire_rank7:8929:0:7
+        moonfire_rank8:9833:0:8 moonfire_rank9:9834:0:9 moonglow:16845 moonkin_form:24858 natural_instinct:1223242
+        natural_reaction:417051 natural_shapeshifter:16833 naturalist:17069 natures_focus:17063 natures_grace:16880
+        natures_majesty:1223082 natures_reach:16819 natures_splendor:1223083 natures_swiftness:17116 overgrowth:17245 pounce:9827:0:3
+        pounce_bleed:9826:0:3 power_infusion:10060:-1 predatory_discipline:1328613 predatory_strikes:16972 primal_bite:1238070:0:3
+        primal_bite_407995:407995 prowl:9913:0:3 rake:9904:0:4 ravage:9867:0:4 read_leyline:1259705 read_leyline_tag1:1259705:1
+        reflection:17106 rend_and_tear:1223246 retribution_aura:10301:1 rip:9896:0:6 savage_fury:16998 sharpened_claws:16942
+        shifting_power:1322605 shred:9830:0:5 shredding_attacks:16966 skysight:1259686 skysight_tag1:1259686:1 spell_20580:20580
+        starfire:9876:0:6 starfire_rank1:2912:0:1 starfire_rank2:8949:0:2 starfire_rank3:8950:0:3 starfire_rank4:8951:0:4
+        starfire_rank5:9875:0:5 starfire_rank7:25298:0:7 starlight_wrath:16814 subtlety:17118 swiftmend:18562 swipe:9908:0:5
+        thick_hide:16929 thorns:9910:0:6 thorns_9910_tag2:9910:2 thorns_tag1:9910:1 tranquil_spirit:24968 vengeance:16909
+        wild_growth:408120 wrath:9912:0:8 wrath_rank1:5176:0:1 wrath_rank2:5177:0:2 wrath_rank3:5178:0:3 wrath_rank4:5179:0:4
+        wrath_rank5:5180:0:5 wrath_rank6:6780:0:6 wrath_rank7:8905:0:7
       `,
       target_aura: `
         bash:8983 curse_of_recklessness:11717:-1 curse_of_the_elements:1311680:-1 curse_of_weakness:11708:-1
         demoralizing_roar:9898 demoralizing_roar_external:9898:-1 demoralizing_screech:24579:-1
         demoralizing_shout:11556:-1 dust_cloud:1265904:-1 expose_armor:11198:-1 faerie_fire:9907
         faerie_fire_external:9907:-1 feral_charge:19675 hex_of_weakness:19285:-1 hunters_mark:14325:-1
-        insect_swarm:24977 insect_swarm_external:24977:-1 judgement_of_light:20346:-1 judgement_of_the_crusader:20303
-        judgement_of_wisdom:20355:-1 lacerate:1235827 moonfire:9835 pounce:9827 pounce_bleed:9826 rake:9904 rip:9896
-        scorpid_sting:3043:-1 sunder_armor:11597:-1 thunder_clap:11581:-1 thunderfury_27648_external:27648:-1
-        vindication:440667:-1
+        insect_swarm:24977 insect_swarm_24974:24974 insect_swarm_24975:24975 insect_swarm_24976:24976
+        insect_swarm_5570:5570 insect_swarm_external:24977:-1 judgement_of_light:20346:-1
+        judgement_of_the_crusader:20303 judgement_of_wisdom:20355:-1 lacerate:1235827 moonfire:9835
+        moonfire_8921:8921 moonfire_8924:8924 moonfire_8925:8925 moonfire_8926:8926 moonfire_8927:8927
+        moonfire_8928:8928 moonfire_8929:8929 moonfire_9833:9833 moonfire_9834:9834 pounce:9827 pounce_bleed:9826
+        rake:9904 rip:9896 scorpid_sting:3043:-1 sunder_armor:11597:-1 thunder_clap:11581:-1
+        thunderfury_27648_external:27648:-1 vindication:440667:-1
       `,
     },
     hunter: {
@@ -145,30 +154,30 @@ export const SIML_NAMES = {
         windfury_totem_10614:10614:-1
       `,
       spell: `
-        accelerant:11069 arcane_blast:1239700:0:5 arcane_blast_400574:400574 arcane_concentration:11213
+        accelerant:11069 arcane_blast:1239700:0:5 arcane_blast_rank1:400574:0:1 arcane_concentration:11213
         arcane_explosion:10202:0:6 arcane_geometry:11247 arcane_impact:11242 arcane_instability:15058
         arcane_meditation:18462 arcane_mind:11232 arcane_missiles:10212:0:7 arcane_missiles_10274:10274:0:7
-        arcane_missiles_25345:25345:0:8 arcane_missiles_25346:25346:0:8 arcane_power:12042 arcane_resilience:28574
-        arcane_shielding:11252 arcane_subtlety:11210 arcane_wrath:1326082:0:4 arcane_wrath_1326079:1326079
-        arctic_reach:16757 berserking:20554 blast_wave:13021:0:5 blast_wave_11113:11113 blink:1953 blizzard:10187:0:6
-        blizzard_1279949:1279949:0:6 blood_fury:20572 burning_soul:11083 cold_snap:12472 combustion:11129
-        cone_of_cold:10161:0:5 counterspell:2139 critical_mass:11115 eureka:1259817 evocation:12051
+        arcane_missiles_25346:25346:0:8 arcane_missiles_rank8:25345:0:8 arcane_power:12042 arcane_resilience:28574
+        arcane_shielding:11252 arcane_subtlety:11210 arcane_wrath:1326082:0:4 arcane_wrath_rank1:1326079:0:1
+        arctic_reach:16757 berserking:20554 blast_wave:13021:0:5 blast_wave_rank1:11113:0:1 blink:1953
+        blizzard:10187:0:6 blizzard_1279949:1279949:0:6 blood_fury:20572 burning_soul:11083 cold_snap:12472
+        combustion:11129 cone_of_cold:10161:0:5 counterspell:2139 critical_mass:11115 eureka:1259817 evocation:12051
         fingers_of_frost:400647 fire_blast:10199:0:7 fire_power:11124 fire_ward:10225:0:5 fireball:10151:0:11
-        fireball_10151_tag1:10151:1:11 fireball_25306_tag0:25306:0:12 fireball_25306_tag1:25306:1:12
-        flame_throwing:11100 flamestrike:10216:0:6 flamestrike_tag1:10216:1:6 frost_armor:7301:0:3
-        frost_blast_rank3:1326055:0:3 frost_channeling:11160 frost_nova:10230:0:4 frost_ward:10177:0:4
-        frost_ward_rank5:28609:0:5 frost_warding:11189 frostbite:11071 frostbolt:10181:0:10 frostbolt_rank11:25304:0:11
-        frostfire_bolt:1237313:0:3 frostfire_bolt_tag1:1237313:1:3 heating_up:400624 ice_armor:10220:0:4
-        ice_barrier:13033:0:4 ice_barrier_11426:11426 ice_block:11958 ice_lance:1240047:0:6 ice_lance_1312002:1312002
-        ice_shards:11207 ignite:412538 ignite_11119:11119 impact:11103 improved_blizzard:11185
-        improved_channeling:11237 improved_cone_of_cold:11190 improved_counterspell:11255 improved_fire_blast:11078
-        improved_fire_ward:11094 improved_flamestrike:11108 improved_frost_nova:11165 improved_frostbolt:11070
-        improved_scorch:11095 incineration:18459 innervate:29166:-1 judgement_of_light:20343:0:4 mage_armor:22783:0:3
-        magic_absorption:29441 mana_shield:10193:0:6 master_of_elements:29074 missile_barrage:400588 permafrost:11175
-        power_infusion:10060:-1 precision:29438 presence_of_mind:12043 pyroblast:18809:0:8 pyroblast_11366:11366
-        pyroblast_tag1:18809:1:8 read_leyline:1259705 read_leyline_tag1:1259705:1 retribution_aura:10301:1
-        scorch:10207:0:7 shatter:11170 shatter_curse:1299026 shoot:5019 shoot_tag1:5019:1 thorns:9910:1
-        touch_of_the_grave:1260198 wand_specialization:6057 winters_chill:11180
+        fireball_rank11_tag1:10151:1:11 fireball_rank12:25306:0:12 fireball_rank12_tag1:25306:1:12 flame_throwing:11100
+        flamestrike:10216:0:6 flamestrike_rank6_tag1:10216:1:6 frost_armor:7301:0:3 frost_blast_rank3:1326055:0:3
+        frost_channeling:11160 frost_nova:10230:0:4 frost_ward:10177:0:4 frost_ward_rank5:28609:0:5 frost_warding:11189
+        frostbite:11071 frostbolt:10181:0:10 frostbolt_rank11:25304:0:11 frostfire_bolt:1237313:0:3
+        frostfire_bolt_rank3_tag1:1237313:1:3 heating_up:400624 ice_armor:10220:0:4 ice_barrier:13033:0:4
+        ice_barrier_11426:11426 ice_block:11958 ice_lance:1240047:0:6 ice_lance_rank1:1312002:0:1 ice_shards:11207
+        ignite:412538 ignite_11119:11119 impact:11103 improved_blizzard:11185 improved_channeling:11237
+        improved_cone_of_cold:11190 improved_counterspell:11255 improved_fire_blast:11078 improved_fire_ward:11094
+        improved_flamestrike:11108 improved_frost_nova:11165 improved_frostbolt:11070 improved_scorch:11095
+        incineration:18459 innervate:29166:-1 judgement_of_light:20343:0:4 mage_armor:22783:0:3 magic_absorption:29441
+        mana_shield:10193:0:6 master_of_elements:29074 missile_barrage:400588 permafrost:11175 power_infusion:10060:-1
+        precision:29438 presence_of_mind:12043 pyroblast:18809:0:8 pyroblast_11366:11366 pyroblast_tag1:18809:1:8
+        read_leyline:1259705 read_leyline_tag1:1259705:1 retribution_aura:10301:1 scorch:10207:0:7 shatter:11170
+        shatter_curse:1299026 shoot:5019 shoot_tag1:5019:1 thorns:9910:1 touch_of_the_grave:1260198
+        wand_specialization:6057 winters_chill:11180
       `,
       target_aura: `
         arcane_missiles:10212 curse_of_recklessness:11717:-1 curse_of_the_elements:1311680:-1
@@ -215,93 +224,78 @@ export const SIML_NAMES = {
         vindication:440667:1 windfury_totem_aura:10614:-1 windfury_totem_buff:10610:-1 windfury_totem_proc:10612:-1
       `,
       spell: `
-        anticipation:20096 benediction:20101 boundless_light:1328550 champion_of_the_light:1311084
-        concentration_aura:19746 consecrated_ground:1310905 consecration:20924:0:5 consecration_rank1:26573:0:1
-        consecration_rank2:20116:0:2 consecration_rank3:20922:0:3 consecration_rank4:20923:0:4 conviction:20117
-        deflection:20060 devotion_aura:10293:0:7 devotion_aura_rank1:465:0:1 devotion_aura_rank2:10290:0:2
-        devotion_aura_rank3:643:0:3 devotion_aura_rank4:10291:0:4 devotion_aura_rank5:1032:0:5
-        devotion_aura_rank6:10292:0:6 divine_favor:20216 divine_intellect:20257 divine_precision:1310904
+        anticipation:20096 benediction:20101 boundless_light:1328550 champion_of_the_light:1311084 concentration_aura:19746
+        consecrated_ground:1310905 consecration:20924:0:5 consecration_rank1:26573:0:1 consecration_rank2:20116:0:2
+        consecration_rank3:20922:0:3 consecration_rank4:20923:0:4 conviction:20117 deflection:20060 devotion_aura:10293:0:7
+        devotion_aura_rank1:465:0:1 devotion_aura_rank2:10290:0:2 devotion_aura_rank3:643:0:3 devotion_aura_rank4:10291:0:4
+        devotion_aura_rank5:1032:0:5 devotion_aura_rank6:10292:0:6 divine_favor:20216 divine_intellect:20257 divine_precision:1310904
         divine_strength:20262 exorcism:10314:0:6 exorcism_rank1:879:0:1 exorcism_rank2:5614:0:2 exorcism_rank3:5615:0:3
-        exorcism_rank4:10312:0:4 exorcism_rank5:10313:0:5 eye_for_an_eye:25997 eye_for_an_eye_9799:9799
-        fire_resistance_aura:19900:0:3 fire_resistance_aura_rank1:19891:0:1 fire_resistance_aura_rank2:19899:0:2
-        flash_of_light:19943:0:6 flash_of_light_rank1:19750:0:1 flash_of_light_rank2:19939:0:2
-        flash_of_light_rank3:19940:0:3 flash_of_light_rank4:19941:0:4 flash_of_light_rank5:19942:0:5
-        frost_resistance_aura:19898:0:3 frost_resistance_aura_rank1:19888:0:1 frost_resistance_aura_rank2:19897:0:2
-        guardians_favor:20174 hammer_of_wrath:24239:0:3 hammer_of_wrath_rank1:24275:0:1 hammer_of_wrath_rank2:24274:0:2
-        healing_light:20237 holy_conduit:1237268 holy_light:10329:0:8 holy_light_rank1:635:0:1 holy_light_rank2:639:0:2
-        holy_light_rank3:647:0:3 holy_light_rank4:1026:0:4 holy_light_rank5:1042:0:5 holy_light_rank6:3472:0:6
-        holy_light_rank7:10328:0:7 holy_light_rank9:25292:0:9 holy_power:5923 holy_shield:1239570:0:4
-        holy_shield_1239570_tag1328544:1239570:1328544:4 holy_shield_1239570_tag2:1239570:2:4
-        holy_shield_20925_tag0:20925:0:1 holy_shield_20925_tag1328544:20925:1328544:1 holy_shield_20925_tag2:20925:2:1
-        holy_shield_20927_tag0:20927:0:2 holy_shield_20927_tag1328544:20927:1328544:2 holy_shield_20927_tag2:20927:2:2
-        holy_shield_20928_tag0:20928:0:3 holy_shield_20928_tag1328544:20928:1328544:3 holy_shield_20928_tag2:20928:2:3 holy_shock:25902:0:4
-        holy_shock_1311604:1311604:0:1 holy_shock_1311605:1311605:0:1 holy_shock_1311606:1311606
-        holy_shock_25903:25903:0:4 holy_shock_25911:25911:0:3 holy_shock_25912:25912:0:2 holy_shock_25913:25913:0:3
-        holy_shock_25914:25914:0:2 holy_strike:10333:0:8 holy_strike_rank1:679:0:1 holy_strike_rank2:678:0:2
-        holy_strike_rank3:1866:0:3 holy_strike_rank4:680:0:4 holy_strike_rank5:2495:0:5 holy_strike_rank6:5569:0:6
-        holy_strike_rank7:10332:0:7 holy_wrath:10318:0:2 holy_wrath_rank1:2812:0:1 illumination:20210
-        improved_hammer_of_justice:20487 improved_judgement:25956 improved_righteous_fury:20468 improved_seals:20224
-        infusion_of_light:426065 innervate:29166:-1 iron_creed:1311034 judgement:20271 judgement_of_command:20968:0:5
-        judgement_of_command_rank1:20425:0:1 judgement_of_command_rank2:20962:0:2 judgement_of_command_rank3:20961:0:3
-        judgement_of_command_rank4:20967:0:4 judgement_of_fury:20414:0:7 judgement_of_fury_20232:20232
+        exorcism_rank4:10312:0:4 exorcism_rank5:10313:0:5 eye_for_an_eye:25997 eye_for_an_eye_9799:9799 fire_resistance_aura:19900:0:3
+        fire_resistance_aura_rank1:19891:0:1 fire_resistance_aura_rank2:19899:0:2 flash_of_light:19943:0:6 flash_of_light_rank1:19750:0:1
+        flash_of_light_rank2:19939:0:2 flash_of_light_rank3:19940:0:3 flash_of_light_rank4:19941:0:4 flash_of_light_rank5:19942:0:5
+        frost_resistance_aura:19898:0:3 frost_resistance_aura_rank1:19888:0:1 frost_resistance_aura_rank2:19897:0:2 guardians_favor:20174
+        hammer_of_wrath:24239:0:3 hammer_of_wrath_rank1:24275:0:1 hammer_of_wrath_rank2:24274:0:2 healing_light:20237 holy_conduit:1237268
+        holy_light:10329:0:8 holy_light_rank1:635:0:1 holy_light_rank2:639:0:2 holy_light_rank3:647:0:3 holy_light_rank4:1026:0:4
+        holy_light_rank5:1042:0:5 holy_light_rank6:3472:0:6 holy_light_rank7:10328:0:7 holy_light_rank9:25292:0:9 holy_power:5923
+        holy_shield:1239570:0:4 holy_shield_rank1:20925:0:1 holy_shield_rank1_tag2:20925:2:1 holy_shield_rank2:20927:0:2
+        holy_shield_rank2_tag2:20927:2:2 holy_shield_rank3:20928:0:3 holy_shield_rank3_tag2:20928:2:3 holy_shield_rank4_tag2:1239570:2:4
+        holy_shock:25902:0:4 holy_shock_1311605:1311605:0:1 holy_shock_1311606:1311606 holy_shock_25903:25903:0:4
+        holy_shock_25913:25913:0:3 holy_shock_25914:25914:0:2 holy_shock_rank1:1311604:0:1 holy_shock_rank2:25912:0:2
+        holy_shock_rank3:25911:0:3 holy_strike:10333:0:8 holy_strike_rank1:679:0:1 holy_strike_rank2:678:0:2 holy_strike_rank3:1866:0:3
+        holy_strike_rank4:680:0:4 holy_strike_rank5:2495:0:5 holy_strike_rank6:5569:0:6 holy_strike_rank7:10332:0:7 holy_wrath:10318:0:2
+        holy_wrath_rank1:2812:0:1 illumination:20210 improved_hammer_of_justice:20487 improved_judgement:25956
+        improved_righteous_fury:20468 improved_seals:20224 infusion_of_light:426065 innervate:29166:-1 iron_creed:1311034 judgement:20271
+        judgement_of_command:20968:0:5 judgement_of_command_rank1:20425:0:1 judgement_of_command_rank2:20962:0:2
+        judgement_of_command_rank3:20961:0:3 judgement_of_command_rank4:20967:0:4 judgement_of_fury:20414:0:7 judgement_of_fury_20232:20232
         judgement_of_fury_rank1:1311650:0:1 judgement_of_fury_rank2:1311655:0:2 judgement_of_fury_rank3:20183:0:3
         judgement_of_fury_rank4:20411:0:4 judgement_of_fury_rank5:20412:0:5 judgement_of_fury_rank6:20413:0:6
-        judgement_of_justice:20184:0:1 judgement_of_light:20346:0:4 judgement_of_light_20267:20267:0:1
-        judgement_of_light_20341:20341:0:2 judgement_of_light_20342:20342:0:3 judgement_of_light_20343:20343:0:4
-        judgement_of_light_rank1:20185:0:1 judgement_of_light_rank2:20344:0:2 judgement_of_light_rank3:20345:0:3
-        judgement_of_righteousness:20286:0:8 judgement_of_righteousness_rank1:20187:0:1
-        judgement_of_righteousness_rank2:20280:0:2 judgement_of_righteousness_rank3:20281:0:3
-        judgement_of_righteousness_rank4:20282:0:4 judgement_of_righteousness_rank5:20283:0:5
-        judgement_of_righteousness_rank6:20284:0:6 judgement_of_righteousness_rank7:20285:0:7
-        judgement_of_the_crusader:20303:0:6 judgement_of_the_crusader_rank1:21183:0:1
-        judgement_of_the_crusader_rank2:20188:0:2 judgement_of_the_crusader_rank3:20300:0:3
-        judgement_of_the_crusader_rank4:20301:0:4 judgement_of_the_crusader_rank5:20302:0:5
-        judgement_of_wisdom:20355:0:3 judgement_of_wisdom_rank1:20186:0:1 judgement_of_wisdom_rank2:20354:0:2
-        lay_on_hands:10310:0:3 lay_on_hands_rank1:633:0:1 lay_on_hands_rank2:2800:0:2 lights_vigil:1311595:0:3
-        lights_vigil_1310911:1310911:0:1 lights_vigil_1310912:1310912:0:1 lights_vigil_1310914:1310914:0:1
-        lights_vigil_1311590:1311590:0:2 lights_vigil_1311591:1311591:0:2 lights_vigil_1311592:1311592:0:2
-        lights_vigil_1311596:1311596:0:3 lights_vigil_1311598:1311598:0:3 oath_of_light:1328548 power_infusion:10060:-1
-        precision:20189 purifying_power:429144 pursuit_of_justice:26022 reckoning:20177 redoubt:20127 repentance:20066
-        retribution_aura:10301:0:5 retribution_aura_10298_tag2:10298:2 retribution_aura_10299_tag2:10299:2
-        retribution_aura_10300_tag2:10300:2 retribution_aura_10301_tag2:10301:2 retribution_aura_7294_tag2:7294:2
-        retribution_aura_rank1:7294:0:1 retribution_aura_rank2:10298:0:2 retribution_aura_rank3:10299:0:3
-        retribution_aura_rank4:10300:0:4 retribution_aura_tag1:10301:1 reverence:1310899 righteous_fury:25780
-        sacred_arbiter:1311087 sacred_duty:1224697 sanctified_judgement:1311074 seal_of_command:20920:0:5
-        seal_of_command_20424:20424 seal_of_command_rank1:20375:0:1 seal_of_command_rank2:20915:0:2
-        seal_of_command_rank3:20918:0:3 seal_of_command_rank4:20919:0:4 seal_of_command_tag1311703:20424:1311703
-        seal_of_fury:20423:0:7 seal_of_fury_1311647:1311647:0:1 seal_of_fury_1311647_tag1311701:1311647:1311701:1
-        seal_of_fury_1311649:1311649:0:1 seal_of_fury_1311654:1311654:0:2
-        seal_of_fury_1311654_tag1311701:1311654:1311701:2 seal_of_fury_1311656:1311656:0:2 seal_of_fury_20163:20163:0:3
-        seal_of_fury_20231:20231:0:3 seal_of_fury_20231_tag1311701:20231:1311701:3 seal_of_fury_20415:20415:0:4
-        seal_of_fury_20415_tag1311701:20415:1311701:4 seal_of_fury_20416:20416:0:5
-        seal_of_fury_20416_tag1311701:20416:1311701:5 seal_of_fury_20417:20417:0:6
-        seal_of_fury_20417_tag1311701:20417:1311701:6 seal_of_fury_20418:20418:0:7
-        seal_of_fury_20418_tag1311701:20418:1311701:7 seal_of_fury_20419:20419:0:4 seal_of_fury_20421:20421:0:5
-        seal_of_fury_20422:20422:0:6 seal_of_justice:20164 seal_of_light:20349:0:4 seal_of_light_20165:20165:0:1
-        seal_of_light_20167:20167:0:1 seal_of_light_20333:20333:0:2 seal_of_light_20334:20334:0:3
-        seal_of_light_20340:20340:0:4 seal_of_light_20347:20347:0:2 seal_of_light_20348:20348:0:3
-        seal_of_righteousness:20293:0:8 seal_of_righteousness_25713:25713
-        seal_of_righteousness_25713_tag1311704:25713:1311704 seal_of_righteousness_25735:25735
-        seal_of_righteousness_25735_tag1311704:25735:1311704 seal_of_righteousness_25736:25736
+        judgement_of_justice:20184:0:1 judgement_of_light:20346:0:4 judgement_of_light_20267:20267:0:1 judgement_of_light_20341:20341:0:2
+        judgement_of_light_20342:20342:0:3 judgement_of_light_20343:20343:0:4 judgement_of_light_rank1:20185:0:1
+        judgement_of_light_rank2:20344:0:2 judgement_of_light_rank3:20345:0:3 judgement_of_righteousness:20286:0:8
+        judgement_of_righteousness_rank1:20187:0:1 judgement_of_righteousness_rank2:20280:0:2 judgement_of_righteousness_rank3:20281:0:3
+        judgement_of_righteousness_rank4:20282:0:4 judgement_of_righteousness_rank5:20283:0:5 judgement_of_righteousness_rank6:20284:0:6
+        judgement_of_righteousness_rank7:20285:0:7 judgement_of_the_crusader:20303:0:6 judgement_of_the_crusader_rank1:21183:0:1
+        judgement_of_the_crusader_rank2:20188:0:2 judgement_of_the_crusader_rank3:20300:0:3 judgement_of_the_crusader_rank4:20301:0:4
+        judgement_of_the_crusader_rank5:20302:0:5 judgement_of_wisdom:20355:0:3 judgement_of_wisdom_rank1:20186:0:1
+        judgement_of_wisdom_rank2:20354:0:2 lay_on_hands:10310:0:3 lay_on_hands_rank1:633:0:1 lay_on_hands_rank2:2800:0:2
+        lights_vigil:1311595:0:3 lights_vigil_1310912:1310912:0:1 lights_vigil_1310914:1310914:0:1 lights_vigil_1311591:1311591:0:2
+        lights_vigil_1311592:1311592:0:2 lights_vigil_1311596:1311596:0:3 lights_vigil_1311598:1311598:0:3 lights_vigil_rank1:1310911:0:1
+        lights_vigil_rank2:1311590:0:2 oath_of_light:1328548 power_infusion:10060:-1 precision:20189 purifying_power:429144
+        pursuit_of_justice:26022 reckoning:20177 redoubt:20127 repentance:20066 retribution_aura:10301:0:5
+        retribution_aura_10298_tag2:10298:2 retribution_aura_10299_tag2:10299:2 retribution_aura_10300_tag2:10300:2
+        retribution_aura_10301_tag2:10301:2 retribution_aura_7294_tag2:7294:2 retribution_aura_rank1:7294:0:1
+        retribution_aura_rank2:10298:0:2 retribution_aura_rank3:10299:0:3 retribution_aura_rank4:10300:0:4 retribution_aura_tag1:10301:1
+        reverence:1310899 righteous_fury:25780 sacred_arbiter:1311087 sacred_duty:1224697 sanctified_judgement:1311074
+        seal_of_command:20920:0:5 seal_of_command_20424:20424 seal_of_command_rank1:20375:0:1 seal_of_command_rank2:20915:0:2
+        seal_of_command_rank3:20918:0:3 seal_of_command_rank4:20919:0:4 seal_of_command_tag1311703:20424:1311703 seal_of_fury:20423:0:7
+        seal_of_fury_1311647_tag0:1311647:0:1 seal_of_fury_1311654_tag0:1311654:0:2 seal_of_fury_20231_tag0:20231:0:3
+        seal_of_fury_20415_tag0:20415:0:4 seal_of_fury_20416_tag0:20416:0:5 seal_of_fury_20417_tag0:20417:0:6
+        seal_of_fury_20418_tag0:20418:0:7 seal_of_fury_rank1:1311649:0:1 seal_of_fury_rank1_tag1311701:1311647:1311701:1
+        seal_of_fury_rank2:1311656:0:2 seal_of_fury_rank2_tag1311701:1311654:1311701:2 seal_of_fury_rank3:20163:0:3
+        seal_of_fury_rank3_tag1311701:20231:1311701:3 seal_of_fury_rank4:20419:0:4 seal_of_fury_rank4_tag1311701:20415:1311701:4
+        seal_of_fury_rank5:20421:0:5 seal_of_fury_rank5_tag1311701:20416:1311701:5 seal_of_fury_rank6:20422:0:6
+        seal_of_fury_rank6_tag1311701:20417:1311701:6 seal_of_fury_rank7_tag1311701:20418:1311701:7 seal_of_justice:20164
+        seal_of_light:20349:0:4 seal_of_light_20167:20167:0:1 seal_of_light_20333:20333:0:2 seal_of_light_20334:20334:0:3
+        seal_of_light_20340:20340:0:4 seal_of_light_rank1:20165:0:1 seal_of_light_rank2:20347:0:2 seal_of_light_rank3:20348:0:3
+        seal_of_righteousness:20293:0:8 seal_of_righteousness_25713:25713 seal_of_righteousness_25713_tag1311704:25713:1311704
+        seal_of_righteousness_25735:25735 seal_of_righteousness_25735_tag1311704:25735:1311704 seal_of_righteousness_25736:25736
         seal_of_righteousness_25736_tag1311704:25736:1311704 seal_of_righteousness_25737:25737
         seal_of_righteousness_25737_tag1311704:25737:1311704 seal_of_righteousness_25738:25738
         seal_of_righteousness_25738_tag1311704:25738:1311704 seal_of_righteousness_25739:25739
         seal_of_righteousness_25739_tag1311704:25739:1311704 seal_of_righteousness_25740:25740
         seal_of_righteousness_25740_tag1311704:25740:1311704 seal_of_righteousness_25741:25741
         seal_of_righteousness_25741_tag1311704:25741:1311704 seal_of_righteousness_25742:25742
-        seal_of_righteousness_25742_tag1311704:25742:1311704 seal_of_righteousness_rank1:21084:0:1
-        seal_of_righteousness_rank2:20287:0:2 seal_of_righteousness_rank3:20288:0:3
-        seal_of_righteousness_rank4:20289:0:4 seal_of_righteousness_rank5:20290:0:5
+        seal_of_righteousness_25742_tag1311704:25742:1311704 seal_of_righteousness_rank1:21084:0:1 seal_of_righteousness_rank2:20287:0:2
+        seal_of_righteousness_rank3:20288:0:3 seal_of_righteousness_rank4:20289:0:4 seal_of_righteousness_rank5:20290:0:5
         seal_of_righteousness_rank6:20291:0:6 seal_of_righteousness_rank7:20292:0:7 seal_of_the_crusader:20308:0:6
         seal_of_the_crusader_rank1:21082:0:1 seal_of_the_crusader_rank2:20162:0:2 seal_of_the_crusader_rank3:20305:0:3
-        seal_of_the_crusader_rank4:20306:0:4 seal_of_the_crusader_rank5:20307:0:5 seal_of_wisdom:20357:0:3
-        seal_of_wisdom_20166:20166:0:1 seal_of_wisdom_20168:20168:0:1 seal_of_wisdom_20350:20350:0:2
-        seal_of_wisdom_20351:20351:0:3 seal_of_wisdom_20356:20356:0:2 shadow_resistance_aura:19896:0:3
-        shadow_resistance_aura_rank1:19876:0:1 shadow_resistance_aura_rank2:19895:0:2 shield_specialization:20150
-        shieldsworn:1328544 spiritual_focus:20205 stoicism:1328546 stoneform:20594 swift_judgement:1310994
+        seal_of_the_crusader_rank4:20306:0:4 seal_of_the_crusader_rank5:20307:0:5 seal_of_wisdom:20357:0:3 seal_of_wisdom_20168:20168:0:1
+        seal_of_wisdom_20350:20350:0:2 seal_of_wisdom_20351:20351:0:3 seal_of_wisdom_rank1:20166:0:1 seal_of_wisdom_rank2:20356:0:2
+        shadow_resistance_aura:19896:0:3 shadow_resistance_aura_rank1:19876:0:1 shadow_resistance_aura_rank2:19895:0:2
+        shield_specialization:20150 shieldsworn:1328544 spiritual_focus:20205 stoicism:1328546 stoneform:20594 swift_judgement:1310994
         templars_bulwark:1311015 thorns:9910:1 touch_of_the_grave:1260198 toughness:20143 turn_evil:1328370
-        two_handed_weapon_specialization:20111 unsealed_wrath:1310735 unyielding_faith:9453 vengeance:20049
-        vindication:440667 vindication_9452:9452
+        two_handed_weapon_specialization:20111 unsealed_wrath:1310735 unyielding_faith:9453 vengeance:20049 vindication:440667
+        vindication_9452:9452
       `,
       target_aura: `
         consecration:1280353 curse_of_recklessness:11717:-1 curse_of_the_elements:1311680:-1
@@ -362,10 +356,10 @@ export const SIML_NAMES = {
         hex_of_weakness_rank3:19282:0:3 hex_of_weakness_rank4:19283:0:4 hex_of_weakness_rank5:19284:0:5
         holy_binding:1328570 holy_binding_1328569:1328569 holy_fire:15261:0:8 holy_fire_rank1:14914:0:1
         holy_fire_rank2:15262:0:2 holy_fire_rank3:15263:0:3 holy_fire_rank4:15264:0:4 holy_fire_rank5:15265:0:5
-        holy_fire_rank6:15266:0:6 holy_fire_rank7:15267:0:7 holy_nova:27801:0:6 holy_nova_15237:15237:0:1
-        holy_nova_15430:15430:0:2 holy_nova_15431:15431:0:3 holy_nova_23455:23455:0:1 holy_nova_23458:23458:0:2
-        holy_nova_23459:23459:0:3 holy_nova_27799:27799:0:4 holy_nova_27800:27800:0:5 holy_nova_27803:27803:0:4
-        holy_nova_27804:27804:0:5 holy_nova_27805:27805:0:6 holy_precision:1309957 holy_reach:27789
+        holy_fire_rank6:15266:0:6 holy_fire_rank7:15267:0:7 holy_nova:27801:0:6 holy_nova_23455:23455:0:1
+        holy_nova_23458:23458:0:2 holy_nova_23459:23459:0:3 holy_nova_27803:27803:0:4 holy_nova_27804:27804:0:5
+        holy_nova_27805:27805:0:6 holy_nova_rank1:15237:0:1 holy_nova_rank2:15430:0:2 holy_nova_rank3:15431:0:3
+        holy_nova_rank4:27799:0:4 holy_nova_rank5:27800:0:5 holy_precision:1309957 holy_reach:27789
         holy_specialization:14889 improved_healing:14912 improved_inner_fire:14747 improved_mana_burn:14750
         improved_mind_blast:15273 improved_mind_flay:1225139 improved_power_word_shield:14748
         improved_psychic_scream:15392 improved_renew:14908 improved_shadow_word_pain:15275 inner_fire:10952:0:6
@@ -376,12 +370,12 @@ export const SIML_NAMES = {
         mind_blast_rank1:8092:0:1 mind_blast_rank2:8102:0:2 mind_blast_rank3:8103:0:3 mind_blast_rank4:8104:0:4
         mind_blast_rank5:8105:0:5 mind_blast_rank6:8106:0:6 mind_blast_rank7:10945:0:7 mind_blast_rank8:10946:0:8
         mind_flay:18807:0:6 mind_flay_rank1:15407:0:1 mind_flay_rank2:17311:0:2 mind_flay_rank3:17312:0:3
-        mind_flay_rank4:17313:0:4 mind_flay_rank5:17314:0:5 penance:1316995:0:4 penance_1240720:1240720:0:2
-        penance_1240721:1240721:0:3 penance_1240723_tag0:1240723:0:2 penance_1240723_tag1:1240723:1:2
-        penance_1240724_tag0:1240724:0:3 penance_1240724_tag1:1240724:1:3 penance_1240727:1240727:0:2
-        penance_1240730:1240730:0:3 penance_1316991_tag0:1316991:0:4 penance_1316991_tag1:1316991:1:4
-        penance_1316993:1316993:0:4 penance_402174:402174:0:1 penance_402284:402284:0:1 penance_402289_tag0:402289:0:1
-        penance_402289_tag1:402289:1:1 power_in_light:1309969 power_infusion:10060 power_infusion_external:10060:-1
+        mind_flay_rank4:17313:0:4 mind_flay_rank5:17314:0:5 penance:1316995:0:4 penance_1240723_tag0:1240723:0:2
+        penance_1240724_tag0:1240724:0:3 penance_1240727:1240727:0:2 penance_1240730:1240730:0:3
+        penance_1316991_tag0:1316991:0:4 penance_1316993:1316993:0:4 penance_402284:402284:0:1
+        penance_402289_tag0:402289:0:1 penance_rank1:402174:0:1 penance_rank1_tag1:402289:1:1 penance_rank2:1240720:0:2
+        penance_rank2_tag1:1240723:1:2 penance_rank3:1240721:0:3 penance_rank3_tag1:1240724:1:3
+        penance_rank4_tag1:1316991:1:4 power_in_light:1309969 power_infusion:10060 power_infusion_external:10060:-1
         power_word_shield:10901:0:10 power_word_shield_rank1:17:0:1 power_word_shield_rank2:592:0:2
         power_word_shield_rank3:600:0:3 power_word_shield_rank4:3747:0:4 power_word_shield_rank5:6065:0:5
         power_word_shield_rank6:6066:0:6 power_word_shield_rank7:10898:0:7 power_word_shield_rank8:10899:0:8
@@ -396,10 +390,10 @@ export const SIML_NAMES = {
         shadow_word_death_rank2:1309633:0:2 shadow_word_death_rank3:1309635:0:3 shadow_word_pain:10894:0:8
         shadow_word_pain_rank1:589:0:1 shadow_word_pain_rank2:594:0:2 shadow_word_pain_rank3:970:0:3
         shadow_word_pain_rank4:992:0:4 shadow_word_pain_rank5:2767:0:5 shadow_word_pain_rank6:10892:0:6
-        shadow_word_pain_rank7:10893:0:7 shadowform:15473 shadowguard:19312:0:6 shadowguard_18137:18137:0:1
-        shadowguard_19308:19308:0:2 shadowguard_19309:19309:0:3 shadowguard_19310:19310:0:4 shadowguard_19311:19311:0:5
-        shadowguard_28377:28377:0:1 shadowguard_28378:28378:0:2 shadowguard_28379:28379:0:3 shadowguard_28380:28380:0:4
-        shadowguard_28381:28381:0:5 shadowguard_28382:28382:0:6 shoot:5019 shoot_tag1:5019:1 silence:15487
+        shadow_word_pain_rank7:10893:0:7 shadowform:15473 shadowguard:19312:0:6 shadowguard_28377:28377:0:1
+        shadowguard_28378:28378:0:2 shadowguard_28379:28379:0:3 shadowguard_28380:28380:0:4 shadowguard_28381:28381:0:5
+        shadowguard_28382:28382:0:6 shadowguard_rank1:18137:0:1 shadowguard_rank2:19308:0:2 shadowguard_rank3:19309:0:3
+        shadowguard_rank4:19310:0:4 shadowguard_rank5:19311:0:5 shoot:5019 shoot_tag1:5019:1 silence:15487
         silent_resolve:14523 smite:10934:0:8 smite_rank1:585:0:1 smite_rank2:591:0:2 smite_rank3:598:0:3
         smite_rank4:984:0:4 smite_rank5:1004:0:5 smite_rank6:6060:0:6 smite_rank7:10933:0:7 soul_warding:402000
         spell_warding:27900 spirit_of_redemption:20711 spirit_tap:15270 spiritual_guidance:14901
@@ -407,10 +401,10 @@ export const SIML_NAMES = {
         starshards_rank3:19299:0:3 starshards_rank4:19302:0:4 starshards_rank5:19303:0:5 starshards_rank6:19304:0:6
         stoneform:20594 thorns:9910:1 touch_of_the_grave:1260198 touch_of_weakness:19266:0:6
         touch_of_weakness_19249:19249:0:2 touch_of_weakness_19251:19251:0:3 touch_of_weakness_19252:19252:0:4
-        touch_of_weakness_19253:19253:0:5 touch_of_weakness_19254:19254:0:6 touch_of_weakness_19261:19261:0:2
-        touch_of_weakness_19262:19262:0:3 touch_of_weakness_19264:19264:0:4 touch_of_weakness_19265:19265:0:5
-        touch_of_weakness_2652:2652:0:1 touch_of_weakness_2943:2943:0:1 twilight_focus:14913 twin_disciplines:1225132
-        vampiric_embrace:15286 vampiric_embrace_15290:15290 wand_specialization:14524
+        touch_of_weakness_19253:19253:0:5 touch_of_weakness_19254:19254:0:6 touch_of_weakness_2943:2943:0:1
+        touch_of_weakness_rank1:2652:0:1 touch_of_weakness_rank2:19261:0:2 touch_of_weakness_rank3:19262:0:3
+        touch_of_weakness_rank4:19264:0:4 touch_of_weakness_rank5:19265:0:5 twilight_focus:14913
+        twin_disciplines:1225132 vampiric_embrace:15286 vampiric_embrace_15290:15290 wand_specialization:14524
       `,
       target_aura: `
         curse_of_recklessness:11717:-1 curse_of_the_elements:1311680:-1 curse_of_weakness:11708:-1
@@ -494,31 +488,30 @@ export const SIML_NAMES = {
       `,
       spell: `
         ancestral_healing:16176 ancestral_knowledge:17485 anticipation:16254 berserking:20554 blood_fury:20572
-        call_of_flame:16038 call_of_thunder:16120 chain_lightning:10605:0:4 chain_lightning_10605_tag6:10605:6:4
-        chain_lightning_2860_tag0:2860:0:3 chain_lightning_2860_tag6:2860:6:3 concussion:16035 convection:16039
+        call_of_flame:16038 call_of_thunder:16120 chain_lightning:10605:0:4 chain_lightning_rank3:2860:0:3
+        chain_lightning_rank3_tag6:2860:6:3 chain_lightning_rank4_tag6:10605:6:4 concussion:16035 convection:16039
         earth_shock:10414:0:7 earth_shock_rank6:10413:0:6 earthbound:1222988 earths_grasp:16043
         elemental_alacrity:16578 elemental_devastation:30160 elemental_focus:16164 elemental_fury:16089
         elemental_mastery:16166 elemental_reach:28999 elemental_warding:28996 elemental_weapons:16266
-        eye_of_the_storm:29062 fire_nova:408345:0:5 fire_nova_tag1:408345:1:5 flame_shock:10448:0:5
+        eye_of_the_storm:29062 fire_nova:408345:0:5 fire_nova_rank5_tag1:408345:1:5 flame_shock:10448:0:5
         flame_shock_rank6:29228:0:6 flametongue_totem:16387:0:4 flametongue_totem_tag1:16387:1
         flametongue_weapon:16342:0:6 flurry:16256 frost_resistance_totem:10479:0:3 frost_shock:10473:0:4
         frost_shock_rank3:10472:0:3 frostbrand_weapon:16356:0:5 grace_of_air_totem:10627:0:2
         grace_of_air_totem_rank3:25359:0:3 guardian_totems:16258 healing_focus:16181 healing_way:29206
         improved_ghost_wolf:16262 improved_healing_wave:16182 improved_lightning_shield:16261
         improved_reincarnation:16184 improved_stormstrike:1223031 innervate:29166:-1 judgement_of_light:20343:0:4
-        lightning_bolt:15208:0:10
-        lightning_bolt_10392_tag0:10392:0:8 lightning_bolt_10392_tag6:10392:6:8 lightning_bolt_15207_tag0:15207:0:9
-        lightning_bolt_15207_tag6:15207:6:9 lightning_bolt_15208_tag6:15208:6:10 lightning_overload:408438
-        lightning_shield:10432:0:7 lightning_shield_26363:26363:0:7 maelstrom_weapon:408498 magma_totem:10587:0:4
-        magma_totem_tag1:10587:1:4 mana_spring_totem:10497:0:4 mana_tide_totem:1325256:0:4 mana_tide_totem_16190:16190
-        mental_dexterity:415140 mental_quickness:30812 mindfulness:1223033 natural_grace:29187 natures_swiftness:16188
-        power_infusion:10060:-1 purification:16178 rage_of_the_farseer:425336 restorative_totems:16187
-        retribution_aura:10301:1 reverberation:16040 riptide:408521 rockbiter_weapon:16316:0:7 searing_totem:10438:0:6
-        searing_totem_tag1:10438:1:6 shamanistic_focus:1223030 shatter_curse:1299026 skysight:1259686
-        skysight_tag1:1259686:1 spirit_weapons:16268 stoneform:20594 stormstrike:17364
-        strength_of_earth_totem:10442:0:4 strength_of_earth_totem_rank5:25361:0:5 thorns:9910:1
-        thundering_strikes:16255 tidal_focus:16179 tidal_mastery:16194 totemic_focus:16173 toughness:16252
-        trial_by_fire:16086 water_shield:408510 windfury_totem:10614:0:3 windfury_weapon:16362:0:4
+        lightning_bolt:15208:0:10 lightning_bolt_rank10_tag6:15208:6:10 lightning_bolt_rank8:10392:0:8
+        lightning_bolt_rank8_tag6:10392:6:8 lightning_bolt_rank9:15207:0:9 lightning_bolt_rank9_tag6:15207:6:9
+        lightning_overload:408438 lightning_shield:10432:0:7 lightning_shield_26363:26363:0:7 maelstrom_weapon:408498
+        magma_totem:10587:0:4 magma_totem_rank4_tag1:10587:1:4 mana_spring_totem:10497:0:4 mana_tide_totem:1325256:0:4
+        mana_tide_totem_16190:16190 mental_dexterity:415140 mental_quickness:30812 mindfulness:1223033
+        natural_grace:29187 natures_swiftness:16188 power_infusion:10060:-1 purification:16178
+        rage_of_the_farseer:425336 restorative_totems:16187 retribution_aura:10301:1 reverberation:16040
+        riptide:408521 rockbiter_weapon:16316:0:7 searing_totem:10438:0:6 searing_totem_tag1:10438:1:6
+        shamanistic_focus:1223030 shatter_curse:1299026 skysight:1259686 skysight_tag1:1259686:1 spirit_weapons:16268
+        stoneform:20594 stormstrike:17364 strength_of_earth_totem:10442:0:4 strength_of_earth_totem_rank5:25361:0:5
+        thorns:9910:1 thundering_strikes:16255 tidal_focus:16179 tidal_mastery:16194 totemic_focus:16173
+        toughness:16252 trial_by_fire:16086 water_shield:408510 windfury_totem:10614:0:3 windfury_weapon:16362:0:4
       `,
       target_aura: `
         curse_of_recklessness:11717:-1 curse_of_the_elements:1311680:-1 curse_of_weakness:11708:-1
