@@ -33,7 +33,8 @@ const TRINKET_SLOTS = { 12: 'trinket1', 13: 'trinket2' };
 // The wowsims Fury defaults (ui/specs/warrior/dps/presets.ts and shared/presets.ts). SAF-T Clever Dynamite (260814)
 // as wowsims 66ad311: the warrior default explosive, which the Fury and Arms Engineering groups now throw. Since wowsims
 // #1185 (8bae1a8) only Elixir of the Mongoose among the elixirs, with Juju Power, Juju Might, Bogling Root and
-// R.O.I.D.S. beside it (Ferocity and Winterfall Firewater add nothing under them). Not modelled: the Goblin Sapper Charge.
+// R.O.I.D.S. beside it (Ferocity and Winterfall Firewater add nothing under them). Not modelled: the Goblin Sapper Charge, and Dragonbreath
+// Chili, which wowsims 5584c4b adds to the warrior defaults (with the spell damage consumables its breath takes, 3c4116c).
 export const DEFAULT_LOADOUT = {
   race: 'RaceOrc',
   items: DEFAULT_GEAR,
