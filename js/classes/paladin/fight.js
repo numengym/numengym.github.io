@@ -623,9 +623,9 @@ export class PaladinFight extends Unit {
     const j = ab.judge;
     // Sanctified Judgement: a chance to get part of the seal's mana back.
     const sj = this.tal.sanctifiedJudgement;
-    // wowsims: base cost x (2 - the cost modifier) x the refund share.
-    const costMod = 1 - (TALENT.benediction.cost[this.tal.benediction] || 0);
-    if (sj && this.rng() < TALENT.sanctifiedJudgement.chance[sj]) this.addMana(ab.cost * (2 - costMod) * TALENT.sanctifiedJudgement.refund[sj], 'Sanctified Judgement');
+    // The refund share of what the seal costs now, after Benediction's cut (wowsims e39b828 talents_retribution.go:
+    // seal.spell.Cost.GetCurrentCost() x the refund, EV-0063), read at the Judgement.
+    if (sj && this.rng() < TALENT.sanctifiedJudgement.chance[sj]) this.addMana(this.cost(seal) * TALENT.sanctifiedJudgement.refund[sj], 'Sanctified Judgement');
     // The spell is Judgement; what it unleashes goes by the seal. wowsims counts its casts under the seal's judgement
     // alone (Judgement itself is a passive spell without a row), so the cast keeps which one it was for the results.
     this.stats.casts[this.stats.casts.length - 1].as = j.name;
