@@ -714,7 +714,9 @@ export class WarriorFight extends Unit {
       case 'sunderArmor': {
         const outcome = this.rollYellow('mh', target);
         if (this.landed(outcome)) {
-          this.enc.addSunder(target, this.t); // on the shared target: everyone's armor goes down
+          // On the shared target: everyone's armor goes down. Under Expose Armor no stack lands, but the cast still
+          // takes its rage and causes its threat (wowsims 9f56a4d sunder_armor.go, R-0062).
+          this.enc.addSunder(target, this.t);
           this.addThreat(id, ab.name, target.i, THREAT.sunderArmor.flat + THREAT.sunderArmor.apCoef * this.ap());
           this.maybeWindfury(); // a landed Sunder rolls Windfury Totem (wowsims 10df551)
         } else {

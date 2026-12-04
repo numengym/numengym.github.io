@@ -63,11 +63,21 @@ export class Encounter {
   // One player's own state on a target (their bleeds), by the player's unit id.
   own(target, uid) { return target.own[uid] || (target.own[uid] = { rend: null, rendEnd: 0, dw: null }); }
 
-  // A Sunder Armor application at time t (anyone's): +1 stack (a new set if it ran out), 30 s from now.
+  // A Sunder Armor application at time t (anyone's): +1 stack (a new set if it ran out), 30 s from now. No stack
+  // lands while any Expose Armor is on the target, the raid's or a rogue's (wowsims 7780b14 / 9f56a4d, #1385, EV-0256:
+  // buffs.AddSunderArmorStack); the cast still lands and causes its threat. Returns whether the stack landed.
   addSunder(target, t) {
+    if (this.exposed(target, t)) return false;
     target.sunder = target.sunderEnd > t ? Math.min(SUNDER.maxStacks, target.sunder + 1) : 1;
     target.sunderEnd = Math.max(target.sunderEnd, t + SUNDER.duration);
+    return true;
   }
+
+  // Is any Expose Armor on the target at time t: the raid's (permanent) or a rogue's own.
+  exposed(target, t) { return (this.raid.exposeArmor || 0) > 0 || target.exposeEnd > t; }
+
+  // Expose Armor landing takes every Sunder Armor stack off the target (wowsims 7780b14, buffs.NewExposeArmorAura).
+  exposeLanded(target) { target.sunder = 0; target.sunderEnd = 0; }
 
   addShatter(target, t, duration) { this.addWeaponDebuff(target, t, 'shatter', duration, 3); }
 

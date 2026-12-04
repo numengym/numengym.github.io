@@ -808,7 +808,7 @@ export class Unit {
     for (let gcd = 0; gcd < 5; gcd++) {
       this.schedule(0.3 + gcd * GCD, () => {
         for (let w = 0; w < warriors && !(target.sunderEnd > this.t && target.sunder >= SUNDER.maxStacks); w++) {
-          this.enc.addSunder(target, this.t);
+          if (!this.enc.addSunder(target, this.t)) break; // none land under Expose Armor (wowsims 7780b14)
           this.emit({ type: 'raidSunder', warrior: w + 2, stacks: target.sunder });
         }
       });

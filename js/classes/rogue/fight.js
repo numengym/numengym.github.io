@@ -646,6 +646,7 @@ export class RogueFight extends Unit {
         const o = this.rollYellow('mh', target);
         if (!this.landed(o)) { this.record(id, ab.name, 0, o, target.i); this.refund(id); break; }
         if (!(target.exposeEnd > this.t) || armor >= target.exposeArmor) { target.exposeArmor = armor; target.exposeEnd = this.t + ab.duration; }
+        this.enc.exposeLanded(target); // it takes Sunder Armor off the target (wowsims 7780b14, EV-0256)
         this.applyFinisher(points);
         if (points >= 5 && t.improvedExposeArmor) this.addCombo(TALENT.improvedExposeArmor.refund[t.improvedExposeArmor], 'Improved Expose Armor');
         this.maybeWindfury(); // a landed hit with no damage rolls it too (wowsims 10df551)

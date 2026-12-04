@@ -54,13 +54,21 @@ export const WARRIOR_APL_HOOKS = {
     if (kind === 'currentRage') return ev.st.rage;
     return undefined;
   },
-  aura(ev, sid) {
+  aura(ev, sid, a) {
     const on = STANCE_AURAS[sid];
     if (on) return ev.st.stance === on ? { active: true, remaining: Infinity, stacks: 1 } : { active: false, remaining: 0, stacks: 0 };
     if (sid === ABILITIES.sunderArmor.spellId) {
       const t = ev.f.target;
       const rem = t.sunderEnd - ev.f.t - ev.dt;
       return rem > 0 && t.sunder > 0 ? { active: true, remaining: rem, stacks: t.sunder } : { active: false, remaining: 0, stacks: 0 };
+    }
+    // Expose Armor on the target: the raid's copy (tag -1, permanent) or a rogue's own (wowsims 7780b14 / 9f56a4d: the
+    // Sunder Armor lines stand down under either).
+    if (sid === 11198) {
+      const f = ev.f;
+      if (a && a.auraId && a.auraId.tag === -1) return (f.enc.raid.exposeArmor || 0) > 0 ? { active: true, remaining: Infinity, stacks: 1 } : { active: false, remaining: 0, stacks: 0 };
+      const rem = (f.target.exposeEnd || 0) - f.t - ev.dt;
+      return rem > 0 ? { active: true, remaining: rem, stacks: 1 } : { active: false, remaining: 0, stacks: 0 };
     }
     return undefined;
   },
