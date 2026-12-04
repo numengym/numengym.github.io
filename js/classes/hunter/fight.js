@@ -569,7 +569,9 @@ export class HunterFight extends CasterFight {
     if (id === 'rapidFire') return cd - (TALENT.rapidKilling.rapidFireCd[this.tal.rapidKilling] || 0) - (this.setCount("Striker's Garb") >= 5 ? STRIKERS.rapidFireCd : 0);
     if (id === 'aimedShot' && this.setCount('Wildstalker Armor') >= 5) return cd - WILDSTALKER.aimedShotCd;
     if (ABILITIES[id].trap) {
-      const flat = (id === 'frostTrap' || id === 'freezingTrap') && this.setCount('Wildstalker Armor') >= 3 ? WILDSTALKER.trapCd : 0;
+      // Wildstalker 3 pieces: every trap (1325909's mask 0:128, every trap row's; Frost and Freezing Trap's own bits
+      // before wowsims 8986b8f, hotfix 114670).
+      const flat = this.setCount('Wildstalker Armor') >= 3 ? WILDSTALKER.trapCd : 0;
       return (cd - flat) * (1 - (TALENT.survivalistsDiscipline.trapCd[this.tal.survivalistsDiscipline] || 0));
     }
     return cd;

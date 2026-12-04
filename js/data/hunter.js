@@ -59,7 +59,7 @@ export const TRUESHOT_RAP = 100; // 20906 (wowsims 6ef3332, live hotfix 70707: 5
 // Beaststalker Armor 5 pieces (450577): a landed autoattack has a 5% chance to restore 200 mana (Sudden Insight).
 export const BEASTSTALKER = { chance: 0.05, mana: 200 };
 // Wildstalker Armor (2101, the Tier 1 set, wowsims f5e30d4 item_sets.go): 2 pieces +1% attack and casting speed
-// (1300945), 3 pieces 3 sec off Frost and Freezing Trap (1301012), 4 pieces +36 melee attack power against Beasts
+// (1300945), 3 pieces 3 sec off every trap (1301012; Frost and Freezing Trap only before wowsims 8986b8f), 4 pieces +36 melee attack power against Beasts
 // (1301078), 5 pieces 1 sec off Aimed Shot (1301252). Striker's Garb (509): 3 pieces Arcane Shot 10% less mana (26173),
 // 5 pieces 2 min off Rapid Fire (26174).
 export const WILDSTALKER = { haste: 0.01, trapCd: 3, beastAp: 36, aimedShotCd: 1 };
