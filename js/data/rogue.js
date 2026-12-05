@@ -250,9 +250,10 @@ export const METER_NAMES = {
 export const METER_ICONS = { mutilateMh: 'ability_rogue_deadlybrew', mutilateOh: 'ability_rogue_deadlybrew', instantPoison: 'ability_poisons', deadlyPoison: 'ability_rogue_dualweild', bladeFlurryHit: 'ability_warrior_punishingblow' };
 export const THREAT_NAMES = { feint: 'Feint' };
 
-// The wowsims gear sets (ui/specs/rogue/dps/gear_sets, as of 60a4baa): backstab, hemo and muti are a dagger in each
-// hand (Felstriker, Distracting Dagger); backstab and hemo moved to the post-hotfix pieces (60a4baa) while muti keeps the
-// older ones; sinister is backstab's items with a slow main hand and an axe off hand.
+// The wowsims gear sets (ui/specs/rogue/dps/gear_sets, as of 8bf5bd4): backstab and muti are a dagger in each
+// hand (Felstriker, Distracting Dagger); backstab moved to the post-hotfix pieces (60a4baa) while muti keeps the
+// older ones; sinister is backstab's items with a slow main hand and an axe off hand, and hemo (worn by Subtlety Death Mark
+// and Hemo Seal Fate) is now the same as sinister (8bf5bd4 swapped its daggers for Persuader and Flurry Axe).
 const DAGGERS = [
   { id: 226829, enchant: 1508 }, { id: 15411, enchant: 904 }, { id: 226826 }, { id: 272414, enchant: 7667 }, { id: 252483, enchant: 1891 },
   { id: 226830, enchant: 7656 }, { id: 15063, enchant: 8206 }, { id: 272395 }, { id: 15062, enchant: 1508 }, { id: 226831, enchant: 8737 },
@@ -264,11 +265,11 @@ const DAGGERS = [
 const MUTI = DAGGERS.map((it, i) => ({ 2: { id: 15058 }, 4: { id: 15056, enchant: 1891 }, 6: { id: 21278, enchant: 8206 }, 8: { id: 226827, enchant: 1508 } })[i] || it);
 export const GEAR = {
   backstab: DAGGERS,
-  hemo: DAGGERS,
   muti: MUTI,
   // sinister: Persuader (Teebu's Blazing Longsword until wowsims b265302) and Flurry Axe, for Sinister Strike.
   sinister: [...DAGGERS.slice(0, 14), { id: 22384, enchant: 1900 }, { id: 871, enchant: 1900 }, { id: 18323 }],
 };
+GEAR.hemo = GEAR.sinister;
 
 // The wowsims DefaultConsumables: Mongoose, Greater Fortitude, Greater Strength (Ferocity until wowsims b265302), Juju Might (an
 // extra since #1185) and Ground Scorpok Assay, Swiftstrike Steak, Major Frenzy Potion, Thistle Tea, a weightstone and a
@@ -284,7 +285,7 @@ export const BUILT_IN_BUILDS = [
   { id: 'combat-ss', name: 'Combat Sinister Strike (wowsims preset)', talents: '00530320201-3200132202012321551', playable: true, spec: 'combat' },
   { id: 'combat-bs', name: 'Combat Backstab (wowsims preset)', talents: '005203002-3203130202012321351-005', playable: true, spec: 'combat', note: 'Needs a dagger in the main hand' },
   { id: 'combat-venom', name: 'Combat Venom (wowsims preset)', talents: '00530320241001-320013220201232115', playable: true, spec: 'combat' },
-  { id: 'sub-hemo', name: 'Subtlety Hemorrhage (wowsims preset)', talents: '00530301-320003-005233031321001151', playable: true, spec: 'subtlety' },
+  { id: 'sub-hemo', name: 'Subtlety Death Mark (wowsims preset)', talents: '005320011-320003-025210231321101151', playable: true, spec: 'subtlety' },
 ];
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
