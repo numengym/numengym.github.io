@@ -201,9 +201,10 @@ export const ABILITIES = {
   // 2643: 0.5 s, 6 s (shared with Aimed Shot), 13.9% of base mana: normalized weapon damage to 3 targets.
   multiShot: { name: 'Multi-Shot', spellId: 2643, icon: 'ability_upgrademoonglaive', key: '2', castTime: 0.5, cd: 6, cdGroup: 'aimedMulti', costPct: 0.139, base: 0, weapon: true, targets: 3, school: 'physical', shot: true, gcd: true },
   // 14287 (Rank 8): instant, 6 s (one cooldown with Summon Hawk, category 1173), 11% of base mana (190 mana before build
-  // 70888, wowsims aa89718): 196 + 15% of ranged attack power, Arcane (wowsims d847055, hotfixes of 2026-12-04: 280
-  // before; 6ef3332, live hotfix 70707: 217 + 10% before that; the share is a wowsims hand value).
-  arcaneShot: { name: 'Arcane Shot', spellId: 14287, icon: 'ability_impalingbolt', key: '3', cd: 6, cdGroup: 'arcaneHawk', costPct: 0.11, base: 196, rapCoef: 0.15, school: 'arcane', shot: true, gcd: true },
+  // 70888, wowsims aa89718): 196 + 10.5% of ranged attack power, Arcane (wowsims d847055 and 19a4e63, hotfixes of
+  // 2026-12-04: 280 + 15% before; 6ef3332, live hotfix 70707: 217 + 10% before that; the share is a wowsims hand
+  // value, arcaneShotAPShare in sim/hunter/arcane_shot.go, EV-0068).
+  arcaneShot: { name: 'Arcane Shot', spellId: 14287, icon: 'ability_impalingbolt', key: '3', cd: 6, cdGroup: 'arcaneHawk', costPct: 0.11, base: 196, rapCoef: 0.105, school: 'arcane', shot: true, gcd: true },
   // 13555 (Rank 8, the trainer's last; rank 9, 25295, is a book's: wowsims 7535c88): 230 mana: 100 + 5% of ranged
   // attack power every 3 s for 15 s, Nature (wowsims 6ef3332: 83 + 3% before; the share is a wowsims hand value).
   // 3043: 9% of base mana: the target's attacks have 2% less chance to hit for 20 sec. One sting of yours on a target: it
