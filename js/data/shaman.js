@@ -63,7 +63,9 @@ export const TALENT = {
   callOfFlame: { dmg: curve(0.05, 0.1, 0.15), flameShockTicks: curve(1, 2, 3) }, // 16038: Flame Shock, Searing Totem; +3 s each
   elementalFocus: { chance: 0.1, duration: 15 },                     // 16164 / 16246: Clearcasting (overloads roll too, wowsims a0aea35)
   lightningOverload: { chance: curve(0.1, 0.2, 0.3) },               // 408438 (push 113596: was 3/7/10%)
-  callOfThunder: { critPct: 5 },                                     // 16120 (push 113596): Lightning Bolt and Chain Lightning crit, the overloads too
+  // 16120 (push 113596): Lightning Bolt and Chain Lightning crit, the overloads too; since build 71309 (wowsims a04bfc5,
+  // effect 2, SPELLMOD_COST) both cost 50% less mana.
+  callOfThunder: { critPct: 5, cost: 0.5 },
   elementalFury: { critBonus: curve(0.2, 0.4, 0.6, 0.8, 1) },        // 16089: crit damage of the shaman's spells
   thunderingStrikes: { critPct: curve(1, 2, 3, 4, 5) },              // 16255: spell and melee crit (no weapon required since push 114115)
   ancestralKnowledge: { int: curve(0.02, 0.04, 0.06, 0.08, 0.1) },   // 17485: Intellect
@@ -79,7 +81,10 @@ export const TALENT = {
   flurry: { haste: curve(0.06, 0.12, 0.18, 0.24, 0.3), charges: 3, icd: 0.5, duration: 15 }, // 16256 / 16257 (push 113596: was 5% a rank)
   // 408498 / 408505 (push 114027, wowsims a63f2b37f talents_enhancement.go): 20% a stack at every rank (effect 1, was
   // 4% a point), and the rate per minute is the talent's effect 2, 6 at one point up to 10 at five (was a flat 20).
-  maelstromWeapon: { perStack: curve(0.2, 0.2, 0.2, 0.2, 0.2), ppm: curve(6, 7, 8, 9, 10), maxStacks: 5, duration: 30 },
+  // Since build 71309 (wowsims a04bfc5): spell hit 1/3/5/7/9% (effect 4, always on) and Lightning Bolt 3/6/9/12/15%
+  // more direct damage per stack (effect 5; the buff's effect 3 class mask).
+  maelstromWeapon: { perStack: curve(0.2, 0.2, 0.2, 0.2, 0.2), ppm: curve(6, 7, 8, 9, 10), maxStacks: 5, duration: 30,
+    hitPct: curve(1, 3, 5, 7, 9), damagePerStack: curve(0.03, 0.06, 0.09, 0.12, 0.15) },
   improvedStormstrike: { chance: curve(0.5, 1), casting: 0.5, duration: 15 }, // 1223031 / 1238931: regen while casting
 };
 
@@ -150,9 +155,9 @@ export const ABILITIES = {
   fireNova: { name: 'Fire Nova', spellId: 408345, icon: 'spell_fire_sealoffire', key: 'G', school: 'fire', cost: 375, cd: 10, base: 245.5, variance: 0.1098, coef: 0.143, radius: 10, gcd: true },
   // 425336 (talent): 3 min: 30% attack speed for 25 s.
   rageOfTheFarseer: { name: 'Rage of the Farseer', spellId: 425336, icon: 'spell_nature_bloodlust', key: 'V', cost: 0, cd: 180, duration: 25, talent: 'rageOfTheFarseer' },
-  // 16166 (talent; Elemental Mastery before push 113596): 3 min, 15 s: Lightning Bolt casts 0.5 s faster and Chain
-  // Lightning has no cooldown (effect 2: its cooldown at -100%).
-  lightningMastery: { name: 'Lightning Mastery', spellId: 16166, icon: 'spell_nature_unrelentingstorm', key: 'F', cost: 0, cd: 180, duration: 15, castCut: 0.5, talent: 'lightningMastery' },
+  // 16166 (talent; Elemental Mastery before push 113596): 2 min (3 min before build 71309, wowsims a04bfc5), 15 s:
+  // Lightning Bolt casts 0.5 s faster and Chain Lightning has no cooldown (effect 2: its cooldown at -100%).
+  lightningMastery: { name: 'Lightning Mastery', spellId: 16166, icon: 'spell_nature_unrelentingstorm', key: 'F', cost: 0, cd: 120, duration: 15, castCut: 0.5, talent: 'lightningMastery' },
   trinket1: { name: 'Trinket 1', icon: 'inv_misc_questionmark', key: '7', cost: 0, item: 'trinket1' },
   trinket2: { name: 'Trinket 2', icon: 'inv_misc_questionmark', key: '8', cost: 0, item: 'trinket2' },
   swapWeapons: { name: 'Swap Weapons', icon: 'inv_sword_27', key: '', cost: 0 },
@@ -285,7 +290,7 @@ export const TALENT_EFFECTS = {
   elementalAlacrity: (p) => `Lightning Bolt and Chain Lightning cast ${T.elementalAlacrity.cast[p]} sec faster.`,
   callOfFlame: (p) => `Flame Shock, Fire Nova and your Searing and Magma Totems deal ${pct(T.callOfFlame.dmg[p])} more; Flame Shock lasts ${3 * T.callOfFlame.flameShockTicks[p]} sec longer.`,
   elementalFocus: () => 'Your Fire, Frost and Nature damage spells, and each Lightning Overload, have a 10% chance to make your next spell free (Clearcasting).',
-  callOfThunder: () => `Lightning Bolt and Chain Lightning, and their overloads, have ${T.callOfThunder.critPct}% more chance to crit.`,
+  callOfThunder: () => `Lightning Bolt and Chain Lightning, and their overloads, have ${T.callOfThunder.critPct}% more chance to crit, and the two cost ${pct(T.callOfThunder.cost)} less mana.`,
   lightningOverload: (p) => `Lightning Bolt and Chain Lightning have a ${pct(T.lightningOverload.chance[p])} chance to cast a second, weaker copy.`,
   elementalFury: (p) => `Your spells' crits deal ${pct(T.elementalFury.critBonus[p])} more bonus damage.`,
   lightningMastery: () => 'Learn Lightning Mastery: for 15 sec, Lightning Bolt casts 0.5 sec faster and Chain Lightning has no cooldown.',
@@ -305,7 +310,7 @@ export const TALENT_EFFECTS = {
   flurry: (p) => `A melee crit makes your next 3 swings ${pct(T.flurry.haste[p])} faster.`,
   stormstrike: () => 'Learn Stormstrike: a strike for 100% weapon damage, and your next Lightning Bolt, Chain Lightning or Earth Shock on the target deals 20% more.',
   improvedStormstrike: (p) => `Stormstrike has a ${pct(T.improvedStormstrike.chance[p])} chance to let 50% of your mana regeneration continue while casting for 15 sec.`,
-  maelstromWeapon: (p) => `Your melee hits can give Maelstrom Weapon (5 stacks): each makes your next Lightning Bolt cast ${pct(T.maelstromWeapon.perStack[p])} faster and cost that much less.`,
+  maelstromWeapon: (p) => `+${T.maelstromWeapon.hitPct[p]}% spell hit. Your melee hits can give Maelstrom Weapon (5 stacks): each makes your next Lightning Bolt cast ${pct(T.maelstromWeapon.perStack[p])} faster, cost that much less and deal ${pct(T.maelstromWeapon.damagePerStack[p])} more damage.`,
   rageOfTheFarseer: () => 'Learn Rage of the Farseer: 30% attack speed for 25 sec.',
 };
 export const NO_DPS_EFFECT = new Set(['elementalWarding', 'eyeOfTheStorm', 'earthbound',

@@ -147,7 +147,11 @@ export class EnhancementFight extends ShamanFight {
   // Stormstrike's debuff: 20% more for your next Lightning Bolt, Chain Lightning or Earth Shock on the target.
   stormstrikeUp(target) { const own = this.own(target); return own.stormstrike > 0 && own.stormstrikeEnd > this.t; }
   spellMult(id, target) {
-    const m = super.spellMult(id, target);
+    let m = super.spellMult(id, target);
+    // Maelstrom Weapon: Lightning Bolt's direct damage per stack (talent effect 5, wowsims a04bfc5), read before the cast
+    // spends the stacks.
+    const mw = this.aura('maelstromWeapon');
+    if (mw && LIGHTNING_BOLTS.has(id)) m *= 1 + (mw.stacks || 1) * (TALENT.maelstromWeapon.damagePerStack[this.tal.maelstromWeapon] || 0);
     return STORMSTRIKE.reach.has(id) && this.stormstrikeUp(target) ? m * (1 + STORMSTRIKE.bonus) : m;
   }
   spellHit(id, target, opts) {

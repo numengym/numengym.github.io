@@ -90,9 +90,10 @@ export class ShamanFight extends CasterFight {
     return (this.c.spellPower || 0) + ((this.c.schoolPower || {})[school] || 0) + this.tempStats().spellPower;
   }
 
-  // Tidal Focus: spell hit for every spell.
+  // Tidal Focus and Maelstrom Weapon (408498 effect 4, build 71309): spell hit for every spell.
   hitChance() {
-    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.tidalFocus.hitPct[this.tal.tidalFocus] || 0);
+    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.tidalFocus.hitPct[this.tal.tidalFocus] || 0)
+      + (TALENT.maelstromWeapon.hitPct[this.tal.maelstromWeapon] || 0);
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
   }
 
@@ -154,6 +155,7 @@ export class ShamanFight extends CasterFight {
     if (!cost) return 0;
     if (CLEARCASTING.has(id) && this.aura('clearcasting')) return 0;
     if (CONVECTION.has(id)) cost *= 1 - (TALENT.convection.cost[this.tal.convection] || 0);
+    if (this.tal.callOfThunder && CALL_OF_THUNDER.has(id)) cost *= 1 - TALENT.callOfThunder.cost; // 16120 effect 2 (build 71309)
     if (SHAMANISTIC_FOCUS.has(id) && this.tal.shamanisticFocus) cost *= 1 - TALENT.shamanisticFocus.cost;
     const r = this.racialActive();
     if (r && r.costPct && r.abilities && r.abilities.includes(id)) cost *= 1 + r.costPct / 100;

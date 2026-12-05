@@ -37,7 +37,7 @@ export const SHAMAN_HUD = {
       case 'lightningMastery': return 'Lightning Bolt casts 0.5 sec faster; Chain Lightning has no cooldown.';
       case 'waterShield': return 'Globes of water: mana on a hit taken or a spell crit.';
       case 'revelation': return 'Your next Lightning Bolt, Chain Lightning or Earth Shock is a sure crit.';
-      case 'maelstromWeapon': return 'Each stack makes your next Lightning Bolt cast 20% faster and cost 20% less; at five it is instant and free.';
+      case 'maelstromWeapon': return 'Each stack makes your next Lightning Bolt cast 20% faster, cost 20% less and deal 3-15% more damage (by talent rank); at five it is instant and free.';
       case 'flurry': return 'Your next swings are faster.';
       case 'elementalDevastation': return 'More melee crit.';
       case 'improvedStormstrike': return 'Half your mana regeneration continues while casting.';
