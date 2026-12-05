@@ -54,7 +54,8 @@ export class FeralFight extends Unit {
     this.tables = { mh: this.tables.mh, oh: this.tables.mh };
     if (this.form === 'bear') {
       // Dire Bear Form: the items' armor 360% higher, Thick Hide's base armor with it, more health.
-      c.armor = (sheet.armor || 0) + (sheet.itemArmor || 0) * (form.armorMult - 1) + (TALENT.thickHide.armor[tal.thickHide] || 0) * form.armorMult;
+      const thickHide = (TALENT.thickHide.armor[tal.thickHide] || 0) + (TALENT.thickHide.perDefense[tal.thickHide] || 0) * (sheet.defense || 0);
+      c.armor = (sheet.armor || 0) + (sheet.itemArmor || 0) * (form.armorMult - 1) + thickHide * form.armorMult;
       this.maxHealth = (sheet.health || 4000) + form.health + staMore * 15; // 15 health per Stamina (wowsims f56d0f2)
       this.health = this.maxHealth;
     }

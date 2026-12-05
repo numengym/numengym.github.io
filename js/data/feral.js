@@ -48,7 +48,10 @@ export const TALENT = {
   naturalInstinct: { critBonus: curve(0.1, 0.2) },                   // 1223242: the feral attacks' crit damage bonus
   rendAndTear: { dmg: curve(0.03, 0.06, 0.09, 0.12, 0.15) },         // 1223246: specials and bleeds on a bleeding target
   naturalist: { dmg: curve(0.02, 0.04, 0.06, 0.08, 0.1) },           // 17069: all damage
-  thickHide: { armor: curve(60, 120, 180) },                         // 16929: base armor (the bear forms scale it)
+  // 16929 (talents_feral_combat.go applyThickHide): base armor (the bear forms scale it), the level times 1/2/3 (effect 2)
+  // plus 1/2/3 per point of defense skill from gear and buffs (effect 1 / 100: 100/200/300 since build 71309, wowsims
+  // a04bfc5; 67/133/200 before).
+  thickHide: { armor: curve(60, 120, 180), perDefense: curve(1, 2, 3) },
   naturalShapeshifter: { cost: curve(0.1, 0.2, 0.3) },               // 16833: Shifting Power's mana
 };
 
@@ -99,9 +102,9 @@ export const ABILITIES = {
   shiftingPower: { name: 'Shifting Power', spellId: 1322605, icon: 'spell_druid_displacement', key: 'E', form: 'cat', costPct: 0.55, energy: 40, cd: 8, talent: 'shiftingPower', gcd: true, mana: true },
   // 9881 (Rank 7): 15 rage, the next swing deals paw damage + 128.
   maul: { name: 'Maul', spellId: 9881, icon: 'ability_druid_maul', key: '1', form: 'bear', cost: 15, base: 128, weapon: 1, nextSwing: true, melee: true },
-  // 1235827 (talent 1328617, Rank 5): 15 rage, a bleed of 15 per stack every 3 s for 15 s (5 stacks); 10% paw damage per
-  // stack after the cast, the new one included (wowsims 8f01b86); the bleed gains no attack power (2666012).
-  lacerate: { name: 'Lacerate', spellId: 1235827, icon: 'ability_druid_lacerate', key: '2', form: 'bear', cost: 15, tick: 15, period: 3, duration: 15, maxStacks: 5, perStack: 0.1, threatPerDamage: 10 / 3, talent: 'lacerate', melee: true, gcd: true },
+  // 1235827 (talent 1328617, Rank 5): 15 rage, a bleed of 15 per stack every 3 s for 15 s (5 stacks); 20% paw damage per
+  // stack after the cast, the new one included (wowsims 8f01b86; 10% before build 71309, a04bfc5); the bleed gains no attack power (2666012).
+  lacerate: { name: 'Lacerate', spellId: 1235827, icon: 'ability_druid_lacerate', key: '2', form: 'bear', cost: 15, tick: 15, period: 3, duration: 15, maxStacks: 5, perStack: 0.2, threatPerDamage: 10 / 3, talent: 'lacerate', melee: true, gcd: true },
   // 1238070 (talent, Rank 3): 20 rage, (77 + paw) x 100%, 6 s.
   primalBite: { name: 'Primal Bite', spellId: 1238070, icon: 'ability_racial_cannibalize', key: '3', form: 'bear', cost: 20, base: 77, weapon: 1, cd: 6, threatPerDamage: 3, talent: 'primalBite', melee: true, gcd: true },
   // 9908 (Rank 5): 20 rage, 83 + 3% of your attack power to 3 targets.
@@ -259,7 +262,7 @@ export const TALENT_EFFECTS = {
   naturalInstinct: (p) => `Your feral attacks' crits deal ${pct(T.naturalInstinct.critBonus[p])} more bonus damage.`,
   rendAndTear: (p) => `Your attacks and bleeds deal ${pct(T.rendAndTear.dmg[p])} more to a bleeding target.`,
   naturalist: (p) => `You deal ${pct(T.naturalist.dmg[p])} more damage.`,
-  thickHide: (p) => `+${T.thickHide.armor[p]} base armor.`,
+  thickHide: (p) => `+${T.thickHide.armor[p]} base armor, and ${T.thickHide.perDefense[p]} more per point of defense skill from gear.`,
   naturalShapeshifter: (p) => `Shifting Power costs ${pct(T.naturalShapeshifter.cost[p])} less mana.`,
 };
 export const NO_DPS_EFFECT = new Set(['starlightWrath', 'moonglow', 'moonAndStars', 'improvedEntanglingRoots', 'naturesSplendor',
