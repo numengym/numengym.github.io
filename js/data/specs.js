@@ -183,7 +183,8 @@ const WARLOCK_LOADOUT = {
 const PET_BAR = (spells) => ['petAttack', 'petFollow', 'petStay', ...spells, 'petAssist', 'petDefensive', 'petPassive'];
 const WARLOCK_BARS = (main, cds) => ({ main: [...main, 'drainLife', 'drainSoul', 'hellfire', 'rainOfFire'], stances: [], pet: PET_BAR(['firebolt', 'lashOfPain']), cds: [...cds, 'curseOfRecklessness', 'curseOfWeakness', 'lifeTap', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] });
 
-// The hunter: the wowsims presets on their playstyle's Pre-BiS set (the weave set here), Orc, no pet (Lone Wolf).
+// The hunter: the wowsims presets on their playstyle's Pre-BiS set (the weave set here), Orc, no pet (Lone Wolf; MM
+// and BM bring theirs).
 const HUNTER_LOADOUT = {
   ...DEFAULT_LOADOUT,
   classId: 'hunter',
@@ -384,7 +385,8 @@ export const SPECS = {
     classId: 'hunter',
     name: 'Marksmanship', build: 'MM',
     // Turret: Hunter's Mark, Serpent Sting, Arcane Shot, Aimed Shot, Sniper Shot between your Auto Shots; Rapid Fire.
-    loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.MM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES },
+    // A Raptor out since wowsims 3118b3f (no Lone Wolf).
+    loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.MM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES, classOptions: { pet: 'raptor' } },
     apl: MARKSMANSHIP_APL,
     bars: HUNTER_BARS(['aimedShot', 'arcaneShot', 'serpentSting', 'multiShot', 'huntersMark']),
   },
@@ -399,9 +401,9 @@ export const SPECS = {
   beastMastery: {
     classId: 'hunter',
     name: 'Beast Mastery', build: 'BM',
-    // Turret with the Raptor and hawks: Hunter's Mark, Serpent Sting, Summon Hawk x2 + Arcane Shot, Aimed Shot; Bestial
-    // Wrath (wowsims 65b3f51, turret_hawk).
-    loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.BM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES, classOptions: { pet: 'raptor' } },
+    // Turret with the pet and hawks: Hunter's Mark, Serpent Sting, Summon Hawk x2 + Arcane Shot, Aimed Shot; Bestial
+    // Wrath (wowsims 65b3f51, turret_hawk). A Cat (Faster Attack II) for the Raptor since wowsims 3118b3f.
+    loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.BM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES, classOptions: { pet: 'cat' } },
     apl: BEAST_MASTERY_APL,
     bars: { main: ['aimedShot', 'arcaneShot', 'serpentSting', 'multiShot', 'huntersMark', 'summonHawk', 'scorpidSting', 'volley', ...HUNTER_MELEE], stances: [...HUNTER.ASPECTS, ...HUNTER.TRAPS], pet: PET_BAR(Object.keys(HUNTER.PET_SPELLS)), cds: ['bestialWrath', 'intimidation', 'rapidFire', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] },
   },
@@ -571,7 +573,7 @@ Object.assign(SPECS, {
   // MM Weave (SV Weave's talents under another name) and BM Weave (below the BM build).
   svWeave: {
     classId: 'hunter', name: 'Survival', build: 'SV Weave', base: 'survival',
-    loadout: { ...HUNTER_LOADOUT, talentsString: '-00530501114-500230230050220151' }, // sv_weave.siml (wowsims d70543f: Survivalist 3/5 for Deflection 3/5)
+    loadout: { ...HUNTER_LOADOUT, talentsString: '-00530501114-500230230050221051' }, // sv_weave.siml (wowsims d70543f: Survivalist 3/5 for Deflection 3/5; 3118b3f: Survivalist's Discipline 1 for Strider Kick)
     apl: WEAVE_APL,
     bars: HUNTER_BARS(['multiShot', 'arcaneShot', 'serpentSting', 'huntersMark']),
   },
@@ -579,7 +581,7 @@ Object.assign(SPECS, {
     classId: 'hunter', name: 'Survival', build: 'SV Melee', base: 'survival',
     loadout: {
       // sv_melee.siml (wowsims dc5234c): Careful Aim 5 from Lacerating Strikes and Lethal Attacks, the Pre-BiS melee set;
-      // a Dense Sharpening Stone on the off hand. wowsims db62027: Survivalist 3 (the guide's) for Deflection 3.
+      // Dense Sharpening Stones on both hands (the main hand's since wowsims 3b33428). wowsims db62027: Survivalist 3 (the guide's) for Deflection 3.
       ...HUNTER_LOADOUT, talentsString: '53200005001-005005-5002302300500221', classOptions: { pet: 'raptor' },
       items: HUNTER.MELEE_GEAR,
       consumables: { ...HUNTER.CONSUMABLES, ohImbueId: 12404 },

@@ -7,6 +7,12 @@ const not = (val) => ({ not: { val } });
 const COOLDOWNS = { action: { autocastOtherCooldowns: {}, condition: { cmp: { lhs: { currentTime: {} }, op: 'OpGe', rhs: { const: { val: '5s' } } } } } };
 const MARK = cast(14325, not({ auraIsActive: { auraId: { spellId: 14325 }, sourceUnit: { type: 'CurrentTarget' } } }));
 const STING = cast(13555, not({ dotIsActive: S(13555) }));
+// Several targets (wowsims e0c51c3): Volley at 5 or more, Multi-Shot first at 2 or more, and Serpent Sting on up to
+// three targets while above 50% mana (the trainer's dots go on the main target, js/apl.js multidot).
+const targets = (n) => ({ cmp: { lhs: { numberTargets: {} }, op: 'OpGe', rhs: { const: { val: String(n) } } } });
+const VOLLEY = { action: { channelSpell: S(14295), condition: targets(5) } };
+const MULTI = cast(2643, targets(2));
+const MULTIDOT = { action: { multidot: { spellId: { spellId: 13555 }, maxDots: 3, maxOverlap: { const: { val: '0ms' } } }, condition: { cmp: { lhs: { currentManaPercent: {} }, op: 'OpGt', rhs: { const: { val: '50%' } } } } } };
 // Hunter's Mark and Aspect of the Hawk before the pull (the fight starts in the aspect).
 const PREPULL = [
   { action: { castSpell: S(14325) }, doAtValue: { const: { val: '-22s' } } },
@@ -19,7 +25,7 @@ const PREPULL = [
 const SNIPER = 1310786;
 export const MARKSMANSHIP_APL = {
   prepullActions: [...PREPULL, { action: { castSpell: S(SNIPER) }, doAtValue: { math: { op: 'OpMul', lhs: { spellCastTime: S(SNIPER) }, rhs: { const: { val: '-1' } } } } }],
-  priorityList: [COOLDOWNS, MARK, STING, cast(14287), cast(20904), cast(SNIPER)],
+  priorityList: [COOLDOWNS, MARK, VOLLEY, MULTI, STING, MULTIDOT, cast(14287), cast(20904), cast(SNIPER)],
 };
 // SV: the same turret (wowsims 45bf54d: Aimed Shot takes the cooldown it shares with Multi-Shot; turret_multi stays a
 // preset in wowsims only). The SV build does not learn Sniper Shot, so its lines do nothing there.
@@ -31,7 +37,7 @@ const HAWK = 1293527;
 export const BEAST_MASTERY_APL = {
   prepullActions: PREPULL,
   priorityList: [
-    COOLDOWNS, MARK, STING,
+    COOLDOWNS, MARK, VOLLEY, MULTI, STING, MULTIDOT,
     { action: { resetSequence: { sequenceName: 'HHA' }, condition: { sequenceIsComplete: { sequenceName: 'HHA' } } } },
     { action: { sequence: { name: 'HHA', actions: [{ castSpell: S(HAWK) }, { castSpell: S(HAWK) }, { castSpell: S(14287) }] } } },
     cast(20904),

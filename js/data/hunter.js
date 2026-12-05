@@ -9,8 +9,9 @@ import { PET_COMMANDS, PET_COMMAND_IDS } from './pet-commands.js';
 
 export { TALENT_TREE_DATA, TALENT_TREES };
 
-// The wowsims presets (ui/specs/hunter/dps/presets.ts): MM and SV with no pet (Lone Wolf), BM with its Raptor.
-export const MM_TALENTS = '5-0053452511522051-5'; // Sniper Shot for Efficiency's fifth point (wowsims 192fa29)
+// The wowsims presets (ui/specs/hunter/dps/builds/*.siml): SV with no pet (Lone Wolf), MM with a Raptor and BM with a
+// Cat (Faster Attack II) since wowsims 3118b3f (the 2026-12-04 hotfix: Lone Wolf 15%).
+export const MM_TALENTS = '502-0053552501520051-5'; // Barrage 2 and Lone Wolf to Focused Fire 2 and Efficiency's fifth point (wowsims 3118b3f)
 export const SV_TALENTS = '3-00510503113-52225303000021004'; // Improved Stings and a Lightning Reflexes point to Improved Arcane Shot and Deadly Aspects (wowsims ec4a740)
 export const BM_TALENTS = '5320001505101251-00530502014'; // Improved Stings and Mortal Shots for Improved Arcane Shot and Improved Tracking (wowsims ec4a740)
 export const DEFAULT_TALENTS = MM_TALENTS;
@@ -367,15 +368,16 @@ export const MELEE_GEAR = [
 ];
 
 // The presets' consumables, raid buffs and debuffs (ui/specs/hunter/dps/defaults.siml). Not modelled: Dragonbreath
-// Chili, the Goblin Sapper Charge.
+// Chili, the Goblin Sapper Charge. wowsims 3b33428 takes what players can get: Dense Sharpening Stone for Elemental
+// Sharpening Stone, Elixir of Greater Strength beside Mongoose and Greater Mageblood for Scroll of Strength IV.
 export const CONSUMABLES = {
-  flaskId: 274274, elixirIds: [13452, 250341], // no Elixir of Greater Intellect since wowsims #1185
+  flaskId: 274274, elixirIds: [13452, 9206, 250341], // no Elixir of Greater Intellect since wowsims #1185
   foodId: 250072, resourcePotId: 13444, offensivePotId: 250943, conjuredId: 12662,
-  explosiveId: 18588, mhImbueId: 18262, extraIds: [10310, 12460, 8412],
+  explosiveId: 18588, mhImbueId: 12404, extraIds: [12460, 8412],
 };
-// The turret builds (bm.siml, mm.siml, sv.siml, wowsims dc5234c): the turret never swings its weapon, so Brilliant Mana
-// Oil instead of the sharpening stone.
-export const TURRET_CONSUMABLES = { ...CONSUMABLES, mhImbueId: 20748 };
+// The turret builds (bm.siml, mm.siml, sv.siml): the turret never swings its weapon, so a mana oil instead of the
+// sharpening stone, Minor Mana Oil since wowsims 3b33428 (Brilliant Mana Oil cannot be had).
+export const TURRET_CONSUMABLES = { ...CONSUMABLES, mhImbueId: 20745 };
 export const RAID_BUFFS = {
   arcaneBrilliance: true, prayerOfSpirit: true, giftOfTheWild: true, graceOfAirTotem: 1, strengthOfEarthTotem: 1, windfuryTotem: true,
   battleShout: 1, leaderOfThePack: true,
@@ -390,7 +392,7 @@ export const DEBUFFS = {
 export const BUILT_IN_BUILDS = [
   { id: 'marksmanship', name: 'MM (wowsims turret)', talents: MM_TALENTS, playable: true, spec: 'marksmanship' },
   { id: 'survival', name: 'SV (wowsims turret)', talents: SV_TALENTS, playable: true, spec: 'survival' },
-  { id: 'beastMastery', name: 'BM (wowsims turret, Raptor and hawks)', talents: BM_TALENTS, playable: true, spec: 'beastMastery' },
+  { id: 'beastMastery', name: 'BM (wowsims turret, Cat and hawks)', talents: BM_TALENTS, playable: true, spec: 'beastMastery' },
 ];
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
