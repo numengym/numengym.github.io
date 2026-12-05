@@ -47,9 +47,9 @@ export const TALENT = {
   improvedMindBlast: { cd: steps(2.5, 5) },                     // 15273: Mind Blast's cooldown
   improvedShadowWordPain: { ticks: curve(1, 2) },               // 15275: +3 / +6 sec
   shadowReach: { range: steps(0.2, 2) },                        // 17322: Shadow spells' range
-  improvedMindFlay: { ramp: steps(0.2, 2) },                    // 1225139: each tick more than the last
+  improvedMindFlay: { ramp: curve(0.18, 0.35) },                // 1225139: each tick more than the last (18/35% since build 71309, wowsims a04bfc5)
   darkInspiration: { spi: steps(0.15, 5), duration: 10 },       // 1326159 / 1326168: Mind Blast, a full Mind Flay
-  shadowWeaving: { chance: steps(1, 3), perStack: 0.02, maxStacks: 5, duration: 15 }, // 15257 / 15258
+  shadowWeaving: { chance: steps(1, 3), perStack: 0.03, maxStacks: 5, duration: 15 }, // 15257 / 15258 (3% a stack since build 71309, wowsims a04bfc5)
   devouringContagion: { cost: steps(0.5, 2) },                  // 1309950: Devouring Plague
   earlyDemise: { critPct: steps(30, 2), health: curve(0.2, 0.2) }, // 1310076: Shadow Word: Death on a low target
   darkness: { dmg: steps(0.1, 5) },                             // 15259: Shadow damage
@@ -217,7 +217,7 @@ export const TALENT_EFFECTS = {
   mindFlay: () => 'Learn Mind Flay.',
   improvedMindFlay: (p) => `Each tick of Mind Flay deals ${pct(T.improvedMindFlay.ramp[p])} more than the one before it.`,
   darkInspiration: (p) => `Mind Blast and a full Mind Flay raise your Spirit by ${pct(T.darkInspiration.spi[p])} for 10 sec.`,
-  shadowWeaving: (p) => `Your Shadow spells have a ${pct(T.shadowWeaving.chance[p])} chance to make the target take 2% more Shadow damage from you, stacking to 5.`,
+  shadowWeaving: (p) => `Your Shadow spells have a ${pct(T.shadowWeaving.chance[p])} chance to make the target take ${pct(T.shadowWeaving.perStack)} more Shadow damage from you, stacking to ${T.shadowWeaving.maxStacks}.`,
   devouringContagion: (p) => `Devouring Plague costs ${pct(T.devouringContagion.cost[p])} less mana.`,
   earlyDemise: (p) => `Shadow Word: Death crits ${T.earlyDemise.critPct[p]}% more on a target at or below ${pct(T.earlyDemise.health[p])} health.`,
   darkness: (p) => `Your Shadow spells deal ${pct(T.darkness.dmg[p])} more damage.`,
