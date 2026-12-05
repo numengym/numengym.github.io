@@ -2,7 +2,7 @@
 // rule, Judgement, and the Holy spells. Formulas follow wowsims/forever sim/paladin/*.go, on the talent tree of hotfix
 // push 113554 (wowsims PR 772): Unsealed Wrath's Echoes, Swift Judgement as a second Judgement, Conviction on every
 // spell and attack, Two-Handed Weapon Specialization on all physical and Holy damage with less threat,
-// Righteous Fury's 33% on all threat, Shieldsworn, Iron Creed, and for a Holy paladin's heals (classes/healer.js)
+// Righteous Fury's 80% on all threat, Shieldsworn, Iron Creed, and for a Holy paladin's heals (classes/healer.js)
 // Holy Power's crit healing, Oath of Light, Boundless Light, Light's Vigil, Healing Light and Divine Favor.
 import { ABILITIES, AURAS, BENEDICTION, PALADIN_AURAS, SEALS, SEAL_DURATION, SPELL_MISS, TALENT, UNSEALED_WRATH, parseTalents } from '../../data/paladin.js';
 import { MANA, spiritManaRegen } from '../../data/class-stats.js';
@@ -165,7 +165,7 @@ export class PaladinFight extends Unit {
     if (this.aura('ironCreed')) m *= 1 - (TALENT.ironCreed.taken[this.tal.ironCreed] || 0);
     return m;
   }
-  // Righteous Fury (25780, effects 1 and 5): 90% more threat from Holy damage (the school's threat multiplier) and 33%
+  // Righteous Fury (25780, effects 1 and 5): 90% more threat from Holy damage (the school's threat multiplier) and 80%
   // more from everything; Holy Shield's damage 20% more (its ThreatMultiplier); Iron Creed: Holy Strike's threat.
   threatOf(key, amount) {
     if (this.aura('righteousFury') && this.holyKeys.has(key)) amount *= 1 + ABILITIES.righteousFury.holyThreat;
@@ -173,7 +173,7 @@ export class PaladinFight extends Unit {
     if (key === 'holyStrike') amount *= 1 + (TALENT.ironCreed.holyStrikeThreat[this.tal.ironCreed] || 0);
     return amount;
   }
-  // All threat: Righteous Fury's 33%, and Two-Handed Weapon Specialization's 7/14/20% less with a two-hander.
+  // All threat: Righteous Fury's 80%, and Two-Handed Weapon Specialization's 7/14/20% less with a two-hander.
   threatMult() {
     let m = this.aura('righteousFury') ? 1 + ABILITIES.righteousFury.allThreat : 1;
     if (this.c.mh.twoHand) m *= 1 - (TALENT.twohandedWeaponSpecialization.threat[this.tal.twohandedWeaponSpecialization] || 0);
@@ -339,7 +339,7 @@ export class PaladinFight extends Unit {
       const ab = ABILITIES.sealOfFury;
       const before = this.meter.sealOfFuryProc ? this.meter.sealOfFuryProc.damage : 0;
       this.holyMelee('sealOfFuryProc', 'Seal of Fury', () => (ab.procBase + ab.procCoef * spJotc) * this.improvedSeals(), target, { critOnly: true });
-      // With a shield on, half the Holy damage becomes an absorb shield (the newest replaces the last).
+      // With a shield on, all the Holy damage (shieldShare) becomes an absorb shield too (the newest replaces the last).
       if (this.c.shield) this.sofShield = (this.meter.sealOfFuryProc.damage - before) * ab.shieldShare;
     }
   }
@@ -691,13 +691,13 @@ export class PaladinFight extends Unit {
   // ---- a Holy paladin's heals (classes/healer.js asks through healMods and beforeHeal) ------------------------------
 
   // What a heal on raid member u gets from the talents: Oath of Light's flat bonus on its ally (oath_of_light.go: Holy
-  // Light 6.667, Flash of Light 1.917, Holy Shock 3.833 a level, so 400 / 115 / 230 at 60), Boundless Light's crit on
+  // Light 10, Flash of Light 2.917, Holy Shock 5.75 a level since build 71309, so 600 / 175 / 345 at 60), Boundless Light's crit on
   // Holy Shock's heal for an ally without it, Healing Light, Holy Power's crit healing (5923: the whole critical heal
   // times 1 + 10-50%), and Divine Favor's charge (spent by the cast).
   healMods(id, h, u) {
     if (!LIGHT_HEALS.has(id)) return null;
     const oath = !!(u && u.hots.oathOfLight && u.hots.oathOfLight.end > this.t);
-    const flat = oath ? { holyLight: 400, flashOfLight: 115, holyShockHeal: 230 }[id] : 0;
+    const flat = oath ? { holyLight: 600, flashOfLight: 175, holyShockHeal: 345 }[id] : 0;
     const critPct = id === 'holyShockHeal' && !oath ? TALENT.boundlessLight.critPct[this.tal.boundlessLight] || 0 : 0;
     const favor = DIVINE_FAVOR_SPELLS.has(id) && !!this.aura('divineFavor');
     if (favor) this.dropAura('divineFavor');

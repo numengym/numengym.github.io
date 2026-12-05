@@ -44,7 +44,7 @@ export const PALADIN_HUD = {
       case 'ironCreed': return 'Iron Creed: less damage taken.';
       case 'holyShield': return `+30% block; ${a.stacks || 0} blocks left.`;
       case 'redoubt': return `Redoubt: more block; ${a.stacks || 0} blocks left.`;
-      case 'righteousFury': return '90% more threat from Holy damage, 33% more from everything.';
+      case 'righteousFury': return '90% more threat from Holy damage, 80% more from everything.';
       case 'echoOfCommand': case 'echoOfRighteousness': case 'echoOfFury':
         return `Unsealed Wrath: ${a.stacks || 0} stored ${a.stacks === 1 ? 'copy' : 'copies'} of this seal. Your next white hit under another seal spends them all, each with the seal's chance.`;
       case 'retributionAura': return 'Attacks that land on you deal Holy damage back.';

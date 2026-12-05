@@ -96,8 +96,8 @@ export const TALENT = {
   redoubt: { chance: 0.1, block: curve(6, 12, 18, 24, 30), duration: 10, charges: 5 },
   // 20150: block value 15/30%, and blocks restore 4% of your mana at 50/100%, once every 3 sec (1310925).
   shieldSpecialization: { blockValue: curve(0.15, 0.3), manaChance: curve(0.5, 1), mana: 0.04, icd: 3 },
-  // 20468: with Righteous Fury up, 3/6/9% less damage taken (its row reads -3/-6/-9, MultiplierAt).
-  improvedRighteousFury: { taken: curve(0.03, 0.06, 0.09) },
+  // 20468: with Righteous Fury up, 4/8/12% less damage taken (its row reads -4/-8/-12 since build 71309, wowsims a04bfc5).
+  improvedRighteousFury: { taken: curve(0.04, 0.08, 0.12) },
   anticipation: { defense: curve(4, 8, 12, 16, 20) },                      // 20096
   reckoning: { blockChance: curve(0.08, 0.16, 0.24, 0.32, 0.4), critChance: curve(0.2, 0.4, 0.6, 0.8, 1), icd: 1.5, max: 4 }, // 20177: extra attacks
   // 1311034: Holy Strike's threat +10/20/30%; a Holy Strike with Righteous Fury up (whatever its outcome) puts up
@@ -142,10 +142,11 @@ export const ABILITIES = {
   // target takes 161 more Holy damage per hit for 40 s.
   sealOfTheCrusader: { name: 'Seal of the Crusader', spellId: 20308, icon: 'spell_holy_holysmite', key: '5', cost: 160, gcd: true, seal: true, ap: 325.2, speed: 1.4,
     judge: { name: 'Judgement of the Crusader', key: 'judgementOfTheCrusader', holyTaken: 161, duration: 40 } },
-  // 20423 (Rank 7): each white hit deals 35 + 10% of spell power Holy (with a shield, half of it as an absorb shield);
-  // Judgement of Fury 20414: 160 + 42.9%, and taunts.
-  sealOfFury: { name: 'Seal of Fury', spellId: 20423, icon: 'spell_holy_retributionaura', key: '4', cost: 200, gcd: true, seal: true, procBase: 35, procCoef: 0.1, shieldShare: 0.5,
-    judge: { name: 'Judgement of Fury', key: 'judgementOfFury', base: 160.4, variance: 0.0876, coef: 0.429, taunt: true } },
+  // 20423 (Rank 7): each white hit deals 29 + 8.2% of spell power Holy (20418; with a shield, all of it again as an absorb
+  // shield, 1340945); Judgement of Fury 20414: 125 + 3.03 a level past 58 (131 at 60) + 35.2%, and taunts. Build 71309
+  // (wowsims a04bfc5) cut both and doubled the shield.
+  sealOfFury: { name: 'Seal of Fury', spellId: 20423, icon: 'spell_holy_retributionaura', key: '4', cost: 200, gcd: true, seal: true, procBase: 29, procCoef: 0.082, shieldShare: 1,
+    judge: { name: 'Judgement of Fury', key: 'judgementOfFury', base: 131.06, variance: 0.0876, coef: 0.352, taunt: true } },
   // 20271: 10 s cooldown (less with Improved Judgement), 6% of base mana, 10 yards, off the global cooldown.
   judgement: { name: 'Judgement', spellId: 20271, icon: 'spell_holy_righteousfury', key: '1', costPct: 0.06, cd: 10, range: 10 },
   // 1310994 (talent, sim/paladin/swift_judgement.go): a second Judgement on its own 1 min cooldown, free and off the
@@ -167,13 +168,13 @@ export const ABILITIES = {
   // 24239 (Rank 3): 1 s cast (0.2 s less per rank of Champion of the Light), 6 s cooldown, 425 mana, below 20% health:
   // 498 +/- 10% + 42.9% of spell power, Holy.
   hammerOfWrath: { name: 'Hammer of Wrath', spellId: 24239, icon: 'ability_thunderclap', key: 'T', cost: 425, cd: 6, gcd: true, castTime: 1, base: 498, variance: 0.098, coef: 0.429, range: 30, execute: true, spell: true },
-  // 1239570 (Rank 4, talent, level 60): 10 s cooldown, 240 mana: +30% block for 10 s or 4 blocks; each block deals 221 +
-  // 8% of spell power Holy to the attacker (20% more threat). Hotfix 113554 moved ranks 1-3 (20925 / 20927 / 20928) to
+  // 1239570 (Rank 4, talent, level 60): 10 s cooldown, 240 mana: +30% block for 10 s or 4 blocks; each block deals 181 +
+  // 6.5% of spell power Holy (221 + 8% before build 71309, wowsims a04bfc5) to the attacker (20% more threat). Hotfix 113554 moved ranks 1-3 (20925 / 20927 / 20928) to
   // levels 30 / 40 / 50 and added Rank 4; build 70755 gave it its SpellMisc row, and wowsims casts it (holy_shield.go,
   // 041cd46).
-  holyShield: { name: 'Holy Shield', spellId: 1239570, icon: 'spell_holy_blessingofprotection', key: 'Z', cost: 240, cd: 10, gcd: true, duration: 10, charges: 4, blockPct: 30, damage: 221, coef: 0.08, talent: 'holyShield' },
-  // 25780 (righteous_fury.go, effects 1 and 5): 30% of base mana: 90% more threat from Holy damage and 33% more from
-  // everything, for 30 min.
+  holyShield: { name: 'Holy Shield', spellId: 1239570, icon: 'spell_holy_blessingofprotection', key: 'Z', cost: 240, cd: 10, gcd: true, duration: 10, charges: 4, blockPct: 30, damage: 181, coef: 0.065, talent: 'holyShield' },
+  // 25780 (righteous_fury.go, effects 1 and 5): 30% of base mana: 90% more threat from Holy damage and 80% more from
+  // everything (33% before build 71309, wowsims a04bfc5), for 30 min.
   // 10301 (Rank 5): an aura, free: every swing that lands on you deals 20 Holy damage back, plus 6% of your spell power
   // (wowsims DamageShieldSpellPowerCoefficient: the rows carry none, the game scales it). Never runs out.
   retributionAura: { name: 'Retribution Aura', spellId: 10301, icon: 'spell_holy_auraoflight', key: '', cost: 0, gcd: true, damage: 20, coef: 0.06, paladinAura: true },
@@ -186,7 +187,7 @@ export const ABILITIES = {
   fireResistanceAura: { name: 'Fire Resistance Aura', spellId: 19900, icon: 'spell_fire_sealoffire', key: '', cost: 0, gcd: true, resist: 'fire', amount: 60, paladinAura: true },
   // 10318 (Rank 2): 2 s, 60 s cooldown, 805 mana: 533 + 1.9 x 4 levels, 19%, to every undead and demon within 20 yards.
   holyWrath: { name: 'Holy Wrath', spellId: 10318, icon: 'spell_holy_excorcism', key: '', cost: 805, cd: 60, castTime: 2, gcd: true, base: 540.6, variance: 0.1614, coef: 0.19, radius: 20, spell: true, undeadOnly: true },
-  righteousFury: { name: 'Righteous Fury', spellId: 25780, icon: 'spell_holy_sealoffury', key: 'X', costPct: 0.3, gcd: true, duration: 1800, holyThreat: 0.9, allThreat: 0.33 },
+  righteousFury: { name: 'Righteous Fury', spellId: 25780, icon: 'spell_holy_sealoffury', key: 'X', costPct: 0.3, gcd: true, duration: 1800, holyThreat: 0.9, allThreat: 0.8 },
   trinket1: { name: 'Trinket 1', icon: 'inv_misc_questionmark', key: '7', cost: 0, item: 'trinket1' },
   trinket2: { name: 'Trinket 2', icon: 'inv_misc_questionmark', key: '8', cost: 0, item: 'trinket2' },
   swapWeapons: { name: 'Swap Weapons', icon: 'inv_sword_27', key: '', cost: 0 },
@@ -317,7 +318,7 @@ export const TALENT_EFFECTS = {
   divineFavor: () => 'Learn Divine Favor: your next Holy Shock, Holy Light or Flash of Light is a critical one (2 min cooldown).',
   holyConduit: (p) => `Consecration, Holy Wrath, Exorcism and Hammer of Wrath cost ${pct(T.holyConduit.cost[p])} less mana.`,
   divinePrecision: (p) => `+${T.divinePrecision.hitPct[p]}% hit with Holy spells.`,
-  oathOfLight: () => 'Learn Oath of Light: on one ally for 1 hour, your Holy Light heals them 400 more, Flash of Light 115 and Holy Shock 230.',
+  oathOfLight: () => 'Learn Oath of Light: on one ally for 1 hour, your Holy Light heals them 600 more, Flash of Light 175 and Holy Shock 345.',
   consecratedGround: (p) => `Your Holy damage on a target in your Consecration is ${pct(T.consecratedGround.holyTaken[p])} higher.`,
   holyShock: () => 'Learn Holy Shock.',
   boundlessLight: (p) => `+${T.boundlessLight.critPct[p]}% crit for Holy Shock's heal on an ally without your Oath of Light.`,
