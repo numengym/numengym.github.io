@@ -237,15 +237,16 @@ export const GEAR = [
   { id: 272438 }, { id: 18471 }, { id: 13937, enchant: 7662 }, {}, { id: 23199 },
 ];
 
-// The build's consumables, raid buffs and debuffs. No party buffs: the shaman's own totems give them.
+// The build's consumables, raid buffs and debuffs. Party buffs: a priest's Dark Inspiration at 1 point, and no Judgement
+// of Wisdom since wowsims f033e2b (defaults.siml); the shaman's own totems give the rest.
 export const CONSUMABLES = {
   flaskId: 13512, foodId: 13935, conjuredId: 12662, mhImbueId: 20750, elixirIds: [250343, 6373, 13454, 250338, 250341, 250335], // Elixir of Sages again since wowsims 490b3bc; Greater Arcane Elixir since ad464c6; Elixir of Fire Power (+10 fire damage, its own group beside Nature Power) since f76a764 (defaults.siml)
   extraIds: [8423], resourcePotId: 13444,
 };
 export const RAID_BUFFS = { arcaneBrilliance: true, giftOfTheWild: true, moonkinAura: true, prayerOfFortitude: true, prayerOfSpirit: true };
-export const PARTY_BUFFS = {};
+export const PARTY_BUFFS = { darkInspiration: 1 };
 export const BUFFS = { greaterBlessingOfKings: true, greaterBlessingOfWisdom: 1 };
-export const DEBUFFS = { curseOfElements: true, judgementOfWisdom: true };
+export const DEBUFFS = { curseOfElements: true };
 
 // The wowsims Enhancement Default build (ui/specs/shaman/enhancement/builds/default.build.json, wowsims fd868ed, was the
 // testing build): Dwarf, seven pieces of The Five Thunders with The Blackrock Slicer, Crusader and Windfury Weapon on it
