@@ -57,6 +57,7 @@ export class HunterFight extends CasterFight {
     this.meleeAt = { mh: Infinity, oh: Infinity };
     this.meleeTok = { mh: null, oh: null };
     this.meleeHeld = { mh: false, oh: false };
+    this.meleePause = 0; // Volley's channel end: no white swing before it
     this.meleeAttackOn = false;
     this.lastMelee = -Infinity;
     this.lastRanged = -Infinity;
@@ -318,13 +319,22 @@ export class HunterFight extends CasterFight {
     }
   }
   // Auto Shot aims no shot while Volley channels: an aim under way is dropped, and its swing timer runs on, so a shot
-  // that came due aims when the channel ends or is cut short (volley.go DelayRangedUntil / ResumeRangedAt).
+  // that came due aims when the channel ends or is cut short (volley.go DelayRangedUntil / ResumeRangedAt). The
+  // weapons swing no white attack while it channels either (wowsims f17764d, EV-0265): a swing due before the channel
+  // ends goes at its end (attack.go PauseMeleeBy), and a channel cut short gives the swings their times back, never
+  // later than the pause put them nor in the past (ResumeMeleeAt).
   beginChannel(id) {
     super.beginChannel(id);
     if (id !== 'volley' || !this.casting) return;
     if (this.windupEnd) { this.windupEnd = 0; this.mhNext = this.reloadEnd || this.t; }
     this.rangedPause = this.casting.end;
     this.mhNext = Math.max(this.mhNext, this.rangedPause);
+    this.meleePause = this.casting.end;
+    this.meleePausedFrom = { ...this.meleeAt };
+    for (const hand of ['mh', 'oh']) {
+      if (hand === 'oh' && !this.meleeOffhand) continue;
+      if (this.meleeTok[hand] && !this.meleeHeld[hand] && this.meleeAt[hand] < this.meleePause) this.scheduleMelee(hand, this.meleePause);
+    }
   }
   onChannelCancelled(c) {
     super.onChannelCancelled(c);
@@ -332,6 +342,12 @@ export class HunterFight extends CasterFight {
     const was = this.rangedPause;
     this.rangedPause = this.t;
     if (this.mhNext === was) this.mhNext = Math.max(this.t, this.reloadEnd || this.t);
+    this.meleePause = this.t;
+    for (const hand of ['mh', 'oh']) {
+      if (hand === 'oh' && !this.meleeOffhand) continue;
+      const at = Math.max(this.t, (this.meleePausedFrom || {})[hand] ?? Infinity);
+      if (this.meleeTok[hand] && !this.meleeHeld[hand] && at < this.meleeAt[hand]) this.scheduleMelee(hand, at);
+    }
   }
 
   // ---- Auto Shot ----------------------------------------------------------------------------------------------
@@ -444,6 +460,7 @@ export class HunterFight extends CasterFight {
     this.meleeAt[hand] = at;
     this.schedule(at, () => {
       if (this.meleeTok[hand] !== tok || this.over) return;
+      if (this.meleePause > this.t + 1e-9) { this.scheduleMelee(hand, this.meleePause); return; } // Volley channels
       if (!this.canMelee()) { this.meleeHeld[hand] = true; return; }
       this.startMeleeAttack();
       this.meleeSwing(hand);
