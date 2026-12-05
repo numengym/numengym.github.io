@@ -90,24 +90,28 @@ export const TALENT = {
   precision: { hit: curve(1, 2, 3) },                              // 13705: melee and spell hit
   composure: { cost: curve(5, 10) },                               // 1329265: Poised's cost reduction (poised.go)
   flawlessExecution: { eviscerateCost: 15 },                       // 1310711
-  dualWieldSpecialization: { ohDamage: curve(0.25, 0.5) },         // 13715
+  dualWieldSpecialization: { ohDamage: curve(0.5, 1) },            // 13715 (50/100% since build 71309, wowsims a04bfc5)
   // 13960: axe/sword: a chance on a melee hit for an extra attack (200 ms cooldown); fist/dagger: +crit; mace: armor ignored.
   hackAndSlash: { extraChance: curve(0.01, 0.02, 0.03, 0.04, 0.05), crit: curve(1, 2, 3, 4, 5), armorIgnore: curve(0.03, 0.06, 0.09, 0.12, 0.15), icd: 0.2 },
   // 1329284: Shank's energy (SPELLMOD_EFFECT2, shank.go) and its cooldown.
   flashOfSteel: { energy: curve(3, 6, 9, 12, 15), cd: curve(0.4, 0.8, 1.2, 1.6, 2) },
   weaponExpertise: { expertise: curve(1, 2) },                     // 30919: expertise percent
-  aggression: { damage: curve(0.05, 0.1, 0.15) },                  // 18427: SS, Eviscerate
+  aggression: { damage: curve(0.1, 0.2, 0.3) },                    // 18427: SS, Eviscerate (10/20/30% since build 71309)
   opportunity: { damage: curve(0.04, 0.08, 0.12, 0.16, 0.2) },     // 14057: BS, Ambush, Mutilate; Garrote's ticks
   improvedAmbush: { crit: curve(15, 30, 45) },                     // 14079
   initiative: { chance: curve(0.33, 0.67, 1) },                    // 13976: Garrote / Ambush add a combo point
   serratedBlades: { armorIgnore: curve(0.03, 0.06, 0.09), rupture: curve(0.1, 0.2, 0.3) }, // 14171
   improvedExposeArmor: { cost: curve(5, 10), refund: curve(1, 2) }, // 14168: a five-point Expose Armor gives points back
   dirtyDeeds: { cost: curve(10, 20) },                             // 14082: Garrote
-  bootKnife: { chance: curve(0.2, 0.4, 0.6, 0.8, 1), cp: 2 },      // 1329286 / 1329285: a landed Shank adds 2 combo points
+  // 1329286 / 1329285: a landed Shank adds 2 combo points and, since build 71309 (wowsims a04bfc5 shank.go), puts up Boot
+  // Knife for 10 s: the next finisher (the buff's class mask: Eviscerate, Slice and Dice, Expose Armor, Rupture, Kidney
+  // Shot, Death Mark) costs 10 less energy; that finisher's cast spends the charge.
+  bootKnife: { chance: curve(0.2, 0.4, 0.6, 0.8, 1), cp: 2, duration: 10, cost: 10 },
   // 1316709 / 1325758 (death_mark.go): the mark stores 12% per combo point of the damage you deal its target (twice for
   // Garrote and Rupture) and deals it when it ends, at most (156 + 245 per point + 4% of attack power per point) x
-  // (1 + melee crit) x Coup de Grace. The tooltip's rates; the store carries neither.
-  deathMark: { stored: 0.12, capBase: 156, capPerPoint: 245, capApPerPoint: 0.04 },
+  // (1 + melee crit) x Coup de Grace x 1.5 (build 71309's $coup factor on the cap alone, wowsims 6812d0b). The tooltip's
+  // rates; the store carries neither.
+  deathMark: { stored: 0.12, capBase: 156, capPerPoint: 245, capApPerPoint: 0.04, capCoup: 1.5 },
 };
 
 // Damage bonuses by ability (the game files' class masks on each talent effect).
@@ -123,21 +127,22 @@ export const POISED = { energy: 10, abilities: new Set(['sinisterStrike', 'backs
 export const OPPORTUNITY = new Set(['backstab', 'ambush', 'mutilateMh', 'mutilateOh']);
 
 // Poisons (sim/rogue/poisons.go): Instant Poison VI 11337 on the main hand (20%), Deadly Poison on the off hand
-// (30%), each off its own weapon's melee hits. Instant: 88 +/- 13.8% + 1% of attack power, nature, can crit.
-// Deadly: stacks to 5, 12 s, a tick every 3 s for (23 + 0.9% of attack power) per stack: the attack power share is
+// (30%), each off its own weapon's melee hits. Instant: 106 +/- 13.8% + 1% of attack power, nature, can crit.
+// Deadly: stacks to 5, 12 s, a tick every 3 s for (31 + 0.9% of attack power) per stack: the attack power share is
 // per tick and stack, measured in game (wowsims 0e240f2, EV-0086).
 export const POISONS = {
-  instant: { name: 'Instant Poison', icon: 'ability_poisons', chance: 0.2, base: 88, variance: 0.2769, apCoef: 0.01 },
-  deadly: { name: 'Deadly Poison', icon: 'ability_rogue_dualweild', chance: 0.3, tick: 23, period: 3, duration: 12, maxStacks: 5, apCoef: 0.009 },
+  instant: { name: 'Instant Poison', icon: 'ability_poisons', chance: 0.2, base: 106, variance: 0.2769, apCoef: 0.01 },
+  deadly: { name: 'Deadly Poison', icon: 'ability_rogue_dualweild', chance: 0.3, tick: 31, period: 3, duration: 12, maxStacks: 5, apCoef: 0.009 },
 };
 // Poison items (poisons.go deadlyPoisonItemIDs / instantPoisonItemIDs) by wowsims consumable id.
 export const POISON_ITEMS = {
   6947: 'instant', 6949: 'instant', 6950: 'instant', 8926: 'instant', 8927: 'instant', 8928: 'instant',
   2892: 'deadly', 2893: 'deadly', 8984: 'deadly', 8985: 'deadly', 20844: 'deadly',
 };
-// Each poison item's rank (2818 ... 25349 and 8680 ... 11337): Deadly Poison's tick, Instant Poison's damage.
-export const DEADLY_TICKS = { 2892: 6, 2893: 9, 8984: 14, 8985: 18, 20844: 23 };
-export const INSTANT_BASE = { 6947: 15, 6949: 23, 6950: 33, 8926: 51, 8927: 71, 8928: 88 };
+// Each poison item's rank (2818 ... 25349 and 8680 ... 11337): Deadly Poison's tick, Instant Poison's damage (build 71309,
+// wowsims a04bfc5).
+export const DEADLY_TICKS = { 2892: 8, 2893: 12, 8984: 19, 8985: 24, 20844: 31 };
+export const INSTANT_BASE = { 6947: 18, 6949: 28, 6950: 40, 8926: 61, 8927: 85, 8928: 106 };
 
 // Abilities. cost in energy, cd in seconds, gcd: the 1 s energy global cooldown. cp: combo points it adds.
 export const ABILITIES = {
@@ -146,11 +151,11 @@ export const ABILITIES = {
   // 11281 (Rank 8, the highest trainable): 60 energy, (140 + normalized dagger damage) x 150%, from behind.
   backstab: { name: 'Backstab', spellId: 11281, icon: 'ability_backstab', key: '2', cost: 60, gcd: true, melee: true, base: 140, weapon: 1.5, dagger: true, behind: true, cp: 1 },
   // 1241584 (Rank 3): 60 energy, 2 combo points, a main-hand and an off-hand strike (1241586, 1241590) of (88 + normalized
-  // weapon damage) x 90%, 20% more on a poisoned target. Two daggers.
-  mutilate: { name: 'Mutilate', spellId: 1241584, icon: 'ability_rogue_deadlybrew', key: '1', cost: 60, gcd: true, melee: true, base: 88, weapon: 0.9, poisoned: 0.2, daggers: true, cp: 2, talent: 'mutilate' },
-  // 16511: 35 energy, normalized main-hand damage (x 145% with a dagger); the target takes 15% more Rupture and Garrote damage
-  // from you for 15 s.
-  hemorrhage: { name: 'Hemorrhage', spellId: 16511, icon: 'spell_shadow_lifedrain', key: '1', cost: 35, gcd: true, melee: true, weapon: 1, daggerWeapon: 1.45, cp: 1, talent: 'hemorrhage', duration: 15, rupture: 0.15 },
+  // weapon damage) x 100%, 50% more on a poisoned target (build 71309, wowsims a04bfc5). Two daggers.
+  mutilate: { name: 'Mutilate', spellId: 1241584, icon: 'ability_rogue_deadlybrew', key: '1', cost: 60, gcd: true, melee: true, base: 88, weapon: 1, poisoned: 0.5, daggers: true, cp: 2, talent: 'mutilate' },
+  // 16511: 35 energy, normalized main-hand damage x 145% (x 210% with a dagger); the target takes 40% more Rupture and Garrote
+  // damage from you for 15 s (build 71309, wowsims a04bfc5).
+  hemorrhage: { name: 'Hemorrhage', spellId: 16511, icon: 'spell_shadow_lifedrain', key: '1', cost: 35, gcd: true, melee: true, weapon: 1.45, daggerWeapon: 2.1, cp: 1, talent: 'hemorrhage', duration: 15, rupture: 0.4 },
   // 14278: 40 energy, 20 s cooldown, normalized main-hand weapon damage x 125% (180% with a dagger); a landed strike lets
   // the next Ambush or Garrote within 7 s go without Stealth (1329326).
   ghostlyStrike: { name: 'Ghostly Strike', spellId: 14278, icon: 'spell_shadow_curse', key: '3', cost: 40, cd: 20, gcd: true, melee: true, weapon: 1.25, daggerWeapon: 1.8, cp: 1, talent: 'ghostlyStrike', buff: 7, dodge: 15 },
@@ -160,19 +165,19 @@ export const ABILITIES = {
   shank: { name: 'Shank', spellId: 1329549, icon: 'ability_theblackarrow', key: 'R', cost: 5, cd: 10, gcd: true, melee: true, weapon: 0.5, energy: 25 },
   // 11269 (Rank 6): 60 energy, (116 + normalized dagger damage) x 250%, from stealth and behind.
   ambush: { name: 'Ambush', spellId: 11269, icon: 'ability_rogue_ambush', key: 'Q', cost: 60, gcd: true, melee: true, base: 116, weapon: 2.5, dagger: true, behind: true, stealth: true, cp: 1 },
-  // 11290 (Rank 6): 50 energy, from stealth (or after Ghostly Strike) and behind: 92 + 3% of attack power every 3 s for
+  // 11290 (Rank 6): 50 energy, from stealth (or after Ghostly Strike) and behind: 109 + 3% of attack power every 3 s for
   // 18 s, a bleed.
-  garrote: { name: 'Garrote', spellId: 11290, icon: 'ability_rogue_garrote', key: 'E', cost: 50, gcd: true, melee: true, tick: 92, apCoef: 0.03, period: 3, duration: 18, stealth: true, behind: true, cp: 1 },
-  // 11300 (Rank 8, the rank wowsims casts): 35 energy, 96 +/- 50% + 151 and 4% of attack power per combo point.
-  eviscerate: { name: 'Eviscerate', spellId: 11300, icon: 'ability_rogue_eviscerate', key: '4', cost: 35, gcd: true, melee: true, finisher: true, base: 96, variance: 1, perPoint: 151, apPerPoint: 0.04 },
+  garrote: { name: 'Garrote', spellId: 11290, icon: 'ability_rogue_garrote', key: 'E', cost: 50, gcd: true, melee: true, tick: 109, apCoef: 0.03, period: 3, duration: 18, stealth: true, behind: true, cp: 1 },
+  // 11300 (Rank 8, the rank wowsims casts): 35 energy, 107 +/- 50% + 168 and 4% of attack power per combo point.
+  eviscerate: { name: 'Eviscerate', spellId: 11300, icon: 'ability_rogue_eviscerate', key: '4', cost: 35, gcd: true, melee: true, finisher: true, base: 107, variance: 1, perPoint: 168, apPerPoint: 0.04 },
   // 6774 (Rank 2): 25 energy, 30% attack speed for 6 s + 3 s per combo point.
   sliceAndDice: { name: 'Slice and Dice', spellId: 6774, icon: 'ability_rogue_slicedice', key: '5', cost: 25, gcd: true, finisher: true, base: 6, perPoint: 3, haste: 0.3 },
-  // 11275 (Rank 6): 25 energy, a bleed ticking every 2 s, 3 + 1 tick per combo point, 35 + 4.73 per point + a share
+  // 11275 (Rank 6): 25 energy, a bleed ticking every 2 s, 3 + 1 tick per combo point, 41 + 5.58 per point + a share
   // of attack power (rupture.go ruptureApScaling).
   // 11198 (Rank 5): a finisher, 25 energy: the target's armor 450 lower per combo point for 30 sec. Sunder Armor and it do
   // not stack (the larger counts); a weaker one does not replace a stronger one.
   exposeArmor: { name: 'Expose Armor', spellId: 11198, icon: 'ability_warrior_riposte', key: '', cost: 25, gcd: true, melee: true, finisher: true, perPoint: 450, duration: 30 },
-  rupture: { name: 'Rupture', spellId: 11275, icon: 'ability_rogue_rupture', key: '6', cost: 25, gcd: true, melee: true, finisher: true, tick: 35, perPoint: 4.73, period: 2, baseTicks: 3, apScaling: [0, 0.01, 0.02, 0.03, 0.03, 0.03] },
+  rupture: { name: 'Rupture', spellId: 11275, icon: 'ability_rogue_rupture', key: '6', cost: 25, gcd: true, melee: true, finisher: true, tick: 41, perPoint: 5.58, period: 2, baseTicks: 3, apScaling: [0, 0.01, 0.02, 0.03, 0.03, 0.03] },
   // 1325758 (talent 1316709, Rank 4): a finisher, 25 energy, 10 s cooldown, 20 yards: a 6 s mark on the target that stores
   // part of the damage you deal it and deals that when it ends (TALENT.deathMark).
   deathMark: { name: 'Death Mark', spellId: 1325758, icon: 'ability_creature_cursed_02', key: '', cost: 25, cd: 10, gcd: true, finisher: true, range: 20, duration: 6, talent: 'deathMark' },
@@ -234,6 +239,7 @@ export const AURAS = {
   venom: { name: 'Venom', icon: 'inv_sword_31' },
   ghostlyStrike: { name: 'Ghostly Strike', icon: 'spell_holy_removecurse' },
   poised: { name: 'Poised', icon: 'ability_rogue_fleetfooted' },
+  bootKnife: { name: 'Boot Knife', icon: 'inv_sword_32' },
   evasion: { name: 'Evasion', icon: 'spell_shadow_shadowward' },
 };
 
@@ -297,7 +303,7 @@ export const TALENT_EFFECTS = {
   relentlessStrikes: (p) => `Your finishers have a ${pct(T.relentlessStrikes.chancePerPoint[p])} chance per combo point to restore ${T.relentlessStrikes.energy} energy.`,
   venom: () => `Shank puts up Venom for ${VENOM.duration} sec: your poisons deal ${pct(VENOM.damage)} more damage and are ${pct(VENOM.chance)} more likely to be applied.`,
   sealFate: (p) => `Your builders' crits have a ${pct(T.sealFate.chance[p])} chance to add a combo point.`,
-  mutilate: () => 'Learn Mutilate: strike with both daggers for 2 combo points, 20% more damage on a poisoned target.',
+  mutilate: () => 'Learn Mutilate: strike with both daggers for 2 combo points, 50% more damage on a poisoned target.',
   coupDeGrace: (p) => `Eviscerate and Death Mark deal ${pct(T.coupDeGrace.damage[p])} more damage.`,
   efficientStrikes: (p) => `Sinister Strike and Hemorrhage cost ${T.efficientStrikes.cost[p]} less energy.`,
   puncturingWounds: (p) => `Backstab: +${T.puncturingWounds.backstabCrit[p]}% crit and a ${pct(T.puncturingWounds.cpChance[p])} chance for a combo point; Mutilate: +${T.puncturingWounds.mutilateCrit[p]}% crit.`,
@@ -319,8 +325,8 @@ export const TALENT_EFFECTS = {
   serratedBlades: (p) => `Your attacks ignore ${pct(T.serratedBlades.armorIgnore[p])} of the target's armor and Rupture deals ${pct(T.serratedBlades.rupture[p])} more damage.`,
   ghostlyStrike: () => 'Learn Ghostly Strike: after it lands, your next Ambush or Garrote within 7 sec needs no Stealth.',
   preparation: () => 'Learn Preparation: finishes your other rogue cooldowns.',
-  hemorrhage: () => 'Learn Hemorrhage: the target takes 15% more Rupture and Garrote damage from you for 15 sec.',
-  bootKnife: (p) => `Shank has a ${pct(T.bootKnife.chance[p])} chance to add ${T.bootKnife.cp} combo points.`,
+  hemorrhage: () => 'Learn Hemorrhage: the target takes 40% more Rupture and Garrote damage from you for 15 sec.',
+  bootKnife: (p) => `Shank has a ${pct(T.bootKnife.chance[p])} chance to add ${T.bootKnife.cp} combo points; then your next finisher within ${T.bootKnife.duration} sec costs ${T.bootKnife.cost} less energy.`,
   deathMark: () => 'Learn Death Mark: a finisher that marks the target for 6 sec, storing 12% per combo point of the damage you deal it (24% for Garrote and Rupture), dealt when the mark ends.',
 };
 export const NO_DPS_EFFECT = new Set(['improvedGouge', 'remorselessAttacks', 'improvedKidneyShot',

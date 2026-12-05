@@ -234,7 +234,7 @@ export class RogueFight extends Unit {
     }
   }
 
-  // Your Hemorrhage on the target: 15% more Rupture and Garrote damage from you (16511 effect 3's class mask).
+  // Your Hemorrhage on the target: 40% more Rupture and Garrote damage from you (16511 effect 3's class mask).
   hemoMult(own) { return own.hemoEnd > this.t ? 1 + ABILITIES.hemorrhage.rupture : 1; }
 
   // Death Mark (death_mark.go): while the mark is on a target, a share of the physical damage you deal it is stored,
@@ -247,7 +247,7 @@ export class RogueFight extends Unit {
     const mark = t && this.own(t).deathMark;
     if (!mark || key === 'deathMark' || !(amount > 0) || mark.end < this.t || !this.physicalKey(key)) return;
     const dm = TALENT.deathMark, points = mark.points;
-    const cap = (dm.capBase + dm.capPerPoint * points + dm.capApPerPoint * points * this.ap()) * (1 + this.critPct() / 100) * mark.coup;
+    const cap = (dm.capBase + dm.capPerPoint * points + dm.capApPerPoint * points * this.ap()) * (1 + this.critPct() / 100) * mark.coup * dm.capCoup;
     if (mark.stored < cap) mark.stored = Math.min(mark.stored + amount * mark.rate * (key === 'garrote' || key === 'rupture' ? 2 : 1), cap);
   }
 
@@ -374,6 +374,7 @@ export class RogueFight extends Unit {
     if (id === 'garrote') cost -= TALENT.dirtyDeeds.cost[t.dirtyDeeds] || 0;
     if (id === 'exposeArmor') cost -= TALENT.improvedExposeArmor.cost[t.improvedExposeArmor] || 0;
     if (this.aura('poised') && POISED.abilities.has(id)) cost -= POISED.energy + (TALENT.composure.cost[t.composure] || 0);
+    if (this.aura('bootKnife') && FINISHERS.has(id)) cost -= TALENT.bootKnife.cost; // Boot Knife 1329285 (shank.go)
     const r = this.racialActive();
     if (r && r.costPct && r.abilities.includes(id)) cost *= 1 + r.costPct / 100;
     return Math.max(0, cost);
@@ -471,6 +472,7 @@ export class RogueFight extends Unit {
     if (ab.cd) this.cds[id] = this.t + this.cooldownFor(id);
     this.spendEnergy(cost, id);
     if (this.aura('poised') && POISED.abilities.has(id)) this.dropAura('poised'); // its one charge goes with the cast
+    if (this.aura('bootKnife') && FINISHERS.has(id)) this.dropAura('bootKnife'); // spent as a finisher's cast completes
     this.stats.casts.push({ t: this.t, id });
     this.emit({ type: 'cast', id });
     const target = this.target;
@@ -567,7 +569,10 @@ export class RogueFight extends Unit {
           this.maybeWindfury(); // Always Hit: it always lands
         }
         this.addEnergy(ab.energy + (TALENT.flashOfSteel.energy[t.flashOfSteel] || 0), ab.name);
-        if (t.bootKnife && this.rng() < TALENT.bootKnife.chance[t.bootKnife]) this.addCombo(TALENT.bootKnife.cp, 'Boot Knife');
+        if (t.bootKnife && this.rng() < TALENT.bootKnife.chance[t.bootKnife]) {
+          this.addCombo(TALENT.bootKnife.cp, 'Boot Knife');
+          this.setAura('bootKnife', TALENT.bootKnife.duration); // the next finisher's discount (wowsims a04bfc5)
+        }
         break;
       }
       case 'ambush': {

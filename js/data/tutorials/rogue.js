@@ -20,7 +20,7 @@ export const TUTORIALS = {
     SND,
     { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Otherwise spend combo points on <b>Eviscerate</b> at 3 or more (Mutilate gives 2 at a time). At 4 or 5 points, <b>Cold Blood</b> goes first for a sure crit. With Flawless Execution, Rupture is not part of this rotation. If Cold Blood is still up (its strike missed), Eviscerate at once with any combo points.' },
     SHANK(`${SHANK_TEXT} With <b>Venom</b>, each Shank makes your poisons 30% stronger and 20% more likely for 6 s.`),
-    { title: 'Mutilate', abilities: ['mutilate'], text: 'Below 5 combo points, build with <b>Mutilate</b>: both daggers strike for 2 combo points, 20% harder on a poisoned target.' },
+    { title: 'Mutilate', abilities: ['mutilate'], text: 'Below 5 combo points, build with <b>Mutilate</b>: both daggers strike for 2 combo points, 50% harder on a poisoned target.' },
     VANISH,
     { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 3 combo points.' },
     WATCH,
