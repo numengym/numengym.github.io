@@ -101,12 +101,12 @@ export const ABILITIES = {
   // 1322605 (talent): 55% of base mana, 40 energy, 8 s, Cat Form. Not at full energy.
   shiftingPower: { name: 'Shifting Power', spellId: 1322605, icon: 'spell_druid_displacement', key: 'E', form: 'cat', costPct: 0.55, energy: 40, cd: 8, talent: 'shiftingPower', gcd: true, mana: true },
   // 9881 (Rank 7): 15 rage, the next swing deals paw damage + 128.
-  maul: { name: 'Maul', spellId: 9881, icon: 'ability_druid_maul', key: '1', form: 'bear', cost: 15, base: 128, weapon: 1, nextSwing: true, melee: true },
+  maul: { name: 'Maul', spellId: 9881, icon: 'ability_druid_maul', key: '1', form: 'bear', cost: 15, base: 128, weapon: 1, nextSwing: true, threatPerDamage: 1.2, melee: true },
   // 1235827 (talent 1328617, Rank 5): 15 rage, a bleed of 15 per stack every 3 s for 15 s (5 stacks); 20% paw damage per
   // stack after the cast, the new one included (wowsims 8f01b86; 10% before build 71309, a04bfc5); the bleed gains no attack power (2666012).
-  lacerate: { name: 'Lacerate', spellId: 1235827, icon: 'ability_druid_lacerate', key: '2', form: 'bear', cost: 15, tick: 15, period: 3, duration: 15, maxStacks: 5, perStack: 0.2, threatPerDamage: 10 / 3, talent: 'lacerate', melee: true, gcd: true },
+  lacerate: { name: 'Lacerate', spellId: 1235827, icon: 'ability_druid_lacerate', key: '2', form: 'bear', cost: 15, tick: 15, period: 3, duration: 15, maxStacks: 5, perStack: 0.2, threatPerDamage: 1.5, tickThreatPerDamage: 2.3, talent: 'lacerate', melee: true, gcd: true },
   // 1238070 (talent, Rank 3): 20 rage, (77 + paw) x 100%, 6 s.
-  primalBite: { name: 'Primal Bite', spellId: 1238070, icon: 'ability_racial_cannibalize', key: '3', form: 'bear', cost: 20, base: 77, weapon: 1, cd: 6, threatPerDamage: 3, talent: 'primalBite', melee: true, gcd: true },
+  primalBite: { name: 'Primal Bite', spellId: 1238070, icon: 'ability_racial_cannibalize', key: '3', form: 'bear', cost: 20, base: 77, weapon: 1, cd: 6, threatPerDamage: 2.1, talent: 'primalBite', melee: true, gcd: true },
   // 9908 (Rank 5): 20 rage, 83 + 3% of your attack power to 3 targets.
   swipe: { name: 'Swipe', spellId: 9908, icon: 'inv_misc_monsterclaw_03', key: '4', form: 'bear', cost: 20, base: 83, apCoef: 0.03, targets: 3, melee: true, gcd: true },
   // 9913 (Rank 3): Cat Form, out of combat, 10 s cooldown: stealthed, 30% slower, no swings, until you attack.

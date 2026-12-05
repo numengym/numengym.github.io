@@ -266,9 +266,13 @@ export class FeralFight extends Unit {
   // Naturalist: all damage.
   applyDamageBonus(m) { return m * (1 + (TALENT.naturalist.dmg[this.tal.naturalist] || 0)); }
   threatMult() { return FORMS[this.form].threat; }
-  // An ability's damage threatens for its threatPerDamage times the damage, with no flat part: Lacerate's hit and
-  // ticks 10/3 (wowsims 3c804ec lacerate.go), Primal Bite 3 (primal_bite.go, measured as of wowsims bc39c92).
-  threatOf(key, amount) { return amount * (ABILITIES[key]?.threatPerDamage || 1); }
+  // An ability's damage threatens for its threatPerDamage times the damage, with no flat part, from the Dec 4 class
+  // tuning notes: Maul 1.2 (wowsims c045ecf maul.go), Lacerate's hit 1.5 and its ticks 2.3 (tickThreatPerDamage while
+  // a bleed tick records; lacerate.go), Primal Bite 2.1 (primal_bite.go).
+  threatOf(key, amount) {
+    const ab = ABILITIES[key];
+    return amount * ((this.recordingTick && ab?.tickThreatPerDamage) || ab?.threatPerDamage || 1);
+  }
   // A spell's roll against a level 63 boss (17% miss less your hit), for Faerie Fire and Demoralizing Roar.
   spellLands() { return this.rng() >= Math.max(0, 0.17 - this.hitPct('mh') / 100); }
   // Barkskin: less damage taken.
@@ -365,7 +369,9 @@ export class FeralFight extends Unit {
       let dmg = ab.tick * own.lacerateStacks * this.abilityMult('lacerate', true) * this.damageMult(); // no flat damage on a tick (wowsims 5d26e39)
       const crit = this.rng() < Math.max(0, this.critPct() / 100 - this.tables.mh.critSuppression);
       if (crit) dmg *= this.critMultiplier(true);
+      this.recordingTick = true; // the ticks' own threat multiplier (threatOf)
       this.record('lacerate', ab.name, dmg, crit ? 'crit' : 'hit', target.i);
+      this.recordingTick = false;
       tick(at + ab.period);
     });
     tick(this.t + ab.period);
