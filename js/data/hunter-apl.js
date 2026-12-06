@@ -7,12 +7,12 @@ const not = (val) => ({ not: { val } });
 const COOLDOWNS = { action: { autocastOtherCooldowns: {}, condition: { cmp: { lhs: { currentTime: {} }, op: 'OpGe', rhs: { const: { val: '5s' } } } } } };
 const MARK = cast(14325, not({ auraIsActive: { auraId: { spellId: 14325 }, sourceUnit: { type: 'CurrentTarget' } } }));
 const STING = cast(13555, not({ dotIsActive: S(13555) }));
-// Several targets (wowsims e0c51c3): Volley at 5 or more, Multi-Shot first at 2 or more, and Serpent Sting on up to
-// three targets while above 50% mana (the trainer's dots go on the main target, js/apl.js multidot).
+// Several targets (wowsims e0c51c3, b68c1a5): Volley at 4 or more, Multi-Shot first at 2 or more, and Serpent Sting on
+// up to three targets with no mana gate (the trainer's dots go on the main target, js/apl.js multidot).
 const targets = (n) => ({ cmp: { lhs: { numberTargets: {} }, op: 'OpGe', rhs: { const: { val: String(n) } } } });
-const VOLLEY = { action: { channelSpell: S(14295), condition: targets(5) } };
+const VOLLEY = { action: { channelSpell: S(14295), condition: targets(4) } };
 const MULTI = cast(2643, targets(2));
-const MULTIDOT = { action: { multidot: { spellId: { spellId: 13555 }, maxDots: 3, maxOverlap: { const: { val: '0ms' } } }, condition: { cmp: { lhs: { currentManaPercent: {} }, op: 'OpGt', rhs: { const: { val: '50%' } } } } } };
+const MULTIDOT = { action: { multidot: { spellId: { spellId: 13555 }, maxDots: 3, maxOverlap: { const: { val: '0ms' } } } } };
 // Hunter's Mark and Aspect of the Hawk before the pull (the fight starts in the aspect).
 const PREPULL = [
   { action: { castSpell: S(14325) }, doAtValue: { const: { val: '-22s' } } },
