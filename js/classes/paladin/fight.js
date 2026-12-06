@@ -577,7 +577,10 @@ export class PaladinFight extends Unit {
       case 'divineFavor': this.setAura('divineFavor', Infinity, 1); break;
       case 'holyStrike': {
         const more = this.tal.sacredArbiter ? 1 + TALENT.sacredArbiter.holyStrike : 1;
-        const o = this.holyMelee(id, ab.name, () => (ab.base * (1 + (this.rng() - 0.5) * ab.variance) + this.weaponDamage('mh', true) + ab.coef * this.spellPower()) * ab.weapon * more, target, { coef: ab.coef });
+        // Seal of the Crusader's lighter swings cut the weapon damage, attack power share included, by its 1/1.4; the
+        // flat roll and the spell power share stay whole (holy_strike.go, WeaponSpeedMultiplier, wowsims 8feaa09, EV-0273).
+        const sotc = this.aura('sealOfTheCrusader') ? ABILITIES.sealOfTheCrusader.speed : 1;
+        const o = this.holyMelee(id, ab.name, () => (ab.base * (1 + (this.rng() - 0.5) * ab.variance) + this.weaponDamage('mh', true) / sotc + ab.coef * this.spellPower()) * ab.weapon * more, target, { coef: ab.coef });
         // Sacred Arbiter: a landed Holy Strike refreshes the judgements on its target (talents_retribution.go
         // applySacredArbiter, as the tooltip; EV-0117's logs show no refresh line, its TODO).
         if (this.tal.sacredArbiter && this.landed(o)) this.refreshJudgements(target);
