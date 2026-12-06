@@ -685,11 +685,12 @@ export class WarriorFight extends Unit {
       case 'execute': {
         // A miss, dodge or parry costs the base rage alone: the extra rage stays and none of the base cost comes
         // back; a landed one spends all of it (sim/warrior/execute.go, wowsims 7025f28). The cast first makes an attack
-        // of its own, a miss, dodge and parry roll that deals nothing and only rolls Windfury Totem when it lands (no
-        // item proc, Weaponmaster or Sweeping Strikes hears it); the damage then rolls the table again, and a landed
-        // one rolls the totem as well (wowsims 0e8c4a7: a strike after 31.6% of landed Executes, 18.9% of dodged
-        // ones). The strike's rage comes before the extra rage is counted.
-        if (this.landed(this.rollYellow('mh', target))) this.maybeWindfury();
+        // of its own that always lands and deals nothing: it rolls Windfury Totem and Weaponmaster (Sword) on every
+        // Execute, never opens Overpower, and its row suppresses weapon procs, so no item proc or Sweeping Strikes
+        // hears it (wowsims e75d397, EV-0272 / EV-0002). The damage then rolls the table again, and a landed one rolls
+        // the totem and Weaponmaster as well. The strike's rage comes before the extra rage is counted.
+        this.maybeWindfury();
+        this.afterProcs('hit', target, {});
         const extra = Math.min(this.rage, this.maxRage - cost);
         this.strike(id, ab.name, () => { this.spendRage(extra, id); return ab.base + ab.perRage * extra; });
         break;
