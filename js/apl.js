@@ -288,6 +288,9 @@ class Evaluation {
       case 'spellGcdHastedDuration': return a.spellId ? f.gcdFor(this.resolve(a.spellId)) : 1.5;
       case 'spellCastTime': return f.castTime(this.resolve(a.spellId));
       case 'spellTravelTime': return 0;
+      // wowsims sim/core/apl_values_spell.go APLValueSpellIsHitCapped: the spell's miss chance on the target is at most
+      // 1e-9 (capTolerance). The trainer's spell classes give it as hitChance(school); Balance's Eclipse line reads it.
+      case 'spellIsHitCapped': { const id = this.resolve(a.spellId); const ab = id && this.A[id]; return ab && f.hitChance && f.hitChance(ab.school) >= 1 - 1e-9 ? 1 : 0; }
       // The boss's creature type (js/data/creatures.js); a training dummy has none. Fury's and Arms' Spearing Strike lines read it.
       case 'targetIsMobType': return f.o.creature && String(a.mobType).replace('MobType', '').toLowerCase() === f.o.creature ? 1 : 0;
       case 'auraDuration': return 0;
@@ -730,6 +733,7 @@ export function describe(v, vars = {}) {
     case 'spellCastTime': return `${spellName(a.spellId)} cast time`;
     case 'spellGcdHastedDuration': return 'a global cooldown';
     case 'spellIsCasting': return `casting ${spellName(a.spellId)}`;
+    case 'spellIsHitCapped': return `${spellName(a.spellId)} hit capped`;
     case 'autoTimeSinceLast': return 'time since your last swing';
     case 'gcdIsReady': return 'global cooldown ready';
     case 'gcdTimeToReady': return 'global cooldown ready in';

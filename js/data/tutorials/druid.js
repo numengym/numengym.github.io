@@ -5,9 +5,9 @@
 export const TUTORIALS = {
   balance: [
     { title: 'Balance Druid', text: 'A ranged caster: keep two damage-over-time spells on the target and cast Wrath and Starfire between them, with <b>Eclipse</b> turning your Wraths into faster Starfires. Everything runs on <b>mana</b>.' },
-    { title: 'Opening', abilities: ['wrath'], text: 'Cast <b>Wrath</b> 2.4 sec before the pull so it lands just as the fight starts, and a second one right after: the Eclipse charges are ready for the first Starfire.' },
+    { title: 'Opening', abilities: ['wrath'], text: 'Cast <b>Wrath</b> its cast time before the pull (about 2 sec) so it lands just as the fight starts, and a second one right after: the Eclipse charges are ready for the first Starfire.' },
     { title: 'Moonfire and Insect Swarm', abilities: ['moonfire', 'insectSwarm'], text: 'Recast <b>Moonfire</b> and <b>Insect Swarm</b> once they fall off, while more than 8 sec of the fight is left (on up to 4 targets). In the last 2.5 sec, Moonfire is the cast. Both are instant and sit above Wrath and Starfire in the list.' },
-    { title: 'Starfire on Eclipse', abilities: ['starfire'], text: 'While <b>Eclipse</b> is up, Starfire comes before Wrath: each one casts faster and uses a charge. The list never queues a Starfire behind the one you are already casting: it waits to see whether a charge is left once it lands.' },
+    { title: 'Starfire on Eclipse', abilities: ['starfire'], text: 'While <b>Eclipse</b> is up, Starfire comes before Wrath: each one casts faster and uses a charge. Behind a Starfire you are casting, queue the next only with 2 or more charges left; behind a Wrath that cannot miss (hit capped), queue a Starfire, since that Wrath brings Eclipse.' },
     { title: 'Wrath', abilities: ['wrath'], text: 'Your filler and builder: each Wrath that lands gives Eclipse 2 Starfire charges (up to 4, for 15 sec). Cast it whenever Eclipse is down.' },
     { title: 'Potions', abilities: ['offensivePotion', 'potion'], text: 'At the top of the list: a <b>Major Mana Potion</b> when your mana is under 80%, otherwise the <b>Spellblasting Potion</b>. The <b>Demonic Rune</b> goes out under 70% mana.' },
     { title: 'Innervate and cooldowns', abilities: ['innervate'], text: 'Innervate when mana is under 40%; for 20 sec your mana comes back 5 times as fast. Trinkets and racial go out when ready.' },
