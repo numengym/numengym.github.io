@@ -239,13 +239,13 @@ export class RogueFight extends Unit {
 
   // Death Mark (death_mark.go): while the mark is on a target, a share of the physical damage you deal it is stored,
   // twice the share for Garrote and Rupture; the mark's own payout is not, nor poisons or other magic damage (wowsims
-  // 0e240f2, EV-0192). The cap is checked as each hit is stored, with your
+  // 0e240f2, EV-0192), nor Windfury Totem's strikes (wowsims 533c291, buffs.IsWindfuryTotemStrike). The cap is checked as each hit is stored, with your
   // attack power and crit at that moment, and the store stops once it is reached (wowsims bcb3ea7, currentCap).
   record(key, name, amount, outcome, target = 0, icon = null) {
     super.record(key, name, amount, outcome, target, icon);
     const t = this.targets && this.targets.find((x) => x.i === target);
     const mark = t && this.own(t).deathMark;
-    if (!mark || key === 'deathMark' || !(amount > 0) || mark.end < this.t || !this.physicalKey(key)) return;
+    if (!mark || key === 'deathMark' || key === 'windfury' || !(amount > 0) || mark.end < this.t || !this.physicalKey(key)) return;
     const dm = TALENT.deathMark, points = mark.points;
     const cap = (dm.capBase + dm.capPerPoint * points + dm.capApPerPoint * points * this.ap()) * (1 + this.critPct() / 100) * mark.coup * dm.capCoup;
     if (mark.stored < cap) mark.stored = Math.min(mark.stored + amount * mark.rate * (key === 'garrote' || key === 'rupture' ? 2 : 1), cap);
@@ -678,8 +678,8 @@ export class RogueFight extends Unit {
       case 'vanish': this.setAura('stealth', Infinity); this.dropThreat(); break; // gone: no threat on anything
       case 'premeditation': this.addCombo(ab.cp, ab.name); break;
       case 'coldBlood': this.setAura('coldBlood', Infinity); break;
-      case 'preparation':
-        for (const k of ['coldBlood', 'premeditation', 'vanish', 'ghostlyStrike', 'bladeFlurry', 'adrenalineRush']) this.cds[k] = 0;
+      case 'preparation': // Shank too (wowsims 533c291 talents_subtlety.go, EV-0269)
+        for (const k of ['coldBlood', 'premeditation', 'vanish', 'ghostlyStrike', 'bladeFlurry', 'adrenalineRush', 'shank']) this.cds[k] = 0;
         break;
       case 'racial': {
         const r = this.racial.active;

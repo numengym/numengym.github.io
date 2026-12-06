@@ -127,13 +127,13 @@ export const POISED = { energy: 10, abilities: new Set(['sinisterStrike', 'backs
 export const OPPORTUNITY = new Set(['backstab', 'ambush', 'mutilateMh', 'mutilateOh']);
 
 // Poisons (sim/rogue/poisons.go): Instant Poison VI 11337 on the main hand (20%), Deadly Poison on the off hand
-// (30%), each off its own weapon's melee hits. Instant: 106 +/- 13.8% + ~1.14% of attack power, nature, can crit.
-// Deadly: stacks to 5, 12 s, a tick every 3 s for (31 + ~1.15% of attack power) per stack: the attack power share is
+// (30%), each off its own weapon's melee hits. Instant: 106 +/- 13.8% + ~1.21% of attack power, nature, can crit.
+// Deadly: stacks to 5, 12 s, a tick every 3 s for (31 + ~1.19% of attack power) per stack: the attack power share is
 // per tick and stack. The shares are the log fits raised with build 71309's damage raise (poisons.go, wowsims db5d422,
-// EV-0086): Instant 0.95% x 106/88, Deadly 0.86% x 24/18.
+// EV-0086, re-read in wowsims 533c291): Instant 1.00% x 106/88, Deadly 0.89% x 24/18.
 export const POISONS = {
-  instant: { name: 'Instant Poison', icon: 'ability_poisons', chance: 0.2, base: 106, variance: 0.2769, apCoef: 0.0095 * 1.205 },
-  deadly: { name: 'Deadly Poison', icon: 'ability_rogue_dualweild', chance: 0.3, tick: 31, period: 3, duration: 12, maxStacks: 5, apCoef: 0.0086 * (24 / 18) },
+  instant: { name: 'Instant Poison', icon: 'ability_poisons', chance: 0.2, base: 106, variance: 0.2769, apCoef: 0.0100 * 1.205 },
+  deadly: { name: 'Deadly Poison', icon: 'ability_rogue_dualweild', chance: 0.3, tick: 31, period: 3, duration: 12, maxStacks: 5, apCoef: 0.0089 * (24 / 18) },
 };
 // Poison items (poisons.go deadlyPoisonItemIDs / instantPoisonItemIDs) by wowsims consumable id.
 export const POISON_ITEMS = {
@@ -167,8 +167,8 @@ export const ABILITIES = {
   // 11269 (Rank 6): 60 energy, (116 + normalized dagger damage) x 250%, from stealth and behind.
   ambush: { name: 'Ambush', spellId: 11269, icon: 'ability_rogue_ambush', key: 'Q', cost: 60, gcd: true, melee: true, base: 116, weapon: 2.5, dagger: true, behind: true, stealth: true, cp: 1 },
   // 11290 (Rank 6): 50 energy, from stealth (or after Ghostly Strike) and behind: 109 + ~3.4% of attack power every 3 s for
-  // 18 s, a bleed. The share is the log fit 2.86% x build 71309's tick raise 109/92 (garrote.go, wowsims db5d422, EV-0086).
-  garrote: { name: 'Garrote', spellId: 11290, icon: 'ability_rogue_garrote', key: 'E', cost: 50, gcd: true, melee: true, tick: 109, apCoef: 0.0286 * 1.185, period: 3, duration: 18, stealth: true, behind: true, cp: 1 },
+  // 18 s, a bleed. The share is the log fit 2.91% x build 71309's tick raise 109/92 (garrote.go, wowsims db5d422/533c291, EV-0086).
+  garrote: { name: 'Garrote', spellId: 11290, icon: 'ability_rogue_garrote', key: 'E', cost: 50, gcd: true, melee: true, tick: 109, apCoef: 0.0291 * 1.185, period: 3, duration: 18, stealth: true, behind: true, cp: 1 },
   // 11300 (Rank 8, the rank wowsims casts): 35 energy, 107 +/- 50% + 168 and ~3.2% of attack power per combo point: the
   // log fit 2.9% x build 71309's raise 168/151 (eviscerate.go, wowsims db5d422, EV-0086).
   eviscerate: { name: 'Eviscerate', spellId: 11300, icon: 'ability_rogue_eviscerate', key: '4', cost: 35, gcd: true, melee: true, finisher: true, base: 107, variance: 1, perPoint: 168, apPerPoint: 0.029 * 1.113 },
