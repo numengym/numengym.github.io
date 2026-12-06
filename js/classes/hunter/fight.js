@@ -15,7 +15,7 @@ const HOME = 12; // the turret builds' shooting spot, in yards
 // glancing blow 55-75% of a hit, but their crits 4.8% fewer, as your ranged attacks (the wowsims logs' rates).
 const PET_MELEE = { miss: 0.08, dodge: 0.065, glance: 0.4, glanceMin: 0.55, glanceMax: 0.75, critSuppression: 0.048 };
 const MELEE_REACH = 4; // where the pet stops, in yards (wowsims MoveTo(MaxMeleeRange - 1))
-const ORC_COMMAND = 1.05; // Orc: your pet and hawks deal 5% more (sim/core/racials.go applyCommand)
+const ORC_COMMAND = 1.05; // Orc: your pet deals 5% more; not the hawks, guardians (sim/core/racials.go applyCommand, a5b7898, EV-0270)
 const RANGE_MELEE = 5; // the melee abilities' reach, in yards (as the engine's melee range)
 const PET_AUTOCAST_STEP = 0.8; // the pet's autocast decides in steps this long, two after a cast (wowsims a67b8e3 pets.go)
 const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants.go PetUpdateInterval)
@@ -1180,9 +1180,10 @@ export class HunterFight extends CasterFight {
       if (this.over) return;
       const i = this.nextHawk;
       this.nextHawk = (i + 1) % HAWKS.count;
-      // Your damage done as it comes (Focused Fire, Improved Tracking), Unleashed Fury's, the Orc's Command.
+      // Your damage done as it comes (Focused Fire, Improved Tracking), Unleashed Fury's. The Orc's Command leaves the
+      // hawks out: they are guardians, with no Tamed Pet Passive (wowsims racials.go a5b7898 / efee2f9, EV-0270).
       const fury = 1 + (TALENT.unleashedFury.dmg[this.tal.unleashedFury] || 0);
-      const hawk = { end: this.t + HAWKS.duration, mult: this.damageMult() * fury * this.command(), swingAt: Infinity };
+      const hawk = { end: this.t + HAWKS.duration, mult: this.damageMult() * fury, swingAt: Infinity };
       this.hawks[i] = hawk;
       this.hawkSwingAt(hawk, this.t);
     });
