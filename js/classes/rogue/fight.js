@@ -514,8 +514,9 @@ export class RogueFight extends Unit {
         const more = this.poisoned(target) ? 1 + ab.poisoned : 1;
         const bonusCrit = TALENT.puncturingWounds.mutilateCrit[t.puncturingWounds] || 0;
         // The off-hand strike halves only its weapon damage, not the 88 (wowsims OHNormalizedWeaponDamage), and
-        // Dual Wield Specialization raises it.
-        for (const hand of ['oh', 'mh']) {
+        // Dual Wield Specialization raises it. The main-hand strike lands first, then the off-hand one; Cold Blood crits
+        // both and the off-hand strike spends it (wowsims 69cd847 / a23e8d1, talents_assassination.go, EV-0223).
+        for (const hand of ['mh', 'oh']) {
           const key = hand === 'mh' ? 'mutilateMh' : 'mutilateOh';
           const weapon = () => (hand === 'mh' ? this.weaponDamage('mh', true) : 0.5 * this.weaponDamage('oh', true));
           const ohMult = hand === 'oh' ? this.offhandMult() : 1;
