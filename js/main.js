@@ -292,8 +292,8 @@ const DEFAULT_SETTINGS = {
   // health for 'health', and the drills: move every N s for N s, take a hit every N s (0 = never).
   endMode: 'time', dummyHealth: 50000, moveEvery: 0, moveFor: 0, hitEvery: 0,
   // Whether the targets hit back ('auto': for a tank spec, or in a group with a tank in it) and your healers' HPS
-  // then (750: the wowsims Protection default, wowsims bc1a892).
-  targetHits: 'auto', healing: 750,
+  // then (985: the healing model every wowsims tank spec takes since 4dddd07/479c158, #1455).
+  targetHits: 'auto', healing: 985,
   pullSeconds: 10, // the pull timer (in a group, the leader's)
   mouseSens: 0.7,  // the camera's mouse sensitivity (1: as it was first)
   spec: DEFAULT_SPEC,
