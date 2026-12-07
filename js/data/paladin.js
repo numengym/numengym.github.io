@@ -254,8 +254,9 @@ export const METER_ICONS = {
 };
 export const THREAT_NAMES = { judgementOfTheCrusader: 'Judgement of the Crusader' };
 
-// The wowsims gear sets (ui/specs/paladin/*/gear_sets): Retribution Default, Holy Shock, Protection Default.
-// Push 113823 removed the Soulforge set: Protection takes wowsims' level 60 non-set swaps (wowsims 322214c).
+// The wowsims gear sets (ui/specs/paladin/*/gear_sets): Retribution Default, Holy Shock, Protection Balanced BiS.
+// Protection wears the Balanced BiS set since wowsims 7ffe5bc (#1455): its Soulforge tanking pieces, Sageblade and The
+// Immovable Object (before, its level 60 non-set swaps of 322214c).
 // Retribution and Holy Shock wear wowsims' pre-raid sets since cecb84a (#1203): the Soulforge set (its ilvl 55-65 rows),
 // Pristine Scorpid Leggings and Destiny, Unsealed Wrath on Heart of Wyrmthalak and Adaptive Combat Assistant with Crusader
 // and Arcanum of Rapidity, Holy Shock on Smolderweb's Eye and Heart of Wyrmthalak with Spellblasting and Arcanum of Focus.
@@ -268,8 +269,11 @@ export const GEAR = {
   holyShock: [{ id: 250599, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
     { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2544 }, { id: 226974, enchant: 8492 },
     { id: 272406 }, { id: 19325 }, { id: 13213 }, { id: 22321 }, { id: 9449, enchant: 7662 }, {}, { id: 23203 }],
-  prot: [{ id: 250599 }, { id: 275736 }, { id: 272745 }, { id: 18413 }, { id: 250595 }, { id: 16722 }, { id: 279264 }, { id: 250572 },
-    { id: 12619 }, { id: 279263 }, { id: 15855 }, { id: 272409 }, { id: 19024 }, { id: 272440 }, { id: 17016 }, { id: 18168 }, { id: 23203 }],
+  // Protection: the Balanced BiS set, wowsims' default since 7ffe5bc (#1455, gear_sets/balanced_bis.gear.siml).
+  prot: [{ id: 250599, enchant: 1503 }, { id: 19426, enchant: 8218 }, { id: 226969, enchant: 2488 }, { id: 272411, enchant: 7667 },
+    { id: 226992, enchant: 1892 }, { id: 226985, enchant: 8214 }, { id: 226990, enchant: 2564 }, { id: 226986 }, { id: 226988, enchant: 1503 },
+    { id: 287033, enchant: 929 }, { id: 272409 }, { id: 22339 }, { id: 14557 }, { id: 272437 }, { id: 22383, enchant: 2564 },
+    { id: 19321, enchant: 863 }, { id: 23203 }],
 };
 
 // The wowsims DefaultConsumables, buffs and debuffs (presets.ts), as far as the trainer has them.
@@ -301,7 +305,7 @@ export const BUILT_IN_BUILDS = [
   { id: 'unsealed-wrath', name: 'Retribution: Unsealed Wrath talents (wowsims preset)', talents: '050050002-503-05233011201301351', playable: true, spec: 'retribution',
     note: 'Unsealed Wrath: three swings under Seal of Command store three Echoes of it, then one under Seal of Righteousness spends them all' },
   { id: 'holy-shock', name: 'Holy Shock (wowsims preset)', talents: '05025210221001--0523330110130035', playable: true, spec: 'holyShock' },
-  { id: 'prot', name: 'Protection (wowsims preset)', talents: '050050002-05302102213301531-502', playable: true, spec: 'protPaladin' },
+  { id: 'prot', name: 'Protection (wowsims preset)', talents: '-05302102313501531-50233000201', playable: true, spec: 'protPaladin' },
   { id: 'holy', name: 'Holy (wowsims preset)', talents: '55320015022101251-503020005001', playable: true, spec: 'holyPaladin' },
 ];
 

@@ -358,7 +358,8 @@ export const SPECS = {
     classId: 'paladin',
     name: 'Protection', build: 'Protection',
     // The wowsims Protection preset: a one-hander and a shield, Seal of Fury, Holy Shield, Consecration; scored on threat.
-    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.prot, talentsString: '050050002-05302102213301531-502', consumables: PALADIN.CONSUMABLES.prot },
+    // Talents and gear: the Balanced BiS build, wowsims' default since 7ffe5bc (#1455).
+    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.prot, talentsString: '-05302102313501531-50233000201', consumables: PALADIN.CONSUMABLES.prot },
     apl: PROT_PALADIN_APL,
     metric: 'tps',
     tank: true,
