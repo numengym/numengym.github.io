@@ -144,8 +144,12 @@ export const ABILITIES = {
 // for 0.698 of the level 60 creature DPS at 2 s (±21.5%) plus attack power (186 + 17% of your spell damage), and
 // casts Lash of Pain (11780: 50 + 42.9%, 12 s, 160 mana). The Imp casts Firebolt (11763: 45.2 + 57.1%, 2 s, 115 mana).
 // A demon's spell damage is a tenth of yours (and Demonic Knowledge's), its crit your spell crit, its spell hit yours
-// and its melee hit 8/17 of it. Its mana regenerates by a share of your Intellect as mana per 5 sec.
-export const CREATURE_DPS = 60.45291519165039;
+// and its melee hit 8/17 of it. Its mana regenerates by a share of your Intellect as mana per 5 sec. The level 60
+// creature dps is 72.54 since hotfix push 114836 (wowsims 4f9dcac; 60.45 before), and a demon's white swing takes
+// Warlock Pet Scaling's (416189) -20% auto attack damage (PET_AUTO_ATTACK; wowsims 8bf0789, EV-0280: not yet in game,
+// a bug being fixed).
+export const CREATURE_DPS = 72.54349517822266;
+export const PET_AUTO_ATTACK = 0.8;
 export const PETS = {
   imp: {
     name: 'Imp', mana: 576 + 264 * 5, mp5PerOwnerInt: 0.3, school: 'fire',
@@ -163,15 +167,15 @@ export const PETS = {
     spell: { id: 'lashOfPain', name: 'Lash of Pain', spellId: 11780, icon: 'spell_shadow_curse', cd: 12, gcd: 1.5, cost: 160, base: 50, variance: 0, coef: 0.429 },
   },
   // The Voidwalker and the Felhunter only swing in wowsims (Torment and Suffering are threat, the Felhunter's spells
-  // utility): the Voidwalker 0.494 of the creature dps a swing (±26.4%) at half damage, the Felhunter 70-97 at 80%
-  // with 2 attack power a point of its 129 Strength.
+  // utility): the Voidwalker 0.494 of the creature dps a swing (±26.4%) at half damage, the Felhunter 0.691 of it (±16.2%; 70-97
+  // at the old creature dps, wowsims 9bfff59) at 80% with 2 attack power a point of its 129 Strength.
   voidwalker: {
     name: 'Voidwalker', mana: 1066 + 70 * 11.5, mp5PerOwnerInt: 0.1, school: 'shadow',
     melee: { avg: 0.494 * CREATURE_DPS * 2, spread: 0.264, speed: 2, ap: 186, apPerSpellDamage: 0.17, dmg: 0.5 },
   },
   felhunter: {
     name: 'Felhunter', mana: 1066 + 70 * 11.55, mp5PerOwnerInt: 0.1, school: 'shadow',
-    melee: { avg: 83.5, spread: 13.5 / 83.5, speed: 2, ap: 258, apPerSpellDamage: 0.17, dmg: 0.8 },
+    melee: { avg: 0.691 * CREATURE_DPS * 2, spread: 0.162, speed: 2, ap: 258, apPerSpellDamage: 0.17, dmg: 0.8 },
   },
 };
 // Demonic Sacrifice (18788): the demon given up before the fight grants its effect while no summon cancels it: the

@@ -4,7 +4,7 @@
 // (the Succubus's swings and Lash of Pain, the Imp's Firebolt) or given up to Demonic Sacrifice. Formulas follow
 // wowsims/forever sim/warlock/*.go.
 import {
-  ABILITIES, AGONIZING_FLAMES, AURAS, BANE_CAST, DESTRUCTION, IMPROVED_DRAINS, MALEVOLENCE, NIGHTFALL, PETS, SACRIFICE, SHADOW_DOTS, SHADOW_MASTERY_DIRECT,
+  ABILITIES, AGONIZING_FLAMES, AURAS, BANE_CAST, DESTRUCTION, IMPROVED_DRAINS, MALEVOLENCE, NIGHTFALL, PETS, PET_AUTO_ATTACK, SACRIFICE, SHADOW_DOTS, SHADOW_MASTERY_DIRECT,
   AFFLICTION_DOTS, CURSES, SOUL_SHARDS, SPELL_CRIT_BONUS, SPELL_MISS, TALENT, parseTalents,
 } from '../../data/warlock.js';
 import { RATING } from '../../data/warrior.js';
@@ -545,7 +545,7 @@ export class WarlockFight extends CasterFight {
     this.record('demonicBrand', 'Demonic Brand', dmg, crit ? 'crit' : 'hit', target.i);
   }
 
-  // The Succubus swings every 2 s (glancing, behind the target), the Imp casts Firebolt as its mana allows. At the
+  // The Succubus swings every 2 s (glancing, behind the target; -20% auto attack damage, data/warlock.js PET_AUTO_ATTACK), the Imp casts Firebolt as its mana allows. At the
   // pull an assisting demon goes in (the Succubus walks in from your side first); the pet bar sends it in or calls it
   // back later (classes/caster.js), each engagement its own loop (p.loop) so a recalled demon's swings stop.
   startPet() {
@@ -593,7 +593,7 @@ export class WarlockFight extends CasterFight {
     let dmg = 0;
     if (outcome !== 'miss' && outcome !== 'dodge') {
       const ap = m.ap + m.apPerSpellDamage * this.ownerSpellDamage();
-      dmg = (m.avg * (1 + (this.rng() * 2 - 1) * m.spread) + ap / 14 * m.speed + this.physDmgBonus()) * (m.dmg || 1) * this.armorMult(target) * this.petDamageMult('physical', target);
+      dmg = (m.avg * (1 + (this.rng() * 2 - 1) * m.spread) + ap / 14 * m.speed + this.physDmgBonus()) * (m.dmg || 1) * PET_AUTO_ATTACK * this.armorMult(target) * this.petDamageMult('physical', target);
       if (outcome === 'glance') dmg *= PET_MELEE.glanceMult;
       if (outcome === 'crit') dmg *= 2;
     }
