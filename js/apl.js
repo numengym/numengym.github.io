@@ -328,6 +328,7 @@ class Evaluation {
       // wowsims APLValueFrontOfTarget: standing in front of the target (the trainer's geometry, wowsims' setting).
       case 'frontOfTarget': return f.geo && f.geo.inFront && f.geo.inFront[f.primary] ? 1 : 0;
       case 'talentIsKnown': return f.tal[this.k.talents[a.talentId && a.talentId.spellId]] > 0 ? 1 : 0;
+      case 'talentRank': return f.tal[this.k.talents[a.talentId && a.talentId.spellId]] || 0;
       default: warnOnce(kind); return 0;
     }
   }

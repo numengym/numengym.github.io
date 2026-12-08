@@ -165,6 +165,7 @@ export const ABILITIES = {
   offensivePotion: { name: 'Offensive Potion', icon: 'inv_potion_41', key: '', cost: 0, item: 'offensivePotion' },
   defensivePotion: { name: 'Defensive Potion', icon: 'inv_potion_69', key: '', cost: 0, item: 'defensivePotion' },
   conjured: { name: 'Demonic Rune', icon: 'inv_misc_rune_04', key: '0', cost: 0, item: 'conjured' },
+  explosive: { name: 'Explosive', icon: 'spell_fire_selfdestruct', key: 'C', cost: 0, item: 'explosive' },
   weapon: { name: 'Weapon', icon: 'inv_misc_questionmark', key: 'Shift+7', cost: 0, item: 'weapon' },
   racial: { name: 'Racial', icon: 'inv_misc_questionmark', key: 'B', cost: 0, racial: true },
 };
@@ -204,7 +205,7 @@ export const DEFAULT_TOTEM_SET = { earth: 'strengthOfEarthTotem', fire: 'searing
 
 export const ACTION_BAR = [
   ['lightningBolt', 'flameShock', 'earthShock', 'chainLightning', 'lightningBoltR8', 'searingTotem', 'stormstrike', 'fireNova', 'magmaTotem'],
-  ['manaSpringTotem', 'manaTideTotem', 'waterShield', 'strengthOfEarthTotem', 'tremorTotem', 'windfuryTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'lightningMastery', 'rageOfTheFarseer', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'],
+  ['manaSpringTotem', 'manaTideTotem', 'waterShield', 'strengthOfEarthTotem', 'tremorTotem', 'windfuryTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'lightningMastery', 'rageOfTheFarseer', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'],
 ];
 export const ALL_ACTIONS = ACTION_BAR.flat();
 
@@ -248,21 +249,25 @@ export const PARTY_BUFFS = { darkInspiration: 1 };
 export const BUFFS = { greaterBlessingOfKings: true, greaterBlessingOfWisdom: 1 };
 export const DEBUFFS = { curseOfElements: true };
 
-// The wowsims Enhancement Default build (ui/specs/shaman/enhancement/builds/default.build.json, wowsims fd868ed, was the
-// testing build): Dwarf, seven pieces of The Five Thunders with The Blackrock Slicer, Crusader and Windfury Weapon on it
-// (ENH_IMBUE), its consumables, raid buffs and debuffs. Not modelled: Hunter's Mark, Dragonbreath Chili, the swap set's
-// The Unstoppable Force (the rotation only swaps to it off a Manual Crowd Pummeler).
-export const ENH_TALENTS = '053303102-053030310051012251-02'; // fd868ed: Spirit Weapons, 2 of Tidal Focus
+// The wowsims Enhancement defaults (ui/specs/shaman/enhancement/defaults.siml since wowsims 502b672 (#1457), was
+// builds/default.build.json of fd868ed): Dwarf, six pieces of The Five Thunders with Black Dragonscale Helm, Nacreous
+// Shell Necklace, Ironfeather Leggings and Totem of the Maelstrom, the Manual Crowd Pummeler (Crusader) with Windfury
+// Weapon (ENH_IMBUE) and Frost Oil, and its item swap set: The Unstoppable Force (Spellblasting) with Shadow Oil, which
+// the rotation swaps to once the Pummeler's Haste is over. Not modelled: Hunter's Mark, Dragonbreath Chili and the
+// Goblin Sapper Charge (extras), and the swap set's own Windfury Weapon (imbue_mh_swap; the class's imbue is on both).
+export const ENH_TALENTS = '053303102-055030110051212151-01'; // 502b672: Ancestral Knowledge 5, Elemental Weapons 1, Improved Ghost Wolf 2, Improved Stormstrike 1, Tidal Focus 1
 export const ENH_GEAR = [
-  { id: 227021, enchant: 2543 }, { id: 15411, enchant: 856 }, { id: 227003 }, { id: 272411, enchant: 7667 }, { id: 227024, enchant: 1891 },
-  { id: 227017, enchant: 1885 }, { id: 227022, enchant: 931 }, { id: 227018 }, { id: 252606, enchant: 2543 }, { id: 273336, enchant: 1887 },
-  { id: 19325 }, { id: 272406 }, { id: 22321 }, { id: 13965 }, { id: 13285, enchant: 1900 }, {}, { id: 22395 },
+  { id: 252605, enchant: 2543 }, { id: 22403, enchant: 856 }, { id: 227019 }, { id: 272411, enchant: 7667 }, { id: 227024, enchant: 1891 },
+  { id: 227017, enchant: 7665 }, { id: 227006, enchant: 2563 }, { id: 227018 }, { id: 252486, enchant: 2543 }, { id: 227023, enchant: 8737 },
+  { id: 272406 }, { id: 19325 }, { id: 22321 }, { id: 13965 }, { id: 9449, enchant: 1900 }, {}, { id: 272432 },
 ];
+export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 19323, enchant: 7662 }, {}, {}] };
 export const ENH_IMBUE = 'WindfuryWeapon'; // enhancementShaman.options.classOptions.imbueMh (fd868ed; was FlametongueWeapon)
 export const ENH_CONSUMABLES = {
-  flaskId: 13512, foodId: 20452, conjuredId: 12662, mhImbueId: 12404, resourcePotId: 13444,
-  elixirIds: [250343, 13454, 250351, 250341, 12820, 9187], extraIds: [8410], // #1185 (c45dc62): Greater Agility for Mongoose, Owl, Sages
+  flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 3829, swapMhImbueId: 3824, resourcePotId: 13444,
+  elixirIds: [250341, 250343, 13454, 9264, 13452, 9088, 250329, 6373], extraIds: [10646, 12217, 12460, 8410, 12451], // 502b672
 };
+// 502b672 adds Strength of Earth and Windfury Totem to the raid buffs: the trainer's shaman drops its own (EnhancementFight).
 export const ENH_RAID_BUFFS = {
   arcaneBrilliance: true, battleShout: 1, giftOfTheWild: true, graceOfAirTotem: 1, leaderOfThePack: true, moonkinAura: true,
   prayerOfFortitude: true, prayerOfSpirit: true,
@@ -325,7 +330,7 @@ export const SPELLBOOK_TABS = [
     { id: 'trinket2', name: 'Trinket 2', icon: 'inv_misc_questionmark' }, { id: 'swapWeapons', name: 'Swap Weapons', icon: 'inv_sword_27' }, { id: 'potion', name: 'Resource Potion', icon: 'inv_potion_76' }, { id: 'offensivePotion', name: 'Offensive Potion', icon: 'inv_potion_41' },
     { id: 'defensivePotion', name: 'Defensive Potion', icon: 'inv_potion_69' },
     { id: 'weapon', name: 'Weapon', icon: 'inv_misc_questionmark' },
-    { id: 'conjured', name: 'Demonic Rune', icon: 'inv_misc_rune_04' },
+    { id: 'conjured', name: 'Demonic Rune', icon: 'inv_misc_rune_04' }, { id: 'explosive', name: 'Explosive', icon: 'spell_fire_selfdestruct' },
   ] },
   { name: 'Elemental Combat', spells: [
     { id: 'lightningBolt', name: 'Lightning Bolt', spellId: 15208, icon: 'spell_nature_lightning' },

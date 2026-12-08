@@ -443,14 +443,16 @@ export const SPECS = {
     classId: 'shaman',
     name: 'Enhancement', build: 'Enhancement',
     // A two-hander with Windfury Weapon: Stormstrike, Flame Shock kept up, Earth Shock, Lightning Bolt at five Maelstrom
-    // Weapon stacks, Fire Nova off Magma Totem, your own totems; the wowsims Default build (fd868ed), Dwarf.
+    // Weapon stacks, Fire Nova off Magma Totem, your own totems; the wowsims defaults (defaults.siml, 502b672), Dwarf:
+    // the Manual Crowd Pummeler's Haste first, then the swap to The Unstoppable Force for the rest of the fight.
     loadout: {
       ...SHAMAN_LOADOUT, variant: 'enhancement', race: 'RaceDwarf', items: SHAMAN.ENH_GEAR, talentsString: SHAMAN.ENH_TALENTS,
+      enableItemSwap: true, itemSwap: SHAMAN.ENH_ITEM_SWAP,
       consumables: SHAMAN.ENH_CONSUMABLES, classOptions: { imbueMh: SHAMAN.ENH_IMBUE },
       buffs: SHAMAN.ENH_BUFFS, raidBuffs: SHAMAN.ENH_RAID_BUFFS, partyBuffs: {}, debuffs: SHAMAN.ENH_DEBUFFS,
     },
     apl: ENHANCEMENT_APL,
-    bars: { main: ['stormstrike', 'earthShock', 'flameShock', 'lightningBolt', 'fireNova', 'magmaTotem', 'chainLightning'], stances: [], cds: ['rageOfTheFarseer', 'windfuryTotem', 'strengthOfEarthTotem', 'manaSpringTotem', 'searingTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'racial', 'trinket1', 'trinket2', 'weapon', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] },
+    bars: { main: ['stormstrike', 'earthShock', 'flameShock', 'lightningBolt', 'fireNova', 'magmaTotem', 'chainLightning'], stances: [], cds: ['rageOfTheFarseer', 'windfuryTotem', 'strengthOfEarthTotem', 'manaSpringTotem', 'searingTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] },
   },
   balance: {
     classId: 'druid',
