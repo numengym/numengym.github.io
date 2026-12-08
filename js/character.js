@@ -133,6 +133,12 @@ const PROC_PPM = { 22321: 1.95, 260205: 2.95 };
 // 1db374c items_weapons.go, NewSpellDataAuraProc TriggerSpellID 17500 BuffSpellID 17499).
 const PROC_BUFF = { 13393: { name: 'Surge of Strength', fx: { b: 17499, d: 20000, s: { 0: 53 } } } };
 
+// Procs whose damage spell names the creature types it hits, which roll only on hits against them (wowsims 6d68519 /
+// e4b24c9 shared_utils.go, TargetCreatureTypes): Demonslaying (912) procs Smite Demon (13907: 100 Holy, a stun) at
+// 1.2 procs per minute on demons alone (EV-0277). The encounter's creature type is opts.creature (js/data/creatures.js);
+// a training dummy has none, as wowsims' default target is no demon, so the proc never rolls there.
+const VERSUS = { 13907: 'demon' };
+
 // A proc from an item or enchant, or null if the trigger rate cannot be worked out.
 function makeProc(fx, name, icon, hand, kind = 'item') {
   const sp = DB.spells[fx.b];
@@ -163,7 +169,7 @@ function makeProc(fx, name, icon, hand, kind = 'item') {
     && !row.fx.some((e) => e.a === 'A_PERIODIC_TRIGGER_SPELL' || e.t === 'E_TRIGGER_SPELL' || e.t === 'E_ADD_EXTRA_ATTACKS');
   if (strike && !icd && row.cd) icd = row.cd / 1000;
   const debuffStrike = strike && !row.fx.some((e) => e.t === 'E_SCHOOL_DAMAGE');
-  return { name: (row && row.n) || name, source: name, icon, hand, ppm, chance, icd, weapon, strike, debuffStrike, fx: { ...fx, b: buff } };
+  return { name: (row && row.n) || name, source: name, icon, hand, ppm, chance, icd, weapon, strike, debuffStrike, versus: VERSUS[buff] || null, fx: { ...fx, b: buff } };
 }
 
 // Builds the sheet from a wowsims-shaped loadout. Returns { sheet, notes, gear }.

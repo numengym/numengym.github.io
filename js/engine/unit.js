@@ -1144,6 +1144,7 @@ export class Unit {
       if (p.spellHit) return; // a landed spell's, the caster fight's (caster.js rollSpellHitProcs)
       if (noWeaponProcs && p.weapon) return;
       if (strikeOnly && !p.weapon) return;
+      if (p.versus && this.o.creature !== p.versus) return; // Demonslaying: demons alone (character.js VERSUS)
       if (p.icd && (this.procIcd[i] || 0) > this.t) return;
       const sp = DB.spells[p.fx.b];
       if (extra && sp && sp.fx.some((e) => e.t === 'E_ADD_EXTRA_ATTACKS')) return;
