@@ -13,6 +13,8 @@ const onTarget = (id) => ({ auraIsActive: { auraId: { spellId: id }, sourceUnit:
 const LEFT = { remainingTime: {} };
 const manaLow = (pct) => and(cmp({ currentManaPercent: {} }, 'OpLt', c(pct)), cmp(LEFT, 'OpGt', c('60s')));
 const MANA_LOW = manaLow('30%');
+// The offensive potion slot (the loadout's offensivePotId), as every wowsims build casts it since wowsims 356b3c2 (#1464).
+const potion = (condition) => ({ action: { castSpell: { spellId: { otherId: 'OtherActionOffensivePotion' } }, ...(condition ? { condition } : {}) } });
 const item = (id, condition) => ({ action: { castSpell: { spellId: { itemId: id } }, ...(condition ? { condition } : {}) } });
 const group = (name, condition) => ({ action: { groupReference: { groupName: name }, ...(condition ? { condition } : {}) } });
 // A pre-pull cast landing as the fight starts (its cast time before, as wowsims times it), or one at a fixed time.
@@ -43,7 +45,6 @@ const BLOOD_FURY = 20572;
 const BERSERKING = 20554;
 const EUREKA = 1259821; // the warlock's Gnome Eureka!
 const EPHEMERAL_POWER = 18820; // Talisman of Ephemeral Power
-const OFFENSIVE_POTION = 250937;
 const FROZEN_HEART = 249469; // Frozen Heart of the Mountain
 
 // The Bane of Doom builds' cooldowns, saved for Doom's last seconds (its one big tick) or used while no Doom is up: the
@@ -55,7 +56,7 @@ const doomCooldowns = (trinket, nukes, { berserking = true, tapMana = 2600 } = {
   name: 'Cooldowns',
   actions: [
     item(trinket, doomEnding('15s')),
-    item(OFFENSIVE_POTION, doomEnding('30s')),
+    potion(doomEnding('30s')),
     cast(EUREKA, doomEnding('8s')),
     cast(BLOOD_FURY, doomEnding('15s')),
     ...(berserking ? [cast(BERSERKING, doomEnding('15s'))] : []),
@@ -97,7 +98,7 @@ export const AFFLICTION_APL = {
       cast(AMPLIFY, and(not(dotUp(AGONY)), fits('12s'))),
       cast(BLOOD_FURY, AFF_DOTS_UP),
       item(RUNE, AFF_DOTS_UP),
-      item(OFFENSIVE_POTION, AFF_DOTS_UP),
+      potion(AFF_DOTS_UP),
     ],
   }],
   priorityList: [
