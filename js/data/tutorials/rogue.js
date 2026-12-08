@@ -4,10 +4,10 @@ const SND = { title: 'Slice and Dice', abilities: ['sliceAndDice'], text: 'Your 
 const VANISH = { title: 'Vanish for Garrote', abilities: ['vanish', 'garrote'], text: 'You start out of Stealth. From 1 s into the fight, <b>Vanish</b> whenever Garrote is not on the target and you have the energy for it and fewer than 5 combo points. From Stealth, <b>Garrote</b> from behind if it is not on the target.' };
 // wowsims 8bf5bd4: the APL's Use Ambush when Vanishing and Use Ambush with Ghostly are off, so Ambush is out of the
 // rotation; Hemorrhage only waits on Garrote's timer.
-const HEMO = { title: 'Hemorrhage', abilities: ['hemorrhage', 'premeditation'], text: 'Below 5 combo points, build with <b>Hemorrhage</b> while Garrote has 6 s or more left. Near the energy cap, Hemorrhage anyway. <b>Premeditation</b> goes on cooldown at 3 combo points or fewer.' };
+const HEMO = { title: 'Hemorrhage', abilities: ['hemorrhage', 'premeditation'], text: 'Below 5 combo points, build with <b>Hemorrhage</b> while Garrote has 6 s or more left. Near the energy cap (75 or more), Hemorrhage anyway, even at 5 combo points. <b>Premeditation</b> goes on cooldown at 3 combo points or fewer.' };
 const SHANK = (text) => ({ title: 'Shank', abilities: ['shank'], text });
 const SHANK_TEXT = 'Use <b>Shank</b> on cooldown whenever you have 80 energy or less: 5 energy for an off-hand stab that cannot miss and gives 25 energy back.';
-const TEA = { title: 'Thistle Tea', abilities: ['conjured', 'offensivePotion'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 3 combo points. Use your offensive potion while Blade Flurry is up.' };
+const TEA = { title: 'Thistle Tea', abilities: ['conjured', 'offensivePotion'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 5 combo points (25 or less in the last 20 s). Use your offensive potion while Blade Flurry is up.' };
 const WATCH = { title: 'What to watch', text: 'Watch your <b>energy</b>, your combo points and the Slice and Dice timer. Your first ability costs 10 less (<b>Poised</b>). Turn on the <b>rotation helper</b> (Settings): a green border marks the next ability on the global cooldown, a blue one something to press now, off it.' };
 const OPENER = { title: 'Opener', abilities: ['bladeFlurry'], text: 'Before the pull the rotation uses <b>Blade Flurry</b>; you start out of Stealth.' };
 const COMBAT_CDS = { title: 'Blade Flurry and Adrenaline Rush', abilities: ['bladeFlurry', 'adrenalineRush'], text: 'Use <b>Blade Flurry</b> whenever it is ready, even on one target: it adds 20% attack speed, and your hits strike a second enemy. Use <b>Adrenaline Rush</b> at 50 energy or less while Slice and Dice is up.' };
@@ -21,7 +21,7 @@ export const TUTORIALS = {
     SHANK(`${SHANK_TEXT} With <b>Venom</b>, each Shank makes your poisons 30% stronger and 20% more likely for 6 s.`),
     { title: 'Mutilate', abilities: ['mutilate'], text: 'Below 5 combo points, build with <b>Mutilate</b>: both daggers strike for 2 combo points, 50% harder on a poisoned target.' },
     VANISH,
-    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 3 combo points.' },
+    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 5 combo points (25 or less in the last 20 s).' },
     WATCH,
   ],
   combat: [
@@ -61,14 +61,15 @@ export const TUTORIALS = {
     WATCH,
   ],
   subtlety: [
-    { title: 'Subtlety Rogue', text: 'You fight with a slow main hand on <b>energy</b> and <b>combo points</b>. Hemorrhage builds them; keep Garrote and Rupture up and spend the rest on Death Mark (no Slice and Dice), with Premeditation, Vanish and Preparation as cooldowns.' },
+    { title: 'Subtlety Rogue', text: 'You fight with a slow main hand on <b>energy</b> and <b>combo points</b>. Hemorrhage builds them; keep Garrote, Rupture and Slice and Dice up and spend the rest on Death Mark, with Premeditation, Vanish and Preparation as cooldowns.' },
     { title: 'Opener', abilities: ['premeditation'], text: 'Before the pull: <b>Premeditation</b> for 2 combo points. You start out of Stealth.' },
-    { title: 'Garrote', abilities: ['ghostlyStrike', 'garrote', 'vanish', 'preparation'], text: 'Keep <b>Garrote</b> up. Below 5 combo points, <b>Ghostly Strike</b> when Garrote has 4 s or less left: the next Garrote within 7 s needs no Stealth. When Garrote is gone, <b>Vanish</b> and Garrote (also when Ghostly Strike is on cooldown and its window passed without one). <b>Preparation</b> resets Vanish once Vanish, Ghostly Strike, Premeditation and Cold Blood are all on cooldown and you have 85 energy or less.' },
+    { title: 'Garrote', abilities: ['ghostlyStrike', 'garrote', 'vanish', 'preparation'], text: 'Keep <b>Garrote</b> up. Below 5 combo points, <b>Ghostly Strike</b> when Garrote has 4 s or less left: the next Garrote within 7 s needs no Stealth. When Garrote is gone, <b>Vanish</b> and Garrote (also when Ghostly Strike is on cooldown and its window passed without one). <b>Preparation</b> resets Vanish once Vanish, Ghostly Strike, Premeditation, Cold Blood and Shank are all on cooldown, Rupture is up and you have 75 energy or less.' },
     { title: 'Death Mark', abilities: ['deathMark'], text: 'At 4 or 5 combo points, <b>Death Mark</b>: for 6 s it stores part of all the damage you deal the target, twice as much from Garrote and Rupture, and deals it when it ends. It replaces Eviscerate.' },
     { title: 'Rupture', abilities: ['rupture'], text: 'At 4 or more combo points, put <b>Rupture</b> back up whenever it is not on the target; Hemorrhage makes it 15% stronger.' },
+    SND,
     SHANK('Use <b>Shank</b> on cooldown at 3 combo points or fewer and 80 energy or less: 5 energy for an off-hand stab that gives 25 energy back, and <b>Boot Knife</b> adds 2 combo points.'),
     HEMO,
-    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 25 energy or less while Death Mark is on the target and you have fewer than 3 combo points.' },
+    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 25 energy or less when Garrote and Rupture both have 5 s or less left, or in the last 20 s of the fight.' },
     WATCH,
   ],
   hemoSf: [
@@ -80,7 +81,7 @@ export const TUTORIALS = {
     { title: 'Eviscerate', abilities: ['coldBlood', 'eviscerate'], text: 'Spend 5 combo points on <b>Eviscerate</b> while Rupture has 3 s or more left. <b>Cold Blood</b> goes first for a sure crit. If Cold Blood is still up (its strike missed), Eviscerate at once with any combo points.' },
     SHANK(`${SHANK_TEXT} With <b>Venom</b>, each Shank makes your poisons 30% stronger and 20% more likely for 6 s.`),
     HEMO,
-    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 3 combo points.' },
+    { ...TEA, abilities: ['conjured'], text: 'Drink <b>Thistle Tea</b> at 15 energy or less with fewer than 5 combo points (25 or less in the last 20 s).' },
     WATCH,
   ],
 };

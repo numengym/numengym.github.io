@@ -287,7 +287,8 @@ export const BUILT_IN_BUILDS = [
   { id: 'combat-ss', name: 'Combat Sinister Strike (wowsims preset)', talents: '00530320201-3200132202012321551', playable: true, spec: 'combat' },
   { id: 'combat-bs', name: 'Combat Backstab (wowsims preset)', talents: '005203002-3203130202012321351-005', playable: true, spec: 'combat', note: 'Needs a dagger in the main hand' },
   { id: 'combat-venom', name: 'Combat Venom (wowsims preset)', talents: '00530320241001-320013220201232115', playable: true, spec: 'combat' },
-  { id: 'sub-hemo', name: 'Subtlety Death Mark (wowsims preset)', talents: '005320011-320003-025210231321101151', playable: true, spec: 'subtlety' },
+  { id: 'sub-hemo', name: 'Death Mark no Slice (wowsims preset)', talents: '005320011-320003-025210231321101151', playable: true, spec: 'subtlety' },
+  { id: 'sub-dm', name: 'Death Mark with Slice (wowsims preset)', talents: '00530301-320003-025210231321101151', playable: true, spec: 'subtlety' },
 ];
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;

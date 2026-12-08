@@ -301,8 +301,9 @@ export const SPECS = {
     classId: 'rogue',
     name: 'Subtlety', build: 'Subtlety Death Mark',
     // Subtlety Death Mark (wowsims 8bf5bd4, was Subtlety Hemo): Persuader and Flurry Axe, Hemorrhage, Ghostly Strike,
-    // Premeditation, Preparation, Boot Knife and Death Mark, without Slice and Dice.
-    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, talentsString: '005320011-320003-025210231321101151' },
+    // Premeditation, Preparation, Boot Knife and Death Mark; since d2a4dd1 on the "Death Mark with Slice" talents, with
+    // Improved Slice and Dice (3/3), so the APL keeps Slice and Dice up.
+    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, talentsString: '00530301-320003-025210231321101151' },
     apl: ROGUE_SPEC_APL,
     bars: ROGUE_BARS(['hemorrhage', 'sliceAndDice', 'rupture', 'deathMark', 'shank', 'ghostlyStrike', 'garrote', 'ambush', 'sinisterStrike', 'backstab']),
   },

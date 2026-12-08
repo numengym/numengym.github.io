@@ -16,7 +16,7 @@ for (const r of Object.values(RACIALS)) if (r.active && r.active.spellId) AURAS[
 const TALENTS = { 13750: 'adrenalineRush', 13877: 'bladeFlurry', 399956: 'mutilate', 1241584: 'mutilate', 16511: 'hemorrhage',
   14177: 'coldBlood', 14183: 'premeditation', 14185: 'preparation', 1329328: 'venom', 1316709: 'deathMark', 1325758: 'deathMark',
   1329256: 'bloodSplatter', 1329286: 'bootKnife', 1310711: 'flawlessExecution', 14082: 'dirtyDeeds', 14278: 'ghostlyStrike',
-  14079: 'improvedAmbush' };
+  14079: 'improvedAmbush', 14165: 'improvedSliceAndDice' };
 
 // Energy at dt seconds from now, at the current regeneration.
 const energyAt = (f, st, dt) => Math.min(f.maxEnergy, st.energy + f.regenRate() * dt);
