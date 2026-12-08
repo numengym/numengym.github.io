@@ -115,6 +115,14 @@ class Evaluation {
     return Math.max(0, this.f.cdLeft(id) - this.dt);
   }
 
+  // Is the item a weapon whose use the gear you are not holding has (your own gear's when swapped, else the swap set's)?
+  inOtherSet(spell) {
+    const f = this.f, main = f.baseSheet;
+    if (!spell || !spell.itemId || !main || !main.swap) return false;
+    const other = f.swapped ? main : main.swap.sheet;
+    return !!(other.uses && other.uses.weapon && other.uses.weapon.id === spell.itemId);
+  }
+
   // Is the ability known: talented, a racial your race has, an item you carry?
   isKnown(id) {
     const f = this.f;
@@ -279,7 +287,9 @@ class Evaluation {
       case 'spellTimeToReady': return this.timeToReady(this.resolve(a.spellId));
       case 'spellIsReady': return this.timeToReady(this.resolve(a.spellId)) <= 0 ? 1 : 0;
       case 'spellCanCast': return this.canCast(this.resolve(a.spellId)) ? 1 : 0;
-      case 'spellIsKnown': return this.isKnown(this.resolve(a.spellId)) ? 1 : 0;
+      // A weapon in the gear you are not holding is known too, as wowsims registers both sets' item spells (the
+      // Enhancement '$using_mcp' with the Manual Crowd Pummeler in the swap set, wowsims f4b05de).
+      case 'spellIsKnown': return this.isKnown(this.resolve(a.spellId)) || this.inOtherSet(a.spellId) ? 1 : 0;
       case 'spellCurrentCost': { const id = this.resolve(a.spellId); return id ? f.cost(id) : 0; }
       case 'spellFullCooldown': { const id = this.resolve(a.spellId); const ab = id && this.A[id]; return ab && ab.cd ? f.cooldownFor(id) : 0; }
       // wowsims APLValueSpellExpectedDpet: the spell's expected damage over its execute time, from the class's
@@ -650,6 +660,13 @@ export function runPrepull(f, apl, opts = {}) {
     // past the pull): cast at the pull, ahead of the priority list (prepullAndPull).
     if (afterPull(ev, p)) { const at = prepullSpell(ev, a, true); if (at) (f.prepullAtPull = f.prepullAtPull || []).push(at); continue; }
     const id = prepullSpell(ev, a, true);
+    // A pre-pull item swap (wowsims APLActionItemSwap): Swap1 the swap set, Main your own gear; a use effect it puts on
+    // waits its 30 seconds from the swap's doAtValue (Enhancement's -30s swap to the Pummeler, ready at the pull, f4b05de).
+    if (a.itemSwap) {
+      const want = a.itemSwap.swapSet === 'Swap1' || a.itemSwap.swapSet === 2;
+      if (f.baseSheet && f.baseSheet.swap && want !== f.swapped) f.swapWeapons(at(p));
+      continue;
+    }
     // A pre-pull move: where the fight starts from (prepullAndPull).
     if (a.move) { f.prepullRange = ev.value(a.move.rangeFromTarget); continue; }
     if (!id || (id === 'battleShout' && f.aura('battleShout')) || (id === 'stealth' && f.aura('stealth'))) continue; // already up

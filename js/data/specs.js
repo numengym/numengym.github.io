@@ -445,7 +445,8 @@ export const SPECS = {
     name: 'Enhancement', build: 'Enhancement',
     // A two-hander with Windfury Weapon: Stormstrike, Flame Shock kept up, Earth Shock, Lightning Bolt at five Maelstrom
     // Weapon stacks, Fire Nova off Magma Totem, your own totems; the wowsims defaults (defaults.siml, 502b672), Dwarf:
-    // the Manual Crowd Pummeler's Haste first, then the swap to The Unstoppable Force for the rest of the fight.
+    // The Unstoppable Force in hand, the Manual Crowd Pummeler swapped in before the pull for its Haste, then the swap
+    // back to The Unstoppable Force for the rest of the fight (f4b05de).
     loadout: {
       ...SHAMAN_LOADOUT, variant: 'enhancement', race: 'RaceDwarf', items: SHAMAN.ENH_GEAR, talentsString: SHAMAN.ENH_TALENTS,
       enableItemSwap: true, itemSwap: SHAMAN.ENH_ITEM_SWAP,

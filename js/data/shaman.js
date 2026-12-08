@@ -251,20 +251,22 @@ export const DEBUFFS = { curseOfElements: true };
 
 // The wowsims Enhancement defaults (ui/specs/shaman/enhancement/defaults.siml since wowsims 502b672 (#1457), was
 // builds/default.build.json of fd868ed): Dwarf, six pieces of The Five Thunders with Black Dragonscale Helm, Nacreous
-// Shell Necklace, Ironfeather Leggings and Totem of the Maelstrom, the Manual Crowd Pummeler (Crusader) with Windfury
-// Weapon (ENH_IMBUE) and Frost Oil, and its item swap set: The Unstoppable Force (Spellblasting) with Shadow Oil, which
-// the rotation swaps to once the Pummeler's Haste is over. Not modelled: Hunter's Mark, Dragonbreath Chili and the
+// Shell Necklace, Ironfeather Leggings and Totem of the Maelstrom, The Unstoppable Force (Spellblasting) with Windfury
+// Weapon (ENH_IMBUE) and Shadow Oil, and its item swap set: the Manual Crowd Pummeler (Crusader) with Frost Oil, which
+// the rotation swaps to 30 sec before the pull and back from once the Pummeler's Haste is over (wowsims f4b05de: the
+// main and swap weapons and oils trade places; same DPS). Not modelled: Hunter's Mark, Dragonbreath Chili and the
 // Goblin Sapper Charge (extras), and the swap set's own Windfury Weapon (imbue_mh_swap; the class's imbue is on both).
 export const ENH_TALENTS = '053303102-055030110051212151-01'; // 502b672: Ancestral Knowledge 5, Elemental Weapons 1, Improved Ghost Wolf 2, Improved Stormstrike 1, Tidal Focus 1
 export const ENH_GEAR = [
   { id: 252605, enchant: 2543 }, { id: 22403, enchant: 856 }, { id: 227019 }, { id: 272411, enchant: 7667 }, { id: 227024, enchant: 1891 },
   { id: 227017, enchant: 7665 }, { id: 227006, enchant: 2563 }, { id: 227018 }, { id: 252486, enchant: 2543 }, { id: 227023, enchant: 8737 },
-  { id: 272406 }, { id: 19325 }, { id: 22321 }, { id: 13965 }, { id: 9449, enchant: 1900 }, {}, { id: 272432 },
+  { id: 272406 }, { id: 19325 }, { id: 22321 }, { id: 13965 }, { id: 19323, enchant: 7662 }, {}, { id: 272432 },
 ];
-export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 19323, enchant: 7662 }, {}, {}] };
+export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 9449, enchant: 1900 }, {}, {}] }; // f4b05de: the Pummeler
 export const ENH_IMBUE = 'WindfuryWeapon'; // enhancementShaman.options.classOptions.imbueMh (fd868ed; was FlametongueWeapon)
 export const ENH_CONSUMABLES = {
-  flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 3829, swapMhImbueId: 3824, resourcePotId: 13444,
+  flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 3824, swapMhImbueId: 3829, // f4b05de: Shadow Oil on The Unstoppable Force, Frost Oil on the Pummeler
+  resourcePotId: 13444,
   elixirIds: [250341, 250343, 13454, 9264, 13452, 9088, 250329, 6373], extraIds: [10646, 12217, 12460, 8410, 12451], // 502b672
 };
 // 502b672 adds Strength of Earth and Windfury Totem to the raid buffs: the trainer's shaman drops its own (EnhancementFight).

@@ -1187,9 +1187,11 @@ export class Unit {
 
   // Off the global cooldown but it starts one, and the swings start over; before the pull it costs neither. The stats
   // and weapons change at once, the buffs of what you took off end with it, and a use effect you put on is locked for
-  // 30 seconds (or what is left of its own cooldown). The fight's sheet changes by the difference between the two
+  // 30 seconds (or what is left of its own cooldown). A swap before the pull is made prepullAt seconds before it (an
+  // APL's doAtValue; yours by hand counts as 30 seconds before, as the Enhancement APL swaps, wowsims f4b05de), so its
+  // lockout runs from then. The fight's sheet changes by the difference between the two
   // gear sheets, over what the class added to it; state.sheet is never touched.
-  swapWeapons() {
+  swapWeapons(prepullAt = -SWAP_LOCKOUT) {
     const main = this.baseSheet;
     const set = main.swap.sheet;
     const [from, to] = this.swapped ? [set, main] : [main, set];
@@ -1208,7 +1210,8 @@ export class Unit {
         this.dropAura('weapon:stack');
         this.swapCds[before.id] = this.cds.weapon || 0;
       }
-      this.cds.weapon = after ? Math.max(this.swapCds[after.id] || 0, this.t + SWAP_LOCKOUT) : 0;
+      const lockFrom = this.started ? this.t : this.t + Math.min(0, prepullAt);
+      this.cds.weapon = after ? Math.max(this.swapCds[after.id] || 0, lockFrom + SWAP_LOCKOUT) : 0;
     }
     const delta = {};
     for (const [k, v] of Object.entries(to)) if (typeof v === 'number' && v !== from[k]) delta[k] = v - (from[k] || 0);
