@@ -256,7 +256,8 @@ export const THREAT_NAMES = { judgementOfTheCrusader: 'Judgement of the Crusader
 
 // The wowsims gear sets (ui/specs/paladin/*/gear_sets): Retribution Default, Holy Shock, Protection Balanced BiS.
 // Protection wears the Balanced BiS set since wowsims 7ffe5bc (#1455): its Soulforge tanking pieces, Sageblade and The
-// Immovable Object (before, its level 60 non-set swaps of 322214c).
+// Immovable Object (before, its level 60 non-set swaps of 322214c); Greater Agility gloves (8206) since 74521d0, for the
+// Ahn'Qiraj Superior Agility (2564).
 // Retribution and Holy Shock wear wowsims' pre-raid sets since cecb84a (#1203): the Soulforge set (its ilvl 55-65 rows),
 // Pristine Scorpid Leggings and Destiny, Unsealed Wrath on Heart of Wyrmthalak and Adaptive Combat Assistant with Crusader
 // and Arcanum of Rapidity, Holy Shock on Smolderweb's Eye and Heart of Wyrmthalak with Spellblasting and Arcanum of Focus.
@@ -271,7 +272,7 @@ export const GEAR = {
     { id: 272406 }, { id: 19325 }, { id: 13213 }, { id: 22321 }, { id: 9449, enchant: 7662 }, {}, { id: 23203 }],
   // Protection: the Balanced BiS set, wowsims' default since 7ffe5bc (#1455, gear_sets/balanced_bis.gear.siml).
   prot: [{ id: 250599, enchant: 1503 }, { id: 19426, enchant: 8218 }, { id: 226969, enchant: 2488 }, { id: 272411, enchant: 7667 },
-    { id: 226992, enchant: 1892 }, { id: 226985, enchant: 8214 }, { id: 226990, enchant: 2564 }, { id: 226986 }, { id: 226988, enchant: 1503 },
+    { id: 226992, enchant: 1892 }, { id: 226985, enchant: 8214 }, { id: 226990, enchant: 8206 }, { id: 226986 }, { id: 226988, enchant: 1503 },
     { id: 287033, enchant: 929 }, { id: 272409 }, { id: 22339 }, { id: 14557 }, { id: 272437 }, { id: 22383, enchant: 2564 },
     { id: 19321, enchant: 863 }, { id: 23203 }],
 };

@@ -164,10 +164,10 @@ export const GEAR = [
 // Cloak, Adventurer's Bracers of Magic (suffix 12734), Ironfeather Leggings, Channeler's Ring, Rune Band of Wizardry,
 // Weakness Analyzer, Eye of the Beast, Headmaster's Charge with Spellblasting (7662; wowsims 46c53a2, #1261, in place of
 // Tearfall Bracers of Magic, Hand of Edward the Odd and Therazane's Touch), Swarming Idol. Enchanted as wowsims has them: Arcanum of Focus on head and legs, Spell Power on the neck,
-// Subtlety, Mystic Rugged Armor Kits on chest and feet, Greater Spellpower bracers, Arcane Power gloves; shoulders, waist,
+// Mystic Rugged Armor Kits on chest and feet, Greater Spellpower bracers, Arcane Power gloves; shoulders, waist,
 // rings, trinkets and idol bare. (Restoration keeps GEAR.)
 export const BALANCE_GEAR = [
-  { id: 226773, enchant: 2544 }, { id: 19426, enchant: 8218 }, { id: 226778 }, { id: 272411, enchant: 2621 }, { id: 226776, enchant: 8492 },
+  { id: 226773, enchant: 2544 }, { id: 19426, enchant: 8218 }, { id: 226778 }, { id: 272411 }, { id: 226776, enchant: 8492 },
   { id: 10256, randomSuffix: 12734, enchant: 7665 }, { id: 226777, enchant: 7647 }, { id: 226772 }, { id: 252486, enchant: 2544 },
   { id: 226774, enchant: 8492 }, { id: 272406 }, { id: 22339 }, { id: 272438 }, { id: 13968 }, { id: 13937, enchant: 7662 },
   {}, { id: 272430 },

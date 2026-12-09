@@ -33,12 +33,13 @@ const WARRIOR_LOADOUT = { ...DEFAULT_LOADOUT, raidBuffs: { ...DEFAULT_LOADOUT.ra
 // The wowsims Balanced Pre-BiS Protection set (ui/specs/warrior/protection/gear_sets/prebis_balanced.gear.json, wowsims
 // #1136, 0197c16): the Protection sim's default gear, built to take less damage at a small cost in threat, its defense
 // far below the 140 cap; dungeon, quest, crafted and vendor items, with Alterac Valley as the one PvP exception (The
-// Immovable Object, Don Julio's Band). Ironfoe and a shield, Royal Seal of Eldre'Thalas, Adaptive Combat Assistant.
+// Immovable Object, Don Julio's Band). Ironfoe and a shield, Royal Seal of Eldre'Thalas, Adaptive Combat Assistant. The
+// shield with Greater Stamina (1886) since wowsims cfb8408, for Excellent Stamina (7663), which phase 1 does not hold.
 const PROT_GEAR = [
   { id: 12640, enchant: 1503 }, { id: 275736, enchant: 904 }, { id: 226867 }, { id: 272415, enchant: 7667 },
   { id: 226862, enchant: 1892 }, { id: 226865, enchant: 1886 }, { id: 226870, enchant: 8207 },
   { id: 272403 }, { id: 13498, enchant: 1503 }, { id: 287033, enchant: 929 }, { id: 272408 }, { id: 19325 },
-  { id: 272437 }, { id: 18466 }, { id: 11684, enchant: 1900 }, { id: 19321, enchant: 7663 }, { id: 18323 },
+  { id: 272437 }, { id: 18466 }, { id: 11684, enchant: 1900 }, { id: 19321, enchant: 1886 }, { id: 18323 },
 ];
 
 // The wowsims Pre-BiS Fury 2H set (ui/specs/warrior/dps/gear_sets/prebis_fury_2h.gear.json, wowsims 6e1d3c6, f49c1c5,
@@ -635,10 +636,11 @@ Object.assign(SPECS, {
 // The wowsims gear sets for these specs carry no enchants (resto on its P1 set, Protection Paladin, the priest's; the
 // Feral sets are enchanted since wowsims #1256): they get the usual ones for the role, by slot (head, neck, shoulders,
 // back, chest, wrist, hands, waist, legs, feet, rings, trinkets, main hand, off hand, ranged). Casters as wowsims'
-// Balance pre-raid set has them (Balance itself plays that set with its own enchants, wowsims a6b8a65), with the gloves of the school the build casts most; healers healing power; Protection Paladin as Protection Warrior,
+// Balance pre-raid set has them (Balance itself plays that set with its own enchants, wowsims a6b8a65; the cloak bare since
+// 32815b6, as phase 1 holds no Subtlety), with the gloves of the school the build casts most; healers healing power; Protection Paladin as Protection Warrior,
 // with spell power for its holy threat. Only empty slots of items worn are filled.
-const CASTER = (hands, mh) => ({ 0: 2544, 1: 8218, 3: 2621, 4: 8492, 5: 7665, 6: hands, 8: 2544, 9: 8492, 14: mh });
-const HEALER = (mh) => ({ 0: 1509, 1: 8219, 3: 2621, 4: 1891, 5: 2566, 6: 2617, 8: 1509, 9: 8492, 14: mh });
+const CASTER = (hands, mh) => ({ 0: 2544, 1: 8218, 4: 8492, 5: 7665, 6: hands, 8: 2544, 9: 8492, 14: mh });
+const HEALER = (mh) => ({ 0: 1509, 1: 8219, 4: 1891, 5: 2566, 6: 2617, 8: 1509, 9: 8492, 14: mh });
 const SHADOW_POWER = 2614;
 const HOLY_POWER = 7646;
 const SPELL_POWER = 2504;      // a one-hander
