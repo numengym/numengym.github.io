@@ -1162,7 +1162,7 @@ export class Unit {
       this.applyEffect(p.fx, `proc${i}`, label, p.icon);
       if (chain && p.strike && target && !target.dead) this.rollProcs('mh', false, target, false, false, true);
     });
-    // Touch of the Grave (Undead): a shadow drain of 5% of maximum health.
+    // Touch of the Grave (Undead): a shadow drain of 4% of maximum health (1260198).
     const tog = this.racial.touchOfTheGrave;
     if (tog && (this.procIcd.tog || 0) <= this.t && this.rng() < tog.chance) {
       this.procIcd.tog = this.t + tog.icd;

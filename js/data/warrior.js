@@ -57,7 +57,7 @@ export const RACIALS = {
   RaceDwarf: { hitPct: 1 },   // Artisan's Precision
   // Will of the Forsaken (7744, classic: not in wowsims): 5 sec immune to fear, usable while feared to break it; 2 min.
   RaceUndead: {
-    touchOfTheGrave: { chance: 0.2, casterChance: 0.3, icd: 15, healthPct: 0.05 }, // 0.3 for the casting classes (sim/core/racials.go)
+    touchOfTheGrave: { chance: 0.2, casterChance: 0.3, icd: 15, healthPct: 0.04 }, // 1260189 / 1260201 (0.3 for the casting classes) and 1260198: 4% of max health since build 71346 (5% before, wowsims 2fb1c66)
     active: { name: 'Will of the Forsaken', spellId: 7744, icon: 'spell_shadow_raisedead', cd: 120, duration: 5, fearImmune: true },
   },
   RaceHighOrderSkyborne: { attackSpeedMult: 1.02 },  // Wind Blessed

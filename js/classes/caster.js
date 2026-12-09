@@ -154,7 +154,7 @@ export class CasterFight extends Unit {
     return this.targets.filter((t) => !t.dead && (ground ? Math.abs(this.geo.dist[t.i] - d0) <= radius : this.geo.dist[t.i] <= radius));
   }
 
-  // Touch of the Grave (Undead): a damaging spell landing has a chance (once in 15 sec) to drain 5% of your maximum
+  // Touch of the Grave (Undead): a damaging spell landing has a chance (once in 15 sec) to drain 4% of your maximum
   // health from the target as Shadow damage, which rolls to hit and takes no modifiers (a spell landing for Judgement of
   // Wisdom).
   touchOfTheGrave(target) {
