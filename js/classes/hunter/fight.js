@@ -4,7 +4,7 @@
 // Marksmanship and Survival talents. Formulas follow wowsims/forever sim/hunter/*.go.
 import {
   ABILITIES, AMMO_DPS, ASPECTS, AURAS, BARRAGE, BEASTSTALKER, DAZED, EFFICIENCY, HAWK, HAWKS, MELEE_ABILITIES, MORTAL_SHOTS, NORMALIZED_SHOT_BONUS, PET, QUICK_STRIKES, QUIVER_HASTE,
-  PET_CHARGE, PET_FAMILIES, PET_SPELLS, RANGED, STRIKERS, WILDSTALKER, SCOPES, START_ASPECT, TALENT, TRACKING_FOR, TRAP, TRUESHOT_RAP,
+  PET_CHARGE, PET_FAMILIES, PET_SPELLS, RANGED, STRIKERS, WILDSTALKER, WILDSTALKER_SHOTS, SCOPES, START_ASPECT, TALENT, TRACKING_FOR, TRAP, TRUESHOT_RAP,
   parseTalents,
 } from '../../data/hunter.js';
 import { SPELL_MISS } from '../../data/mage.js';
@@ -584,7 +584,7 @@ export class HunterFight extends CasterFight {
     if (id === 'arcaneShot') return cd - (TALENT.improvedArcaneShot.cd[this.tal.improvedArcaneShot] || 0);
     // Flat cooldown mods first, then the multipliers (wowsims spell_mod.go: CD.Duration + flat, times CdMultiplier).
     if (id === 'rapidFire') return cd - (TALENT.rapidKilling.rapidFireCd[this.tal.rapidKilling] || 0) - (this.setCount("Striker's Garb") >= 5 ? STRIKERS.rapidFireCd : 0);
-    if (id === 'aimedShot' && this.setCount('Wildstalker Armor') >= 5) return cd - WILDSTALKER.aimedShotCd;
+    if (WILDSTALKER_SHOTS.has(id) && this.setCount('Wildstalker Armor') >= 5) return cd - WILDSTALKER.shotCd;
     if (ABILITIES[id].trap) {
       // Wildstalker 3 pieces: every trap (1325909's mask 0:128, every trap row's; Frost and Freezing Trap's own bits
       // before wowsims 8986b8f, hotfix 114670).

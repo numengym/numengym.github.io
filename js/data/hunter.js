@@ -61,9 +61,10 @@ export const TRUESHOT_RAP = 90; // 20906 (wowsims d847055, hotfixes of 2026-12-0
 export const BEASTSTALKER = { chance: 0.05, mana: 200 };
 // Wildstalker Armor (2101, the Tier 1 set, wowsims f5e30d4 item_sets.go): 2 pieces +1% attack and casting speed
 // (1300945), 3 pieces 3 sec off every trap (1301012; Frost and Freezing Trap only before wowsims 8986b8f), 4 pieces +36 melee attack power against Beasts
-// (1301078), 5 pieces 1 sec off Aimed Shot (1301252). Striker's Garb (509): 3 pieces Arcane Shot 10% less mana (26173),
+// (1301078), 5 pieces 1 sec off Aimed Shot, Multi-Shot and Strider Kick (1301252; Aimed Shot alone before build 71346, wowsims 2fb1c66). Striker's Garb (509): 3 pieces Arcane Shot 10% less mana (26173),
 // 5 pieces 2 min off Rapid Fire (26174).
-export const WILDSTALKER = { haste: 0.01, trapCd: 3, beastAp: 36, aimedShotCd: 1 };
+export const WILDSTALKER = { haste: 0.01, trapCd: 3, beastAp: 36, shotCd: 1 };
+export const WILDSTALKER_SHOTS = new Set(['aimedShot', 'multiShot', 'striderKick']); // 1326293's class mask 0:135168 2:2097152
 export const STRIKERS = { arcaneShotCost: 0.1, rapidFireCd: 120 };
 
 // The tamed pet (pets.go), as the BM preset brings it: its own attack power is 30% of a level 60 creature's damage per
