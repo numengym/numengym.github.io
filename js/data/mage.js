@@ -189,12 +189,12 @@ export const THREAT_NAMES = {};
 
 // The wowsims Preraid gear set (ui/specs/mage/dps/gear_sets/preraid.gear.json, enchanted; one set for both factions since
 // e1d9ac4 / 6f84ef1), used by every preset: since 7db34b7 / 382e3c4 a one-handed Sageblade (22383) with Revelation and
-// Therazane's Touch (19315) in place of the two-hander 19102; since fe03f11 (PR #1466) the off hand with Superior Intellect
-// (7659).
+// Therazane's Touch (19315) in place of the two-hander 19102; since fe03f11 (PR #1466) the off hand enchanted, with Wisdom
+// (7661) since cfb8408 (Superior Intellect, 7659, is not to be had in phase 1).
 export const GEAR = [
   { id: 226935, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 1893 },
   { id: 226929, enchant: 7665 }, { id: 226930, enchant: 7647 }, { id: 18405 }, { id: 226933, enchant: 2544 },
-  { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 12543 }, { id: 22268 }, { id: 13968 }, { id: 22383, enchant: 8217 }, { id: 19315, enchant: 7659 },
+  { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 12543 }, { id: 22268 }, { id: 13968 }, { id: 22383, enchant: 8217 }, { id: 19315, enchant: 7661 },
   { id: 13938 },
 ];
 // The wowsims Fire Preraid gear set (ui/specs/mage/dps/gear_sets/preraidFire.gear.json, wowsims d3cdcc5 / PR #1094),
@@ -207,11 +207,12 @@ export const FIRE_GEAR = [
   { id: 13938 },
 ];
 // The wowsims Frost Preraid gear set (ui/specs/mage/dps/gear_sets/preraidFrost.gear.json, wowsims 96b6a47 / PR #1111),
-// both Frost builds' own since then: the Fire set with Enchant Gloves - Frost Power (2615) on the hands and the Wand of
-// Biting Cold (19108) in place of the Bonecreeper Stylus.
+// both Frost builds' own since then: the Fire set with Enchant Gloves - Minor Haste (931; Frost Power, 2615, until
+// wowsims cfb8408, as phase 1 does not hold it) on the hands and the Wand of Biting Cold (19108) in place of the
+// Bonecreeper Stylus.
 export const FROST_GEAR = [
   { id: 226935, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 8492 },
-  { id: 226929, enchant: 7665 }, { id: 226930, enchant: 2615 }, { id: 18405 }, { id: 226933, enchant: 2544 },
+  { id: 226929, enchant: 7665 }, { id: 226930, enchant: 931 }, { id: 18405 }, { id: 226933, enchant: 2544 },
   { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 22339 }, { id: 272438 }, { id: 13968 }, { id: 944, enchant: 7662 }, {},
   { id: 19108 },
 ];
