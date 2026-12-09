@@ -724,6 +724,7 @@ const CLASS_PROFESSIONS = {
 const SPEC_PROFESSIONS = {
   protPaladin: ['Engineering', 'Enchanting'], holyPaladin: ['Enchanting'], holyPriest: ['Tailoring', 'Enchanting'],
   enhancement: ['Engineering', 'Leatherworking'], balance: ['Enchanting', 'Leatherworking'], restoDruid: ['Tailoring', 'Enchanting'],
+  feralBear: ['Engineering', 'Blacksmithing'], // wowsims 4779395
 };
 for (const [spec, def] of Object.entries(SPECS)) {
   def.loadout = { ...def.loadout, professions: SPEC_PROFESSIONS[spec] || SPEC_PROFESSIONS[baseSpec(spec)] || CLASS_PROFESSIONS[def.classId || 'warrior'] || [] };

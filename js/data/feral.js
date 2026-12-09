@@ -11,9 +11,10 @@ import { TALENT_TREE_DATA, TALENT_TREES, parseTalents } from './druid.js';
 export { TALENT_TREE_DATA, TALENT_TREES, parseTalents };
 
 // The wowsims Cat, Bear and Hybrid presets (ui/specs/druid/feralcat/presets.ts, feralbear/presets.ts). Bear as
-// wowsims 944f2ac (PR #972): Ferocity 5/5, Feral Instinct 3/3 and Blood Frenzy 1/2 for Furor.
+// wowsims 4779395 (PR #1484, "Refresh the dedicated Bear presets", now its default build): no Balance points, the
+// whole Feral tree.
 export const CAT_TALENTS = '050021-53200032123012125001-055';
-export const BEAR_TALENTS = '050022-5023030212310112501-055';
+export const BEAR_TALENTS = '-50230332123110125511-055';
 export const HYBRID_TALENTS = '050012-50230302123110125011-055';
 export const DEFAULT_TALENTS = CAT_TALENTS;
 
@@ -202,28 +203,30 @@ export const GEAR = {
     { id: 15065, enchant: 1508 }, { id: 226794, enchant: 1887 }, { id: 19325 }, { id: 272408 }, { id: 13965 }, { id: 280065 },
     { id: 19323, enchant: 1896 }, {}, { id: 220606 },
   ],
+  // wowsims 4779395 (bear.gear.siml): Necklace and Bracer Deflection, Cloak of Warding, Feralheart Grips and
+  // Waistguard, the rings swapped, Adaptive Combat Assistant for The Lion Horn of Stormwind.
   bear: [
-    { id: 226801, enchant: 1507 }, { id: 275736, enchant: 856 }, { id: 226798, enchant: 2488 }, { id: 272415, enchant: 1889 },
-    { id: 226804, enchant: 8490 }, { id: 226796, enchant: 1886 }, { id: 13258, randomSuffix: 13015, enchant: 8490 }, { id: 287040 },
-    { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 15855 }, { id: 260216 }, { id: 10418 }, { id: 14557 },
+    { id: 226801, enchant: 1507 }, { id: 275736, enchant: 925 }, { id: 226798, enchant: 2488 }, { id: 18413, enchant: 1889 },
+    { id: 226804, enchant: 8490 }, { id: 226796, enchant: 8214 }, { id: 226802, enchant: 8490 }, { id: 226797 },
+    { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 260216 }, { id: 15855 }, { id: 10418 }, { id: 272437 },
     { id: 18531, enchant: 8721 }, {}, { id: 23198 },
   ],
   catHybrid: [...FERALHEART_TANK, { id: 19323, enchant: 1896 }, {}, { id: 22397 }],
   bearHybrid: [...FERALHEART_TANK, { id: 18531, enchant: 8721 }, {}, { id: 23198 }],
 };
 
-// The wowsims default consumables (#1256). Cat: the potion slot is the Major Mana Potion (for Shifting Power), Demonic
-// Rune. Bear: the Mighty Rage Potion; its explosive is the Goblin Sapper Charge its list uses. Not modelled: a second
-// explosive (the cat's Goblin Sapper Charge, the bear's E-Z-Thro Dark Bomb), the cat's offensive potion, the defensive
-// potion and the Major Healthstone.
+// The wowsims default consumables (#1256; Bear as 4779395). Cat: the potion slot is the Major Mana Potion (for Shifting
+// Power), Demonic Rune. Bear: the Mighty Rage Potion; its explosive is the Goblin Sapper Charge its list uses; no
+// weightstone, Gift of Arthas, Phalanx, Mongoose and Troll's Blood. Not modelled: the cat's second explosive (Goblin
+// Sapper Charge), the cat's offensive potion, the defensive potion and the Major Healthstone.
 export const CONSUMABLES = {
   cat: {
     flaskId: 274274, foodId: 250072, conjuredId: 12662, explosiveId: 260817, mhImbueId: 12643, resourcePotId: 13444,
     elixirIds: [13452, 250329, 250341, 9088, 247755, 13454, 6373], extraIds: [12460, 8412, 12451, 21151, 12217],
   },
   bear: {
-    flaskId: 13510, foodId: 250068, mhImbueId: 12643, offensivePotId: 13442, explosiveId: 10646,
-    elixirIds: [9088, 13452, 250329, 247755, 13454, 6373], extraIds: [12460, 8411, 21151, 12451, 12217],
+    flaskId: 13510, foodId: 250068, offensivePotId: 13442, explosiveId: 10646,
+    elixirIds: [9088, 250329, 13452, 3826], extraIds: [12460, 8411, 12451, 21151],
   },
 };
 // Raid buffs and debuffs as the presets have them; your own Leader of the Pack is on. Rend and Tear assumes another
