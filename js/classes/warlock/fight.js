@@ -545,7 +545,7 @@ export class WarlockFight extends CasterFight {
     this.record('demonicBrand', 'Demonic Brand', dmg, crit ? 'crit' : 'hit', target.i);
   }
 
-  // The Succubus swings every 2 s (glancing, behind the target; -20% auto attack damage, data/warlock.js PET_AUTO_ATTACK), the Imp casts Firebolt as its mana allows. At the
+  // The Succubus swings every 2 s (glancing, behind the target; -17% auto attack damage, data/warlock.js PET_AUTO_ATTACK), the Imp casts Firebolt as its mana allows. At the
   // pull an assisting demon goes in (the Succubus walks in from your side first); the pet bar sends it in or calls it
   // back later (classes/caster.js), each engagement its own loop (p.loop) so a recalled demon's swings stop.
   startPet() {

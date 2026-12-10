@@ -146,10 +146,11 @@ export const ABILITIES = {
 // A demon's spell damage is a tenth of yours (and Demonic Knowledge's), its crit your spell crit, its spell hit yours
 // and its melee hit 8/17 of it. Its mana regenerates by a share of your Intellect as mana per 5 sec. The level 60
 // creature dps is 72.54 since hotfix push 114836 (wowsims 4f9dcac; 60.45 before), and a demon's white swing takes
-// Warlock Pet Scaling's (416189) -20% auto attack damage (PET_AUTO_ATTACK; wowsims 8bf0789, EV-0280: not yet in game,
+// Warlock Pet Scaling's (416189) -17% auto attack damage (PET_AUTO_ATTACK; wowsims 9aa8ca9, hotfix push 114916: -20% since
+// 8bf0789; EV-0280: not yet in game,
 // a bug being fixed).
 export const CREATURE_DPS = 72.54349517822266;
-export const PET_AUTO_ATTACK = 0.8;
+export const PET_AUTO_ATTACK = 0.83;
 export const PETS = {
   imp: {
     name: 'Imp', mana: 576 + 264 * 5, mp5PerOwnerInt: 0.3, school: 'fire',

@@ -1015,7 +1015,7 @@ export class HunterFight extends CasterFight {
     const target = this.target;
     const s = PET.swing;
     const outcome = this.petRoll(true);
-    // Faster Attack keeps the damage a second (less a swing); Hunter Pet Scaling's -20% auto attack damage (wowsims 8bf0789).
+    // Faster Attack keeps the damage a second (less a swing); Hunter Pet Scaling's -17% auto attack damage (wowsims 9aa8ca9).
     const raw = s.avg * (1 + (this.rng() * 2 - 1) * s.spread) + this.petAp() / 14 * s.speed;
     p.chargeAp = 0; // the Boar's Charge, spent
     const mult = PET.autoAttack / (1 + this.petAttackSpeed());

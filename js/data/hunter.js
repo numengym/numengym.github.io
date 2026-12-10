@@ -75,12 +75,13 @@ export const STRIKERS = { arcaneShotCost: 0.1, rapidFireCd: 120 };
 // Aggression left wowsims in 8aa26cc: no Beast Training spell teaches it). Its focus: 100, 1 every 0.1 s (Bestial
 // Discipline more), full at the pull (wowsims 8223020, core/focus.go: 10 a second as combat logs read it, 25 every 5 s
 // before), faster with your ranged haste auras while they last (fight.js petFocusSpeed, wowsims 8f08858, EV-0072). The attack power it inherits is taken at the summon and kept while it is out (pets.go keepSummonStats).
-// Its white swing takes Hunter Pet Scaling's (415429) -20% auto attack damage (PET.autoAttack, wowsims 8bf0789, EV-0280).
+// Its white swing takes Hunter Pet Scaling's (415429) -17% auto attack damage (PET.autoAttack, wowsims 9aa8ca9, hotfix push
+// 114916; -20% since wowsims 8bf0789, EV-0280).
 export const CREATURE_DPS = 72.54349517822266;
 const PET_AP = 0.3 * 14 * CREATURE_DPS;
 export const PET = {
   swing: { avg: (CREATURE_DPS - PET_AP / 14) * 2, spread: 0.2, speed: 2 }, ap: PET_AP, apShare: 0.1,
-  happiness: 1.25, attackSpeed: 0.25, autoAttack: 0.8,
+  happiness: 1.25, attackSpeed: 0.25, autoAttack: 0.83,
   focus: { max: 100, tick: 1, every: 0.1 }, gcd: 1.5,
   // From beside you to melee range at 7 yards a second, Dash (23110: 80% faster) when it starts.
   speed: 7, dash: 0.8,
