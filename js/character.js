@@ -391,6 +391,15 @@ export function computeSheet(loadout, opts = {}) {
   let setRap = 0;
   if ((sets['Beaststalker Armor'] || 0) >= 3) { b.ap += 30; setRap += 30; }
   if ((sets['Beaststalker Armor'] || 0) >= 6) b.mp5 += 8;
+  // The Tier 1 sets' second 4-piece spell, beside the bonus against a creature type (hotfix push 114916, wowsims 9aa8ca9
+  // and 4d24cbd): Attack Power 24 (1335843: +24 attack power and ranged attack power) or Increase Spell Dam 14 (1335846:
+  // +14 spell damage and healing). The bonuses against a creature type stay the class fights' (the hunter's beastAp).
+  for (const set of ['Battlegear of Glory', 'Wildstalker Armor', 'Grimstitch Armor', 'Grovekeeper Ferocity', 'Justice Battlegear', "The Spiritcaller's Rage"]) {
+    if ((sets[set] || 0) >= 4) { b.ap += 24; setRap += 24; }
+  }
+  for (const set of ['Manaflare Regalia', 'Raiments of Conviction', 'Demonheart Raiment', 'Grovekeeper Eclipse', "The Spiritcaller's Storm"]) {
+    if ((sets[set] || 0) >= 4) b.spellPower += 14;
+  }
   const classId = opts.classId || loadout.classId || 'warrior';
   const cs = CLASS_STATS[classId] || CLASS_STATS.warrior;
   const base = cs.base;
