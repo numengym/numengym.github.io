@@ -24,6 +24,11 @@ const DUAL_WIELD_MISS = 0.19;
 // items_weapons.go ProcBuffDurationExtras, EV-0225). It goes up in the instant of the hit that procs it, so the Windfury
 // Totem strike and extra attacks that hit sets off roll under it, as rollProcs already does (wowsims 94ad54b).
 const PROC_DURATION_EXTRA = { 16551: 0.01 };
+// The weapons' Fatal Wound (and Gut Ripper's Wound) strikes, which deal their second effect's percent more to a target
+// at or below the health percent their third effect states (25%), from that phase's start: Pendulum of Doom 10373,
+// Diabolic Skiver 18206 and Blackhand Doomsaw 16549 50%, Vis'kag the Bloodletter 1305394 75%, Gut Ripper 18107 100%
+// (wowsims items_weapons.go fatalWound, IsBelowExecuteHealth; Vis'kag since a70f885).
+const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1305394, 18107]);
 // The explosives whose spell states the stun mechanic (12): the bombs and grenades (wowsims af3c761, sim/core/spelldata
 // IsStun). Every target here is a level 63 raid target, which is stun-immune (sim/core/target.go), so they miss it
 // whole, their damage included; dynamite and sapper charges hit it.
@@ -1085,7 +1090,9 @@ export class Unit {
         const targets = key === 'explosive' ? this.targets.filter((t) => t.i === this.primary || this.geo.dist[t.i] <= 10) : [this.target];
         for (const target of targets) {
           if (key === 'explosive' && STUN_EXPLOSIVES.has(fx.b)) { this.record('proc:' + fx.b, name, 0, 'miss', target.i, icon); continue; }
-          const dmg = sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target);
+          let dmg = sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target);
+          if (FATAL_WOUNDS.has(fx.b) && (this.o.execute || 'last20') !== 'never' && this.started
+            && this.healthPct(target.i) <= (sp.fx[2].bp || 0) / 100) dmg *= 1 + (sp.fx[1].bp || 0) / 100;
           this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
         }
       } else if (e.t === 'E_ENERGIZE') {
