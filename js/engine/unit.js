@@ -26,9 +26,10 @@ const DUAL_WIELD_MISS = 0.19;
 const PROC_DURATION_EXTRA = { 16551: 0.01 };
 // The weapons' Fatal Wound (and Gut Ripper's Wound) strikes, which deal their second effect's percent more to a target
 // at or below the health percent their third effect states (25%), from that phase's start: Pendulum of Doom 10373,
-// Diabolic Skiver 18206 and Blackhand Doomsaw 16549 50%, Vis'kag the Bloodletter 1305394 75%, Gut Ripper 18107 100%
-// (wowsims items_weapons.go fatalWound, IsBelowExecuteHealth; Vis'kag since a70f885).
-const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1305394, 18107]);
+// Diabolic Skiver 18206 and Blackhand Doomsaw 16549 50%, Deathblow 1300185 and Vis'kag the Bloodletter 1305394 75%,
+// Gut Ripper 18107 100% (wowsims items_weapons.go fatalWound, IsBelowExecuteHealth; Vis'kag since a70f885, Deathblow
+// since 6278f41).
+const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // Proc damage spells that deal their second effect's factor against the creature types their tooltip names (wowsims
 // tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
 // (Abysswalker Greathammer 280206, 1.7 procs per minute since wowsims 7634231, EV-0286) 3 times against Undead and
