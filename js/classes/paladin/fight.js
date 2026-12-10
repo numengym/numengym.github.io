@@ -190,7 +190,7 @@ export class PaladinFight extends Unit {
   // Spell crit: Intellect and gear, and Conviction (Holy Power gives crit healing now, not crit), which misses Hammer of
   // Wrath (wowsims eaf385d, EV-0249).
   spellCrit(id) {
-    const crit = this.baseSpellCrit + this.tempStats().critRating / RATING.crit + this.tempStats().critPct
+    const crit = this.baseSpellCrit + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit()
       + (id === 'hammerOfWrath' ? 0 : this.convictionCrit());
     return Math.min(1, crit / 100);
   }
@@ -221,7 +221,7 @@ export class PaladinFight extends Unit {
   // spell power at the spell's coefficient (coef), outside any weapon percent.
   holyMelee(key, name, raw, target, { critOnly = false, bonusCrit = 0, coef = 0, ranged = false } = {}) {
     let outcome;
-    if (critOnly) outcome = this.rng() < Math.max(0, (this.critPct() + bonusCrit) / 100 - this.tables.mh.critSuppression) ? 'crit' : 'hit';
+    if (critOnly) outcome = this.rng() < Math.max(0, (this.critPct() + this.lowHealthCrit(target) + bonusCrit) / 100 - this.tables.mh.critSuppression) ? 'crit' : 'hit';
     else if (ranged) outcome = this.rollJudgementRanged(target);
     else outcome = this.rollYellow('mh', target, bonusCrit);
     let dmg = 0;

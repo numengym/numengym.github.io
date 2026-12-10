@@ -76,6 +76,10 @@ export const IMPROVED_RIP_IDOL = { id: 220606, duration: 2 };
 // Idol of Ferocity (22397, equip 27851): Claw and Rake cost 2 less energy; Idol of Brutality (23198, equip 28855):
 // Maul and Swipe 2 less rage (its -20 in the row's tenths of rage). Flat cost modifiers on their class masks (Claw and
 // Rake 4096, Maul and Swipe 2048), as wowsims 944f2ac (PR #972, druid/item_idols.go).
+// Idol of Shifting Tides (263411, equip 1270470 Clever Shapeshifter): the forms and Shifting Power (its mask 0x20000000)
+// cost 40 less mana, a flat cost modifier taken before Natural Shapeshifter's percent (wowsims 00957e7, EV-0284; spell.go
+// ManaCost: FlatModifier before PercentModifier). We model Shifting Power's cost alone.
+export const SHIFTING_TIDES_IDOL = { id: 263411, mana: 40 };
 export const COST_IDOLS = [
   { id: 22397, abilities: new Set(['claw', 'rake']), cost: 2 },
   { id: 23198, abilities: new Set(['maul', 'swipe']), cost: 2 },

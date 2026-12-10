@@ -29,6 +29,10 @@ const PROC_DURATION_EXTRA = { 16551: 0.01 };
 // Diabolic Skiver 18206 and Blackhand Doomsaw 16549 50%, Vis'kag the Bloodletter 1305394 75%, Gut Ripper 18107 100%
 // (wowsims items_weapons.go fatalWound, IsBelowExecuteHealth; Vis'kag since a70f885).
 const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1305394, 18107]);
+// Blackthorne Boots (278501, equip 1306900 A_MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH, 6, misc2 25): 6% more crit chance,
+// melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
+// 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
+const LOW_HEALTH_CRIT = { id: 278501, critPct: 6, health: 0.25 };
 // The explosives whose spell states the stun mechanic (12): the bombs and grenades (wowsims af3c761, sim/core/spelldata
 // IsStun). Every target here is a level 63 raid target, which is stun-immune (sim/core/target.go), so they miss it
 // whole, their damage included; dynamite and sapper charges hit it.
@@ -322,7 +326,12 @@ export class Unit {
   // Your crit against one target: critPct() and your mark's crit on it (A_MOD_CRIT_CHANCE_FOR_CASTER).
   critPctOn(target) {
     const own = target && this.own(target);
-    return this.critPct() + (own && own.markCritEnd > this.t ? own.markCrit || 0 : 0);
+    return this.critPct() + (own && own.markCritEnd > this.t ? own.markCrit || 0 : 0) + this.lowHealthCrit(target);
+  }
+  // Blackthorne Boots' crit against a target below 25% health (LOW_HEALTH_CRIT); the spell crit chances add it too.
+  lowHealthCrit(target = this.target) {
+    if (!(this.c.itemIds || []).includes(LOW_HEALTH_CRIT.id) || (this.o.execute || 'last20') === 'never' || !this.started) return 0;
+    return this.healthPct(target ? target.i : this.primary) <= LOW_HEALTH_CRIT.health ? LOW_HEALTH_CRIT.critPct : 0;
   }
 
   hasteMult() {

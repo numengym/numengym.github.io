@@ -559,7 +559,7 @@ export class RogueFight extends Unit {
         let dmg = 0;
         let outcome = 'hit';
         if (this.dual) {
-          outcome = this.rng() < (this.critPct() + this.handCrit('oh')) / 100 - this.tables.oh.critSuppression ? 'crit' : 'hit';
+          outcome = this.rng() < (this.critPct() + this.lowHealthCrit() + this.handCrit('oh')) / 100 - this.tables.oh.critSuppression ? 'crit' : 'hit';
           dmg = (0.5 * this.offhandMult() * this.weaponDamage('oh', false) * ab.weapon + this.physDmgBonus()) * this.damageMult() * this.armorMult(target);
           if (outcome === 'crit') dmg *= this.critMultiplier(true, id);
         }
@@ -699,7 +699,7 @@ export class RogueFight extends Unit {
   // One of Mutilate's strikes: it cannot miss, be dodged or parried (the cast rolled that), only crit.
   mutilateHit(key, hand, raw, bonusCrit) {
     const target = this.target;
-    let crit = (this.critPct() + bonusCrit + this.handCrit(hand)) / 100 - this.tables[hand].critSuppression;
+    let crit = (this.critPct() + this.lowHealthCrit(target) + bonusCrit + this.handCrit(hand)) / 100 - this.tables[hand].critSuppression;
     if (this.aura('coldBlood')) crit = 1;
     const outcome = this.rng() < crit ? 'crit' : 'hit';
     let dmg = raw() * this.abilityMult(key) + this.physDmgBonus();

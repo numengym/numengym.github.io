@@ -48,7 +48,7 @@ export class DruidFight extends CasterFight {
   }
 
   critChance(id) {
-    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct;
+    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit();
     crit += this.tempStats().int * this.cs.critPerInt * (this.c.statMult || 1);
     if (id === 'moonfire') crit += TALENT.moonAndStars.critPct[this.tal.moonAndStars] || 0;
     // Eclipse's effect 5 (push 114344, wowsims b57a61d): Wrath's crit.

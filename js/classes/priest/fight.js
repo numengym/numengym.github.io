@@ -79,7 +79,7 @@ export class PriestFight extends CasterFight {
   // Crit: a direct spell under Inner Focus crits 25% more; Shadow Word: Death more on a low target (Early Demise); Holy
   // spells more with Holy Specialization.
   critChance(id, { focus = false, periodic = false } = {}) {
-    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct;
+    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit();
     crit += this.tempStats().int * this.cs.critPerInt * (this.c.statMult || 1);
     if (focus && !periodic) crit += ABILITIES.innerFocus.critPct;
     if (ABILITIES[id].school === 'holy') crit += TALENT.holySpecialization.critPct[this.tal.holySpecialization] || 0;

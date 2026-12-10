@@ -81,7 +81,7 @@ export class WarlockFight extends CasterFight {
   }
 
   spellCrit() {
-    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct;
+    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit();
     crit += this.tempStats().int * this.cs.critPerInt * (this.c.statMult || 1);
     const r = this.racialActive();
     if (r && r.critPct) crit += r.critPct;

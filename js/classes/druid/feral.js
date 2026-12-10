@@ -4,7 +4,7 @@
 // resource (Shifting Power, Innervate, the mana potion). Formulas follow wowsims/forever sim/druid/*.go.
 import {
   ABILITIES, AURAS, BEAR_GCD, CAT_GCD, CLEARCASTING, ENERGY, ENRAGE, FEROCITY_ENERGY, FEROCITY_RAGE, FORMS, GENESIS,
-  COST_IDOLS, ENRAGED_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
+  COST_IDOLS, ENRAGED_IDOL, SHIFTING_TIDES_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
 } from '../../data/feral.js';
 import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { DAMAGE_TAKEN_RAGE, PLAYER_LEVEL, RAGE, THREAT } from '../../data/warrior.js';
@@ -78,6 +78,7 @@ export class FeralFight extends Unit {
     this.icd = {};
     this.idolCd = (sheet.itemIds || []).includes(HOWLING_IDOL.id) ? HOWLING_IDOL.cd : 0;
     this.enrageTick = ENRAGE.perSec + ((sheet.itemIds || []).includes(ENRAGED_IDOL.id) ? ENRAGED_IDOL.perTick : 0);
+    this.tidesIdol = (sheet.itemIds || []).includes(SHIFTING_TIDES_IDOL.id) ? SHIFTING_TIDES_IDOL.mana : 0;
     this.costIdols = COST_IDOLS.filter((x) => (sheet.itemIds || []).includes(x.id));
     this.ripIdolTicks = (sheet.itemIds || []).includes(IMPROVED_RIP_IDOL.id) ? IMPROVED_RIP_IDOL.duration / ABILITIES.rip.period : 0;
     this.setAura(this.form === 'cat' ? 'catForm' : 'bearForm', Infinity);
@@ -231,7 +232,8 @@ export class FeralFight extends Unit {
   manaCost(id) {
     const ab = ABILITIES[id];
     if (!ab || !ab.costPct) return 0;
-    return Math.round(ab.costPct * this.cs.base.mana) * (1 - (id === 'shiftingPower' ? TALENT.naturalShapeshifter.cost[this.tal.naturalShapeshifter] || 0 : 0));
+    if (id !== 'shiftingPower') return Math.round(ab.costPct * this.cs.base.mana);
+    return Math.max(0, Math.round(ab.costPct * this.cs.base.mana) - this.tidesIdol) * (1 - (TALENT.naturalShapeshifter.cost[this.tal.naturalShapeshifter] || 0));
   }
 
   // Innervate changes the regeneration: the mana up to its start or end is counted at the old rate.

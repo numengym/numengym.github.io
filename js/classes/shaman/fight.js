@@ -4,7 +4,7 @@
 // and the Elemental talents. Formulas follow wowsims/forever sim/shaman/*.go.
 import {
   ABILITIES, ALACRITY, AURAS, CALL_OF_FLAME, CALL_OF_THUNDER, CLEARCASTING, CONCUSSION, CONVECTION, LIGHTNING, REVELATION, SHAMANISTIC_FOCUS, SPELL_CRIT_BONUS,
-  SPELL_MISS, TALENT, TOTEM_OF_RAGE, TOTEM_OF_THE_STORM, TOTEM_OF_THUNDER, TOTEM_SLOTS, FURIOUS_STORM, DEFAULT_TOTEM_SET, parseTalents,
+  SPELL_MISS, TALENT, TOTEM_OF_RAGE, TOTEM_OF_THE_STORM, CHARGED_FLAMES_TOTEM, TOTEM_OF_THUNDER, TOTEM_SLOTS, FURIOUS_STORM, DEFAULT_TOTEM_SET, parseTalents,
 } from '../../data/shaman.js';
 import { RATING } from '../../data/warrior.js';
 import { CasterFight } from '../caster.js';
@@ -41,6 +41,7 @@ export class ShamanFight extends CasterFight {
     this.stormTotem = (sheet.itemIds || []).includes(TOTEM_OF_THE_STORM.id) ? TOTEM_OF_THE_STORM.base : 0;
     this.thunderTotem = (sheet.itemIds || []).includes(TOTEM_OF_THUNDER.id) ? TOTEM_OF_THUNDER.critPct : 0;
     this.rageTotem = (sheet.itemIds || []).includes(TOTEM_OF_RAGE.id) ? TOTEM_OF_RAGE.dmg : 0;
+    this.flameTotem = (sheet.itemIds || []).includes(CHARGED_FLAMES_TOTEM.id) ? CHARGED_FLAMES_TOTEM.cost : 0;
     const sets = sheet.sets || {};
     this.furiousStorm = Object.entries(FURIOUS_STORM.sets).some(([name, n]) => (sets[name] || 0) >= n);
     // The totem in each element's slot: { id, end }.
@@ -100,7 +101,7 @@ export class ShamanFight extends CasterFight {
   // Call of Thunder: more crit for Lightning Bolt, Chain Lightning and their overloads (16120, push 113596). Totem of
   // Thunder: more for Lightning Bolt and its overloads (src: the spell an overload copies).
   critChance(id, src = id) {
-    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct;
+    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit();
     crit += this.tempStats().int * this.cs.critPerInt * (this.c.statMult || 1);
     const r = this.racialActive();
     if (r && r.critPct) crit += r.critPct;
@@ -154,6 +155,7 @@ export class ShamanFight extends CasterFight {
     let cost = ab.cost || 0;
     if (!cost) return 0;
     if (CLEARCASTING.has(id) && this.aura('clearcasting')) return 0;
+    if (this.flameTotem && CHARGED_FLAMES_TOTEM.spells.has(id)) cost = Math.max(0, cost - this.flameTotem); // flat, before the percents
     if (CONVECTION.has(id)) cost *= 1 - (TALENT.convection.cost[this.tal.convection] || 0);
     if (this.tal.callOfThunder && CALL_OF_THUNDER.has(id)) cost *= 1 - TALENT.callOfThunder.cost; // 16120 effect 2 (build 71309)
     if (SHAMANISTIC_FOCUS.has(id) && this.tal.shamanisticFocus) cost *= 1 - TALENT.shamanisticFocus.cost;

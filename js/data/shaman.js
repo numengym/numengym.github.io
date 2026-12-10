@@ -188,6 +188,10 @@ export const TOTEM_OF_THE_STORM = { id: 23199, base: 33 };
 // Totem of Thunder (228176, equip 461295): 1% more crit for Lightning Bolt, its family mask (0: 1), which the bolt's
 // overload rows (408439...) carry too, Chain Lightning's not (wowsims e1386e2, item_totems.go).
 export const TOTEM_OF_THUNDER = { id: 228176, critPct: 1, spells: new Set(['lightningBolt', 'lightningBoltR8']) };
+// Totem of Charged Flames (263412, equip 1270478 Flame Charged): Lightning Bolt (every rank) and Flame Shock cost 5 less
+// mana (a flat cost modifier, -5, on mask 0x10000001), taken before the percent cuts, so Convection and Call of Thunder
+// scale it (wowsims 524723a / 3cfaa30, spell.go ManaCost: FlatModifier before PercentModifier).
+export const CHARGED_FLAMES_TOTEM = { id: 263412, cost: 5, spells: new Set(['lightningBolt', 'lightningBoltR8', 'flameShock']) };
 // Totem of Rage (22395, equip 27859): 2% more direct damage for the shocks (effect 1, mask 0x90100000) and 2% more
 // periodic damage for Flame Shock (effect 2, misc 22), multiplicative as every percent modifier (wowsims 204613c,
 // item_totems.go NewSpellDataEquipAura). We model Flame Shock and Earth Shock.

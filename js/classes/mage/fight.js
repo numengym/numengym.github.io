@@ -91,7 +91,7 @@ export class MageFight extends CasterFight {
 
   critChance(id, school, frozen) {
     const t = this.tal;
-    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct;
+    let crit = this.baseCritPct + this.tempStats().critRating / RATING.crit + this.tempStats().critPct + this.lowHealthCrit();
     crit += this.tempStats().int * this.cs.critPerInt * (this.c.statMult || 1);
     crit += TALENT.arcaneInstability.critPct[t.arcaneInstability] || 0;
     if (school === 'arcane') crit += TALENT.arcaneImpact.critPct[t.arcaneImpact] || 0;

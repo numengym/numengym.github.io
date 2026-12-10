@@ -211,7 +211,7 @@ export class HunterFight extends CasterFight {
     return this.rng() < Math.max(0, this.rangedCritPct() / 100 - RANGED.critSuppression) ? 'crit' : 'hit';
   }
   // The crit of a ranged attack: yours with the scope's (the hawks and the pet have no scope).
-  rangedCritPct() { return this.critPct() + (this.scopeCrit || 0); }
+  rangedCritPct(target) { return this.critPct() + (this.scopeCrit || 0) + this.lowHealthCrit(target); }
 
   // The weapon's roll plus ranged attack power, at the weapon's speed or normalized.
   rangedDamage(normalized, target) {
@@ -288,7 +288,7 @@ export class HunterFight extends CasterFight {
       // Its ticks crit at your melee crit (wowsims OutcomeTickPhysicalCrit).
       this.schedule(this.t + L.period * k, () => {
         if (own.lacerate !== token) return;
-        const crit = this.rng() < this.critPct() / 100;
+        const crit = this.rng() < (this.critPct() + this.lowHealthCrit(target)) / 100;
         this.record('laceratingStrikes', 'Lacerating Strikes', own.lacerateTick * (crit ? 2 : 1), crit ? 'crit' : 'hit', target.i);
       });
     }
@@ -1172,7 +1172,7 @@ export class HunterFight extends CasterFight {
     const rap = this.rap(target);
     const mult = this.damageMult();
     this.schedule(this.t + Math.max(d.minTravel, (this.geo.dist[target.i] || 0) / d.travel), () => {
-      const crit = this.rng() < Math.max(0, this.critPct() / 100 - RANGED.critSuppression);
+      const crit = this.rng() < Math.max(0, (this.critPct() + this.lowHealthCrit(target)) / 100 - RANGED.critSuppression);
       // Gift of Arthas's flat amount before armor (wowsims c9bbbd4).
       let dmg = ((base + d.rapCoef * rap) * mult + this.physDmgBonus(target)) * this.armorMult(target);
       if (crit) dmg *= 2;
