@@ -29,6 +29,11 @@ const PROC_DURATION_EXTRA = { 16551: 0.01 };
 // Diabolic Skiver 18206 and Blackhand Doomsaw 16549 50%, Vis'kag the Bloodletter 1305394 75%, Gut Ripper 18107 100%
 // (wowsims items_weapons.go fatalWound, IsBelowExecuteHealth; Vis'kag since a70f885).
 const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1305394, 18107]);
+// Proc damage spells that deal their second effect's factor against the creature types their tooltip names (wowsims
+// tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
+// (Abysswalker Greathammer 280206, 1.7 procs per minute since wowsims 7634231, EV-0286) 3 times against Undead and
+// Demons. wowsims keeps the tooltip's factor though logs show none in game (EV-0286). The creature is opts.creature.
+const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'] };
 // Blackthorne Boots (278501, equip 1306900 A_MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH, 6, misc2 25): 6% more crit chance,
 // melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
 // 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
@@ -1102,6 +1107,7 @@ export class Unit {
           let dmg = sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target);
           if (FATAL_WOUNDS.has(fx.b) && (this.o.execute || 'last20') !== 'never' && this.started
             && this.healthPct(target.i) <= (sp.fx[2].bp || 0) / 100) dmg *= 1 + (sp.fx[1].bp || 0) / 100;
+          if (VERSUS_DAMAGE[fx.b] && VERSUS_DAMAGE[fx.b].includes(this.o.creature)) dmg *= sp.fx[1].bp || 1;
           this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
         }
       } else if (e.t === 'E_ENERGIZE') {
