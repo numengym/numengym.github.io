@@ -56,7 +56,7 @@ def effect(e):
     if e.get('maxCumulativeStacks'): o['max'] = e['maxCumulativeStacks']
     return o
 
-keep_low = {9449, 17721, 254013}
+keep_low = {9449, 17721, 254013, 263411, 263412}
 items = []
 for it in db['items']:
     t = it.get('type') or 0
