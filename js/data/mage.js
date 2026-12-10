@@ -218,8 +218,8 @@ export const FROST_GEAR = [
 ];
 
 // The wowsims DefaultConsumables, raid buffs and debuffs for the mage, without its Scroll of Imbue Precision: a staff's
-// scroll, which wowsims does not put on the Sageblade. Not modelled: a second Mana Spring Totem (wowsims has 2), Mana
-// Tide Totem and Innervate.
+// scroll, which wowsims does not put on the Sageblade. Not modelled: a second Mana Spring Totem (wowsims has 2) and Mana
+// Tide Totem. No Innervate either, as wowsims since d05f049.
 export const CONSUMABLES = {
   flaskId: 13512, elixirIds: [13454, 250348, 250341, 250329], foodId: 13933, mhImbueId: 20750, resourcePotId: 13444, // Greater Mageblood, Elixir of the Phalanx, Lobster Stew and Wizard Oil since wowsims 57873e2
 };
