@@ -388,6 +388,7 @@ export const SPECS = {
     classId: 'hunter',
     name: 'Marksmanship', build: 'MM',
     // Turret: Hunter's Mark, Serpent Sting, Arcane Shot, Aimed Shot, Sniper Shot between your Auto Shots; Rapid Fire.
+    // Aimed Shot Rank 1 and Serpent Sting Rank 4 when mana runs short (wowsims 16a742d).
     // A Raptor out since wowsims 3118b3f (no Lone Wolf).
     loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.MM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES, classOptions: { pet: 'raptor' } },
     apl: MARKSMANSHIP_APL,
@@ -691,7 +692,7 @@ const MAIN_BARS = {
   holyPaladin: ['oathOfLight', 'holyShockHeal', 'flashOfLight', 'holyLight', 'lightsVigil', 'cleanse'],
   holyPriest: ['prayerOfMending', 'prayerOfHealing', 'renew', 'flashHeal', 'heal', 'greaterHeal', 'powerWordShield'],
   holyShock: ['hammerOfWrath', 'sealOfRighteousness', 'sealOfCommand', 'holyStrike', 'judgement', 'consecration', 'holyShock', 'exorcism'],
-  marksmanship: ['striderKick', 'wingClip', 'scorpidSting', 'volley', 'immolationTrap', 'huntersMark', 'arcaneShot', 'aimedShot', 'serpentSting', 'multiShot', 'explosiveTrap', 'sniperShot', 'raptorStrike', 'mongooseBite', 'counterattack'],
+  marksmanship: ['striderKick', 'wingClip', 'scorpidSting', 'volley', 'immolationTrap', 'huntersMark', 'arcaneShot', 'aimedShot', 'serpentSting', 'multiShot', 'explosiveTrap', 'sniperShot', 'aimedShotRank1', 'serpentStingRank4', 'raptorStrike', 'mongooseBite', 'counterattack'],
   prot: ['execute', 'cleave', 'thunderClap', 'shieldBlock', 'shieldSlam', 'revenge', 'sunderArmor', 'heroicStrike', 'demoralizingShout', 'rend'],
   protPaladin: ['holyShock', 'sealOfFury', 'consecration', 'judgement', 'holyShield', 'holyStrike', 'exorcism'],
   restoDruid: ['removeCurse', 'healingTouch', 'rejuvenation', 'regrowth', 'swiftmend', 'abolishPoison'],
@@ -701,7 +702,7 @@ const MAIN_BARS = {
   smRuin: ['hellfire', 'drainSoul', 'wrack', 'baneOfDoom', 'immolate', 'corruption', 'shadowBolt', 'baneOfAgony', 'siphonLife', 'curseOfElements', 'lifeTap', 'drainLife', 'rainOfFire'],
   smite: ['holyNova', 'shadowWordPain', 'holyFire', 'smite', 'penance', 'smiteR5', 'holyFireR5', 'wand'],
   subtlety: ['backstab', 'ghostlyStrike', 'sliceAndDice', 'shank', 'hemorrhage', 'deathMark', 'garrote', 'ambush', 'rupture', 'sinisterStrike'],
-  survival: ['striderKick', 'wingClip', 'scorpidSting', 'volley', 'immolationTrap', 'huntersMark', 'multiShot', 'arcaneShot', 'serpentSting', 'aimedShot', 'explosiveTrap', 'sniperShot', 'raptorStrike', 'mongooseBite', 'counterattack'],
+  survival: ['striderKick', 'wingClip', 'scorpidSting', 'volley', 'immolationTrap', 'huntersMark', 'multiShot', 'arcaneShot', 'serpentSting', 'aimedShot', 'explosiveTrap', 'sniperShot', 'aimedShotRank1', 'serpentStingRank4', 'raptorStrike', 'mongooseBite', 'counterattack'],
   svMelee: ['arcaneShot', 'huntersMark', 'summonHawk', 'immolationTrap', 'mongooseBite', 'raptorStrike', 'striderKick', 'explosiveTrap', 'wingClip', 'serpentSting', 'multiShot'],
   svWeave: ['counterattack', 'sniperShot', 'wingClip', 'explosiveTrap', 'immolationTrap', 'striderKick', 'arcaneShot', 'raptorStrike', 'multiShot', 'serpentSting', 'mongooseBite', 'huntersMark', 'volley', 'scorpidSting'],
 };

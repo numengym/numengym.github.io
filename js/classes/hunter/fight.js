@@ -22,7 +22,7 @@ const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants
 
 const NO_RANGED = { name: 'No ranged weapon', min: 1, max: 1, speed: 3, norm: 2.8, flat: 0 };
 const UNARMED = { name: 'Unarmed', min: 1, max: 2, speed: 2, norm: 2.4, flat: 0 };
-const SNIPER_SPENDERS = new Set(['auto', 'arcaneShot', 'multiShot', 'aimedShot']); // 1310786 effect 2's class mask 399873
+const SNIPER_SPENDERS = new Set(['auto', 'arcaneShot', 'multiShot', 'aimedShot', 'aimedShotRank1']); // 1310786 effect 2's class mask 399873
 
 export class HunterFight extends CasterFight {
   static ABILITIES = ABILITIES;
@@ -668,7 +668,7 @@ export class HunterFight extends CasterFight {
         this.setAura('sniperShot', ab.buff.duration, ab.buff.charges);
         this.shoot(id, ab.name, () => this.rangedDamage(true, target) + ab.base, target);
         return;
-      case 'aimedShot': // its 350 and the 9 the logs add (NORMALIZED_SHOT_BONUS)
+      case 'aimedShot': case 'aimedShotRank1': // its 350 (Rank 1: 40) and the 9 the logs add (NORMALIZED_SHOT_BONUS)
         this.shoot(id, ab.name, () => this.rangedDamage(true, target) + ab.base + NORMALIZED_SHOT_BONUS, target);
         return;
       case 'scorpidSting': {
@@ -676,6 +676,7 @@ export class HunterFight extends CasterFight {
         const own = this.own(target);
         own.serpentSting = null;
         own.serpentStingEnd = 0;
+        own.serpentStingId = null;
         own.scorpidStingEnd = this.t + ab.duration;
         return;
       }
@@ -693,11 +694,11 @@ export class HunterFight extends CasterFight {
       case 'wingClip': case 'wingClipRank1': this.meleeStrike(id, target); return;
       case 'counterattack': this.meleeStrike(id, target); this.dropAura('counterattackWindow'); return;
       case 'striderKick': this.meleeStrike(id, target); this.setAura('striderKick', 3); return;
-      case 'serpentSting': {
+      case 'serpentSting': case 'serpentStingRank4': {
         this.afterAttack(id, null, target);
         if (this.rollRanged() === 'miss') { this.record(id, ab.name, 0, 'miss', target.i); return; }
         this.judgementOfWisdom();
-        this.sting(target);
+        this.sting(target, id);
         if (this.tal.rapidRecuperation) this.setAura('rapidRecuperation', TALENT.rapidRecuperation.duration);
         return;
       }
@@ -797,23 +798,27 @@ export class HunterFight extends CasterFight {
     }
   }
 
-  // Serpent Sting's ticks: 83 (Rank 8) + 3% of ranged attack power at each tick (Improved Stings more); they crit as the
-  // shots do. A new one starts them again.
-  sting(target) {
-    const ab = ABILITIES.serpentSting;
+  // Serpent Sting's ticks: 100 (Rank 8; Rank 4: 26) + 5% of ranged attack power at each tick (Improved Stings more);
+  // they crit as the shots do. A new one starts them again. One Serpent Sting on a target: a lower rank landing on a
+  // higher one leaves the higher running (wowsims hunter.go dropOtherSting, the dot's rank group, 16a742d).
+  sting(target, id = 'serpentSting') {
+    const ab = ABILITIES[id];
     const own = this.own(target);
+    const held = own.serpentSting && own.serpentStingEnd > this.t ? ABILITIES[own.serpentStingId || 'serpentSting'] : null;
+    if (held && held.rank > ab.rank) return;
     own.scorpidStingEnd = 0;
-    const token = Symbol('serpentSting');
+    const token = Symbol(id);
     own.serpentSting = token;
+    own.serpentStingId = id;
     own.serpentStingEnd = this.t + ab.dot.period * ab.dot.ticks;
     for (let k = 1; k <= ab.dot.ticks; k++) {
       this.schedule(this.t + ab.dot.period * k, () => {
         if (own.serpentSting !== token) return;
         const outcome = this.rng() < Math.max(0, this.rangedCritPct() / 100 - RANGED.critSuppression) ? 'crit' : 'hit';
         let dmg = (ab.dot.tick + ab.dot.rapCoef * this.rap(target)) * (1 + (TALENT.improvedStings.serpent[this.tal.improvedStings] || 0));
-        dmg *= this.shotMult('serpentSting', ab.school, target);
-        if (outcome === 'crit') dmg *= this.shotCritMult('serpentSting');
-        this.record('serpentSting', ab.name, dmg, outcome, target.i);
+        dmg *= this.shotMult(id, ab.school, target);
+        if (outcome === 'crit') dmg *= this.shotCritMult(id);
+        this.record(id, ab.name, dmg, outcome, target.i);
       });
     }
   }

@@ -6,6 +6,7 @@ const cast = (id, condition) => ({ action: { castSpell: S(id), ...(condition ? {
 const not = (val) => ({ not: { val } });
 const COOLDOWNS = { action: { autocastOtherCooldowns: {}, condition: { cmp: { lhs: { currentTime: {} }, op: 'OpGe', rhs: { const: { val: '5s' } } } } } };
 const MARK = cast(14325, not({ auraIsActive: { auraId: { spellId: 14325 }, sourceUnit: { type: 'CurrentTarget' } } }));
+// The single-target Serpent Sting row: BM's turret_hawk keeps it (the turret folds it into the multidot, 16a742d).
 const STING = cast(13555, not({ dotIsActive: S(13555) }));
 // Several targets (wowsims e0c51c3, b68c1a5): Volley at 4 or more, Multi-Shot first at 2 or more, and Serpent Sting on
 // up to three targets with no mana gate (the trainer's dots go on the main target, js/apl.js multidot).
@@ -23,9 +24,16 @@ const PREPULL = [
 // second of casting, so it fills the gaps); Rapid Fire and the consumables from 5 sec in. A Sniper Shot is started one
 // cast before the pull, so it lands as the fight starts.
 const SNIPER = 1310786;
+// Mana short (wowsims 16a742d): the boss's health bar stands for the time left, so mana more than 20% behind it runs
+// out before the boss dies: Aimed Shot drops to Rank 1 (19434, a quarter of the mana). With too little mana for
+// Serpent Sting Rank 8 (the multidot row cannot cast), Rank 4 (13551, a third of the mana) goes on a target with
+// neither rank. The single-target Serpent Sting row folds into the multidot row; the Multi-Shot toggle ($use_multi_shot,
+// off in every preset) joins the two-target row, so that row stays MULTI here.
+const MANA_BEHIND = { cmp: { lhs: { currentManaPercent: {} }, op: 'OpLt', rhs: { math: { op: 'OpSub', lhs: { remainingTimePercent: {} }, rhs: { const: { val: '20%' } } } } } };
+const STUNG = { or: { vals: [{ dotIsActive: S(13555) }, { dotIsActive: S(13551) }] } };
 export const MARKSMANSHIP_APL = {
   prepullActions: [...PREPULL, { action: { castSpell: S(SNIPER) }, doAtValue: { math: { op: 'OpMul', lhs: { spellCastTime: S(SNIPER) }, rhs: { const: { val: '-1' } } } } }],
-  priorityList: [COOLDOWNS, MARK, VOLLEY, MULTI, STING, MULTIDOT, cast(14287), cast(20904), cast(SNIPER)],
+  priorityList: [COOLDOWNS, MARK, VOLLEY, MULTI, MULTIDOT, cast(13551, not(STUNG)), cast(14287), cast(20904, not(MANA_BEHIND)), cast(19434), cast(SNIPER)],
 };
 // SV: the same turret (wowsims 45bf54d: Aimed Shot takes the cooldown it shares with Multi-Shot; turret_multi stays a
 // preset in wowsims only). The SV build does not learn Sniper Shot, so its lines do nothing there.

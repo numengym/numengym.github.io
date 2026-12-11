@@ -64,7 +64,7 @@ export const BEASTSTALKER = { chance: 0.05, mana: 200 };
 // (1301078), 4 pieces also +24 attack power and ranged attack power (1335843, character.js, wowsims 9aa8ca9), 5 pieces 1 sec off Aimed Shot, Multi-Shot and Strider Kick (1301252; Aimed Shot alone before build 71346, wowsims 2fb1c66). Striker's Garb (509): 3 pieces Arcane Shot 10% less mana (26173),
 // 5 pieces 2 min off Rapid Fire (26174).
 export const WILDSTALKER = { haste: 0.01, trapCd: 3, beastAp: 36, shotCd: 1 };
-export const WILDSTALKER_SHOTS = new Set(['aimedShot', 'multiShot', 'striderKick']); // 1326293's class mask 0:135168 2:2097152
+export const WILDSTALKER_SHOTS = new Set(['aimedShot', 'aimedShotRank1', 'multiShot', 'striderKick']); // 1326293's class mask 0:135168 2:2097152
 export const STRIKERS = { arcaneShotCost: 0.1, rapidFireCd: 120 };
 
 // The tamed pet (pets.go), as the BM preset brings it: its own attack power is 30% of a level 60 creature's damage per
@@ -201,6 +201,10 @@ export const TALENT = {
 export const ABILITIES = {
   // 20904 (Rank 6): 2 s, 6 s (shared with Multi-Shot), 310 mana: normalized weapon damage + 350 (166 before wowsims 6ef3332).
   aimedShot: { name: 'Aimed Shot', spellId: 20904, icon: 'inv_spear_07', key: '1', castTime: 2, cd: 6, cdGroup: 'aimedMulti', cost: 310, base: 350, weapon: true, school: 'physical', shot: true, gcd: true },
+  // 19434 (Rank 1): the same 2 s cast and shared 6 s cooldown, 75 mana: normalized weapon damage + 40. The turret
+  // casts it when your mana falls more than 20% behind the boss's health (wowsims 16a742d, aimed_shot.go registers
+  // every rank; SIML aimed_shot_rank1).
+  aimedShotRank1: { name: 'Aimed Shot (Rank 1)', spellId: 19434, icon: 'inv_spear_07', key: '', castTime: 2, cd: 6, cdGroup: 'aimedMulti', cost: 75, base: 40, weapon: true, school: 'physical', shot: true, gcd: true },
   // 2643: 0.5 s, 6 s (shared with Aimed Shot), 13.9% of base mana: normalized weapon damage to 3 targets.
   multiShot: { name: 'Multi-Shot', spellId: 2643, icon: 'ability_upgrademoonglaive', key: '2', castTime: 0.5, cd: 6, cdGroup: 'aimedMulti', costPct: 0.139, base: 0, weapon: true, targets: 3, school: 'physical', shot: true, gcd: true },
   // 14287 (Rank 8): instant, 6 s (one cooldown with Summon Hawk, category 1173), 11% of base mana (190 mana before build
@@ -221,7 +225,12 @@ export const ABILITIES = {
   volley: { name: 'Volley', spellId: 14295, icon: 'ability_marksmanship', key: '', cost: 490, cd: 30, channel: 6, ticks: 6, tick: 112, rapCoef: 0.03, radius: 8, ground: true, school: 'arcane', shot: true, gcd: true },
   // 1310786 (Rank 3, talent): 4 s, 15 s cooldown, 365 mana: normalized ranged weapon damage + 590 (295 before wowsims 6ef3332).
   sniperShot: { name: 'Sniper Shot', spellId: 1310786, icon: 'hunter_pvp_snipershot', key: '', castTime: 4, cd: 15, cost: 365, base: 590, weapon: true, school: 'physical', talent: 'sniperShot', shot: true, gcd: true, range: 45, buff: { duration: 10, charges: 3, yards: 10 } },
-  serpentSting: { name: 'Serpent Sting', spellId: 13555, icon: 'ability_hunter_quickshot', key: '4', cost: 230, dot: { tick: 100, rapCoef: 0.05, period: 3, ticks: 5 }, school: 'nature', shot: true, gcd: true },
+  serpentSting: { name: 'Serpent Sting', spellId: 13555, icon: 'ability_hunter_quickshot', key: '4', cost: 230, rank: 8, dot: { tick: 100, rapCoef: 0.05, period: 3, ticks: 5 }, school: 'nature', shot: true, gcd: true },
+  // 13551 (Rank 4): 80 mana: 26 + 5% of ranged attack power every 3 s for 15 s (the share is every rank's,
+  // serpentStingTickAPShare). The turret's sting when Rank 8 is out of reach (wowsims 16a742d; SIML
+  // serpent_sting_rank4). One Serpent Sting on a target: a higher rank replaces a lower one, a lower one leaves a
+  // higher running (hunter.go dropOtherSting, the dot's rank group).
+  serpentStingRank4: { name: 'Serpent Sting (Rank 4)', spellId: 13551, icon: 'ability_hunter_quickshot', key: '', cost: 80, rank: 4, dot: { tick: 26, rapCoef: 0.05, period: 3, ticks: 5 }, school: 'nature', shot: true, gcd: true },
   // 14325 (Rank 4): 60 mana: the target gives your ranged attacks 90 more attack power for 2 min (wowsims d847055,
   // hotfixes of 2026-12-04: 143 before).
   huntersMark: { name: "Hunter's Mark", spellId: 14325, icon: 'ability_hunter_snipershot', key: 'Q', cost: 60, rap: 90, duration: 120, gcd: true },
@@ -296,9 +305,10 @@ export const ABILITIES = {
 
 // Talent reach by shot (the class masks of the wowsims rows).
 // Volley's rows carry mask 8192, which Mortal Shots (19485), Efficiency (19416) and Barrage (19461) all name.
-export const MORTAL_SHOTS = new Set(['auto', 'aimedShot', 'multiShot', 'arcaneShot', 'serpentSting', 'sniperShot', 'volley']);
-export const EFFICIENCY = new Set(['aimedShot', 'multiShot', 'arcaneShot', 'serpentSting', 'summonHawk', 'sniperShot', 'volley']);
-export const BARRAGE = new Set(['aimedShot', 'multiShot', 'volley']);
+// Every rank of a shot carries its class mask (Aimed Shot Rank 1, Serpent Sting Rank 4: wowsims 16a742d).
+export const MORTAL_SHOTS = new Set(['auto', 'aimedShot', 'aimedShotRank1', 'multiShot', 'arcaneShot', 'serpentSting', 'serpentStingRank4', 'sniperShot', 'volley']);
+export const EFFICIENCY = new Set(['aimedShot', 'aimedShotRank1', 'multiShot', 'arcaneShot', 'serpentSting', 'serpentStingRank4', 'summonHawk', 'sniperShot', 'volley']);
+export const BARRAGE = new Set(['aimedShot', 'aimedShotRank1', 'multiShot', 'volley']);
 export const MELEE_ABILITIES = new Set(['raptorStrike', 'mongooseBite', 'wingClip', 'wingClipRank1', 'striderKick']);
 export const ASPECTS = ['aspectOfTheHawk', 'aspectOfTheBeast', 'aspectOfTheMonkey', 'aspectOfTheCheetah', 'aspectOfThePack', 'aspectOfTheWild'];
 export const TRAPS = ['immolationTrap', 'explosiveTrap', 'freezingTrap', 'frostTrap'];
@@ -308,7 +318,7 @@ export const TRACKING_FOR = Object.fromEntries(TRACKS.map((id) => [ABILITIES[id]
 
 export const ACTION_BAR = [
   [...PET_COMMAND_IDS, ...Object.keys(PET_SPELLS)],
-  ['aimedShot', 'multiShot', 'arcaneShot', 'serpentSting', 'huntersMark', 'summonHawk', 'scorpidSting', 'sniperShot', 'volley'],
+  ['aimedShot', 'aimedShotRank1', 'multiShot', 'arcaneShot', 'serpentSting', 'serpentStingRank4', 'huntersMark', 'summonHawk', 'scorpidSting', 'sniperShot', 'volley'],
   ['raptorStrike', 'mongooseBite', 'wingClip', 'wingClipRank1', 'striderKick', 'counterattack'],
   [...ASPECTS, ...TRAPS, ...TRACKS],
   ['rapidFire', 'bestialWrath', 'intimidation', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'],
@@ -455,9 +465,11 @@ export const SPELLBOOK_TABS = [
   ] },
   { name: 'Marksmanship', spells: [
     { id: 'aimedShot', name: 'Aimed Shot', spellId: 20904, icon: 'inv_spear_07' },
+    { id: 'aimedShotRank1', name: 'Aimed Shot (Rank 1)', spellId: 19434, icon: 'inv_spear_07' },
     { id: 'multiShot', name: 'Multi-Shot', spellId: 2643, icon: 'ability_upgrademoonglaive' },
     { id: 'arcaneShot', name: 'Arcane Shot', spellId: 14287, icon: 'ability_impalingbolt' },
     { id: 'serpentSting', name: 'Serpent Sting', spellId: 13555, icon: 'ability_hunter_quickshot' },
+    { id: 'serpentStingRank4', name: 'Serpent Sting (Rank 4)', spellId: 13551, icon: 'ability_hunter_quickshot' },
     { id: 'scorpidSting', name: 'Scorpid Sting', spellId: 3043, icon: 'ability_hunter_criticalshot' },
     { id: 'volley', name: 'Volley', spellId: 14295, icon: 'ability_marksmanship' },
     { id: 'counterattack', name: 'Counterattack', spellId: 20910, icon: 'ability_warrior_challange', talent: 'counterattack' },

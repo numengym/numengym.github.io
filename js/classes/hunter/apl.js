@@ -60,7 +60,9 @@ export const HUNTER_APL_HOOKS = {
     }
   },
   dot(ev, sid) {
-    if (sid === 13555 || sid === 25295) { const own = ev.f.own(ev.f.target); return own.serpentSting ? own.serpentStingEnd || 0 : 0; }
+    // Each rank's own dot (wowsims: dot(serpent_sting) is Rank 8's, dot(serpent_sting_rank4) Rank 4's, 16a742d).
+    const rank = sid === 13555 || sid === 25295 ? 'serpentSting' : sid === 13551 ? 'serpentStingRank4' : null;
+    if (rank) { const own = ev.f.own(ev.f.target); return own.serpentSting && (own.serpentStingId || 'serpentSting') === rank ? own.serpentStingEnd || 0 : 0; }
     return null;
   },
   // Your Hunter's Mark on the target.

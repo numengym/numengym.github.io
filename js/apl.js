@@ -278,7 +278,9 @@ class Evaluation {
       case 'numberTargets': return f.targets.length;
       case 'currentTime': return f.t + this.fightDt;
       case 'remainingTime': return f.timeLeft(this.fightDt);
-      case 'remainingTimePercent': return f.healthPct(f.primary, this.fightDt) * 100;
+      // 0..1, as wowsims' GetRemainingDurationPercent (the turret's mana_behind compares it with a mana share, wowsims
+      // 16a742d): the clock's share in a timed fight, else the boss's health.
+      case 'remainingTimePercent': return f.timed && f.o.duration ? f.timeLeft(this.fightDt) / f.o.duration : f.healthPct(f.primary, this.fightDt);
       case 'isExecutePhase': {
         if ((f.o.execute || 'last20') === 'never') return 0;
         const th = (parseInt(String(a.threshold).replace(/\D/g, ''), 10) || 20) / 100;
