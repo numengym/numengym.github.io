@@ -275,9 +275,9 @@ GEAR.hemo = GEAR.sinister;
 
 // The wowsims DefaultConsumables: Mongoose, Greater Fortitude, Greater Strength (Ferocity until wowsims b265302), Juju Might (an
 // extra since #1185) and Ground Scorpok Assay, Swiftstrike Steak, Major Frenzy Potion, Thistle Tea, a weightstone and a
-// sharpening stone, Instant Poison VI and Deadly Poison IV. Not modelled: Dragonbreath Chili (an extra since b265302).
+// sharpening stone, Instant Poison VI and Deadly Poison IV, and Flask of Natural Aggression since wowsims #1505 (e27a7c4). Not modelled: Dragonbreath Chili (an extra since b265302).
 export const CONSUMABLES = {
-  elixirIds: [13452, 250335, 9206], extraIds: [12460, 8412], foodId: 250072, offensivePotId: 250943, conjuredId: 7676,
+  flaskId: 274274, elixirIds: [13452, 250335, 9206], extraIds: [12460, 8412], foodId: 250072, offensivePotId: 250943, conjuredId: 7676,
   mhImbueId: 12643, ohImbueId: 12404, mhWeaponImbueId: 8928, ohWeaponImbueId: 8985,
 };
 

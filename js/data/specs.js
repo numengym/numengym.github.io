@@ -267,7 +267,8 @@ export const SPECS = {
       talentsString: '05-05050005-150531120300001351',
       // wowsims #1185 (8bae1a8): Mongoose, Gift of Arthas, Greater Fortitude and Greater Defense, Rumsey Rum, the Jujus, Bogling
       // Root and R.O.I.D.S., on a Heavy Weightstone. Not modelled: the Goblin Sapper Charge, Dragonbreath Chili (wowsims 5584c4b).
-      consumables: { foodId: 20452, elixirIds: [13452, 9088, 250335, 13445], extraIds: [17048, 12451, 12460, 5206, 8410], mhImbueId: 3241, ohImbueId: 0, resourcePotId: 13442, explosiveId: 260814 },
+      // Flask of Natural Precision since wowsims #1505 (e27a7c4).
+      consumables: { flaskId: 274275, foodId: 20452, elixirIds: [13452, 9088, 250335, 13445], extraIds: [17048, 12451, 12460, 5206, 8410], mhImbueId: 3241, ohImbueId: 0, resourcePotId: 13442, explosiveId: 260814 },
       debuffs: { giftOfArthas: true, faerieFire: true, curseOfRecklessness: true },
       trainer: { sunderHelp: false, warriors: 1 },
     },
@@ -591,7 +592,8 @@ Object.assign(SPECS, {
       // Dense Sharpening Stones on both hands (the main hand's since wowsims 3b33428). wowsims db62027: Survivalist 3 (the guide's) for Deflection 3.
       ...HUNTER_LOADOUT, talentsString: '53200005001-005005-5002302300500221', classOptions: { pet: 'raptor' },
       items: HUNTER.MELEE_GEAR,
-      consumables: { ...HUNTER.CONSUMABLES, ohImbueId: 12404 },
+      // Flask of Natural Precision for Aggression since wowsims #1505 (e27a7c4).
+      consumables: { ...HUNTER.CONSUMABLES, flaskId: 274275, ohImbueId: 12404 },
     },
     apl: MELEE_APL,
     bars: { ...HUNTER_BARS([]), main: ['raptorStrike', 'mongooseBite', 'striderKick', 'wingClip', 'huntersMark', 'serpentSting', 'arcaneShot', 'multiShot', 'summonHawk'] },

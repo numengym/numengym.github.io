@@ -229,7 +229,7 @@ export const CONSUMABLES = {
     elixirIds: [13452, 250329, 250341, 9088, 247755, 13454, 6373], extraIds: [12460, 8412, 12451, 21151, 12217],
   },
   bear: {
-    flaskId: 13510, foodId: 250068, offensivePotId: 13442, explosiveId: 10646,
+    flaskId: 274275, foodId: 250068, // Flask of Natural Precision for the Titans' since wowsims #1505 (e27a7c4) offensivePotId: 13442, explosiveId: 10646,
     elixirIds: [9088, 250329, 13452, 3826], extraIds: [12460, 8411, 12451, 21151],
   },
 };

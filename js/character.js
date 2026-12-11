@@ -33,14 +33,15 @@ const TRINKET_SLOTS = { 12: 'trinket1', 13: 'trinket2' };
 // The wowsims Fury defaults (ui/specs/warrior/dps/presets.ts and shared/presets.ts). SAF-T Clever Dynamite (260814)
 // as wowsims 66ad311: the warrior default explosive, which the Fury and Arms Engineering groups now throw. Since wowsims
 // #1185 (8bae1a8) only Elixir of the Mongoose among the elixirs, with Juju Power, Juju Might, Bogling Root and
-// R.O.I.D.S. beside it (Ferocity and Winterfall Firewater add nothing under them). Not modelled: the Goblin Sapper Charge, and Dragonbreath
+// R.O.I.D.S. beside it (Ferocity and Winterfall Firewater add nothing under them). Flask of Natural Aggression since
+// wowsims #1505 (e27a7c4). Not modelled: the Goblin Sapper Charge, and Dragonbreath
 // Chili, which wowsims 5584c4b adds to the warrior defaults (with the spell damage consumables its breath takes, 3c4116c).
 export const DEFAULT_LOADOUT = {
   race: 'RaceOrc',
   items: DEFAULT_GEAR,
   talentsString: DEFAULT_TALENTS,
   consumables: {
-    foodId: 20452, elixirIds: [13452], extraIds: [12451, 12460, 5206, 8410], mhImbueId: 12643, ohImbueId: 12404, resourcePotId: 13442, explosiveId: 260814,
+    flaskId: 274274, foodId: 20452, elixirIds: [13452], extraIds: [12451, 12460, 5206, 8410], mhImbueId: 12643, ohImbueId: 12404, resourcePotId: 13442, explosiveId: 260814,
   },
   buffs: { greaterBlessingOfKings: true, greaterBlessingOfMight: 1 },
   raidBuffs: { prayerOfFortitude: true, giftOfTheWild: true, strengthOfEarthTotem: 1, windfuryTotem: true, leaderOfThePack: true },
