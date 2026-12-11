@@ -390,8 +390,8 @@ export const CONSUMABLES = {
   explosiveId: 18588, mhImbueId: 12404, extraIds: [12460, 8412],
 };
 // The turret builds (bm.siml, mm.siml, sv.siml): the turret never swings its weapon, so a mana oil instead of the
-// sharpening stone, Minor Mana Oil since wowsims 3b33428 (Brilliant Mana Oil cannot be had).
-export const TURRET_CONSUMABLES = { ...CONSUMABLES, mhImbueId: 20745 };
+// sharpening stone, Lesser Mana Oil since wowsims fc4510d (0.3 to 1.0 DPS over Minor Mana Oil on the turret builds).
+export const TURRET_CONSUMABLES = { ...CONSUMABLES, mhImbueId: 20747 };
 export const RAID_BUFFS = {
   arcaneBrilliance: true, prayerOfSpirit: true, giftOfTheWild: true, graceOfAirTotem: 1, strengthOfEarthTotem: 1, windfuryTotem: true,
   battleShout: 1, leaderOfThePack: true,
