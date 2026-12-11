@@ -329,7 +329,7 @@ export const TALENT_EFFECTS = {
   boundlessLight: (p) => `+${T.boundlessLight.critPct[p]}% crit for Holy Shock's heal on an ally without your Oath of Light.`,
   illumination: (p) => `A critical Holy Light, Flash of Light or Holy Shock heal has a ${pct(T.illumination.chance[p])} chance to give back half its base mana cost.`,
   infusionOfLight: (p) => `A critical Holy Shock or Flash of Light makes your next Holy Light within 15 sec ${T.infusionOfLight.cast[p]} sec faster to cast.`,
-  holyPower: (p) => `Your critical heals heal ${pct(T.holyPower.critHeal[p])} more (a crit heals ${pct(1.5 * (1 + T.holyPower.critHeal[p]))}).`,
+  holyPower: (p) => `Your critical heals' bonus is ${pct(T.holyPower.critHeal[p])} larger (a crit heals ${pct(1 + 0.5 * (1 + T.holyPower.critHeal[p]))}).`,
   lightsVigil: () => 'Learn Light\'s Vigil: on an ally for 30 sec; your next Holy Shock on them has no cooldown and heals their party for 704.',
   // Protection
   divineIntellect: (p) => `+${pct(T.divineIntellect.int[p])} Intellect.`,

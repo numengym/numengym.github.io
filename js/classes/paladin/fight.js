@@ -695,8 +695,8 @@ export class PaladinFight extends Unit {
 
   // What a heal on raid member u gets from the talents: Oath of Light's flat bonus on its ally (oath_of_light.go: Holy
   // Light 10, Flash of Light 2.917, Holy Shock 5.75 a level since build 71309, so 600 / 175 / 345 at 60), Boundless Light's crit on
-  // Holy Shock's heal for an ally without it, Healing Light, Holy Power's crit healing (5923: the whole critical heal
-  // times 1 + 10-50%), and Divine Favor's charge (spent by the cast).
+  // Holy Shock's heal for an ally without it, Healing Light, Holy Power's crit healing, and Divine Favor's charge (spent
+  // by the cast).
   healMods(id, h, u) {
     if (!LIGHT_HEALS.has(id)) return null;
     const oath = !!(u && u.hots.oathOfLight && u.hots.oathOfLight.end > this.t);
@@ -709,8 +709,14 @@ export class PaladinFight extends Unit {
     return {
       flat, critPct, forceCrit: favor,
       mult: 1 + (TALENT.healingLight.heal[this.tal.healingLight] || 0),
-      critMult: 1 + (TALENT.holyPower.critHeal[this.tal.holyPower] || 0),
+      critMult: this.holyPowerCritMult(),
     };
+  }
+  // Holy Power (talents_holy.go applyHolyPower, 5923; wowsims 9542a33 / EV-0290): A_MOD_CRITICAL_HEALING_AMOUNT scales
+  // only the crit bonus over a normal heal, so 5/5 makes a heal crit 1 + 0.5 x 1.5 = 175%, not 225%. healer.js
+  // multiplies the crit by 1.5 x critMult, so this is that ratio.
+  holyPowerCritMult() {
+    return (1 + 0.5 * (1 + (TALENT.holyPower.critHeal[this.tal.holyPower] || 0))) / 1.5;
   }
   // A critical heal (classes/healer.js): Illumination gives back half the heal's base cost (Light's Vigil's party heal
   // costs nothing), and a Holy Shock or Flash of Light crit infuses the next Holy Light.
@@ -727,7 +733,7 @@ export class PaladinFight extends Unit {
     delete u.hots.lightsVigil;
     this.cds.holyShock = this.t;
     const vigil = this.A.lightsVigil;
-    const mods = { critMult: 1 + (TALENT.holyPower.critHeal[this.tal.holyPower] || 0) };
+    const mods = { critMult: this.holyPowerCritMult() };
     for (const m of this.raid.groupOf(u)) if (!this.raid.isDead(m)) this.landHeal('lightsVigilHeal', { ...vigil, name: 'Light\'s Vigil (heal)' }, m, this.rollHeal(vigil.vigil, mods));
   }
 
