@@ -5022,8 +5022,8 @@ const SCORE_RUNS = 16;
 // the last 20 setups.
 const SCORE_CACHE = 'scoreRefs.v7'; // v7: a paladin's judgements in the sim's casts (castsOf)
 
-// The game zone wowsims gets, for the Natural flasks' zone bonus. The Barrow Deeps lies beneath Mount Hyjal
-// and has no zone of its own in the wowsims database.
+// The game zone wowsims gets (encounter.zoneId): its sim grants the Natural flasks' zone bonus only there (wowsims
+// #1505). The Training Grounds is no game zone: 0, no bonus, as the trainer.
 function simZoneId() {
   const z = ZONES[state.settings.zone];
   if (!z) return 0;
