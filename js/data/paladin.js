@@ -288,7 +288,7 @@ export const CONSUMABLES = {
   // (b2423723). The trainer leaves the swap out and keeps the Pummeler on all fight, so it carries the Pummeler's Frost
   // Oil. cecb84a: Juju Power for Elixir of Greater Strength, R.O.I.D.S., the Holy Hand Grenade of Alterac.
   holyShock: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451, 8410], explosiveId: 284868, mhImbueId: 3829, resourcePotId: 13444 },
-  prot: { flaskId: 13512, conjuredId: 12662, mhImbueId: 20749, elixirIds: [13454, 250335, 250350, 13452] }, // no Elixir of Sages since #1185
+  prot: { flaskId: 13512, conjuredId: 12662, mhImbueId: 20750, elixirIds: [13454, 250335, 250350, 13452] }, // no Elixir of Sages since #1185; Wizard Oil since wowsims 4e7b2e4 (Brilliant Wizard Oil left the sim)
   // Holy (holy/presets.ts): Soaring Pamplona and Major Mana Potion, no oil.
   holy: { foodId: 250066, resourcePotId: 13444 },
 };

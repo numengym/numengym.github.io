@@ -442,8 +442,8 @@ export function computeSheet(loadout, opts = {}) {
     // Healers: +healing gear on top of spell damage (which heals too).
     healingPower: Math.round((s[STAT.healing] || 0) + (s[STAT.spellDmg] || 0) + b.spellPower + (adj.spellPower || 0)),
     schoolPower: { arcane: s[STAT.arcaneDmg] || 0, fire: s[STAT.fireDmg] || 0, frost: s[STAT.frostDmg] || 0, holy: s[STAT.holyDmg] || 0, nature: s[STAT.natureDmg] || 0, shadow: s[STAT.shadowDmg] || 0 },
-    // Raid crit buffs (A_MOD_CRIT_PCT: Leader of the Pack, Moonkin Aura) reach spells too. Brilliant Wizard Oil's and a
-    // Firestone's spell crit come with the imbue.
+    // Raid crit buffs (A_MOD_CRIT_PCT: Leader of the Pack, Moonkin Aura) reach spells too. A Firestone's
+    // spell crit comes with the imbue.
     spellCritPct: round2(cs.spellCrit + int * cs.critPerInt + (s[STAT.crit] || 0) / RATING.crit + b.spellCritPct + b.critPct + b.raidCritPct + pct.consumableCrit
       + pct.spellCrit + (racial.critPct || 0) + (adj.critPct || 0)),
     castSpeedPct: pct.castSpeed,

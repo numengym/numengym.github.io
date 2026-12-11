@@ -554,7 +554,8 @@ Object.assign(SPECS, {
     classId: 'priest', name: 'Smite', build: 'Smite',
     // Discipline and Holy: Power Infusion at the pull, Holy Fire and Shadow Word: Pain kept up, Penance when ready, else
     // Smite; the lower ranks below 20% mana (the wowsims smite_testing build, Undead).
-    loadout: exportLoadout(PRIEST_LOADOUT, SMITE),
+    // Wizard Oil since wowsims 4e7b2e4 (Brilliant Wizard Oil left the sim; ui/specs/priest/dps/defaults.siml).
+    loadout: { ...exportLoadout(PRIEST_LOADOUT, SMITE), consumables: { ...SMITE.player.consumables, mhImbueId: 20750 } },
     apl: SMITE_APL,
     bars: { main: ['smite', 'holyFire', 'penance', 'shadowWordPain', 'smiteR5', 'holyFireR5', 'holyNova'], stances: [], cds: ['powerInfusion', 'innerFocus', 'darkSacrifice', 'touchOfWeakness', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] },
   },
@@ -609,7 +610,8 @@ Object.assign(SPECS, {
   holyPriest: {
     classId: 'priest', name: 'Holy', build: 'Holy', healer: true,
     // The caster gear, on wowsims' Holy talents (ui/specs/priest/healer/presets.ts).
-    loadout: { ...exportLoadout(PRIEST_LOADOUT, SMITE), variant: 'healer', talentsString: '00500502103-33505003030121531' },
+    // Lesser Mana Oil since wowsims 4e7b2e4 (Brilliant Mana Oil left the sim).
+    loadout: { ...exportLoadout(PRIEST_LOADOUT, SMITE), variant: 'healer', talentsString: '00500502103-33505003030121531', consumables: { ...SMITE.player.consumables, mhImbueId: 20747 } },
     apl: NO_APL,
     bars: { main: ['greaterHeal', 'flashHeal', 'heal', 'renew', 'powerWordShield', 'prayerOfHealing', 'prayerOfMending'], stances: [], cds: ['dispelMagic', 'abolishDisease', 'powerInfusion', 'innerFocus', ...HEALER_CDS] },
   },
