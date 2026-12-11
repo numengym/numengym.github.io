@@ -407,7 +407,7 @@ export const SPECS = {
     classId: 'hunter',
     name: 'Beast Mastery', build: 'BM',
     // Turret with the pet and hawks: Hunter's Mark, Serpent Sting, Summon Hawk x2 + Arcane Shot, Aimed Shot; Bestial
-    // Wrath (wowsims 65b3f51, turret_hawk). A Cat (Faster Attack II) for the Raptor since wowsims 3118b3f.
+    // Wrath (wowsims 65b3f51, turret_hawk; the turret's mana downranks since d786007). A Cat (Faster Attack II) for the Raptor since wowsims 3118b3f.
     loadout: { ...HUNTER_LOADOUT, talentsString: HUNTER.BM_TALENTS, items: HUNTER.TURRET_GEAR, consumables: HUNTER.TURRET_CONSUMABLES, classOptions: { pet: 'cat' } },
     apl: BEAST_MASTERY_APL,
     bars: { main: ['aimedShot', 'arcaneShot', 'serpentSting', 'multiShot', 'huntersMark', 'summonHawk', 'scorpidSting', 'volley', ...HUNTER_MELEE], stances: [...HUNTER.ASPECTS, ...HUNTER.TRAPS], pet: PET_BAR(Object.keys(HUNTER.PET_SPELLS)), cds: ['bestialWrath', 'intimidation', 'rapidFire', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] },
@@ -583,7 +583,7 @@ Object.assign(SPECS, {
     classId: 'hunter', name: 'Survival', build: 'SV Weave', base: 'survival',
     loadout: { ...HUNTER_LOADOUT, talentsString: '-00530501114-500230230050221051' }, // sv_weave.siml (wowsims d70543f: Survivalist 3/5 for Deflection 3/5; 3118b3f: Survivalist's Discipline 1 for Strider Kick)
     apl: WEAVE_APL,
-    bars: HUNTER_BARS(['multiShot', 'arcaneShot', 'serpentSting', 'huntersMark']),
+    bars: HUNTER_BARS(['multiShot', 'aimedShot', 'arcaneShot', 'serpentSting', 'huntersMark']), // Aimed Shot since wowsims d786007
   },
   svMelee: {
     classId: 'hunter', name: 'Survival', build: 'SV Melee', base: 'survival',

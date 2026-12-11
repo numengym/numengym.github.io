@@ -6,8 +6,6 @@ const cast = (id, condition) => ({ action: { castSpell: S(id), ...(condition ? {
 const not = (val) => ({ not: { val } });
 const COOLDOWNS = { action: { autocastOtherCooldowns: {}, condition: { cmp: { lhs: { currentTime: {} }, op: 'OpGe', rhs: { const: { val: '5s' } } } } } };
 const MARK = cast(14325, not({ auraIsActive: { auraId: { spellId: 14325 }, sourceUnit: { type: 'CurrentTarget' } } }));
-// The single-target Serpent Sting row: BM's turret_hawk keeps it (the turret folds it into the multidot, 16a742d).
-const STING = cast(13555, not({ dotIsActive: S(13555) }));
 // Several targets (wowsims e0c51c3, b68c1a5): Volley at 4 or more, Multi-Shot first at 2 or more, and Serpent Sting on
 // up to three targets with no mana gate (the trainer's dots go on the main target, js/apl.js multidot).
 const targets = (n) => ({ cmp: { lhs: { numberTargets: {} }, op: 'OpGe', rhs: { const: { val: String(n) } } } });
@@ -38,16 +36,18 @@ export const MARKSMANSHIP_APL = {
 // SV: the same turret (wowsims 45bf54d: Aimed Shot takes the cooldown it shares with Multi-Shot; turret_multi stays a
 // preset in wowsims only). The SV build does not learn Sniper Shot, so its lines do nothing there.
 export const SURVIVAL_APL = MARKSMANSHIP_APL;
-// BM: turret_hawk.apl.siml since wowsims 65b3f51 (the hawks' swings after the November 10 hotfix): no Sniper Shot;
-// Summon Hawk, Summon Hawk, Arcane Shot in turn on their shared cooldown, then Aimed Shot. Bestial Wrath goes out with
-// the other cooldowns from 5 sec in.
+// BM: turret_hawk.apl.siml since wowsims 65b3f51 (the hawks' swings after the November 10 hotfix), which is the turret
+// with Use Summon Hawk on since wowsims d786007: Summon Hawk, Summon Hawk, Arcane Shot in turn on their shared cooldown
+// in Arcane Shot's place, with the turret's Serpent Sting spread and downranks, Aimed Shot Rank 1 when mana falls
+// behind and Sniper Shot (BM does not learn it, so those lines do nothing). Bestial Wrath goes out with the other
+// cooldowns from 5 sec in.
 const HAWK = 1293527;
 export const BEAST_MASTERY_APL = {
-  prepullActions: PREPULL,
+  prepullActions: MARKSMANSHIP_APL.prepullActions,
   priorityList: [
-    COOLDOWNS, MARK, VOLLEY, MULTI, STING, MULTIDOT,
+    COOLDOWNS, MARK, VOLLEY, MULTI, MULTIDOT, cast(13551, not(STUNG)),
     { action: { resetSequence: { sequenceName: 'HHA' }, condition: { sequenceIsComplete: { sequenceName: 'HHA' } } } },
     { action: { sequence: { name: 'HHA', actions: [{ castSpell: S(HAWK) }, { castSpell: S(HAWK) }, { castSpell: S(14287) }] } } },
-    cast(20904),
+    cast(20904, not(MANA_BEHIND)), cast(19434), cast(SNIPER),
   ],
 };
