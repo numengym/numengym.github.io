@@ -32,9 +32,12 @@ const PROC_DURATION_EXTRA = { 16551: 0.01 };
 const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // Proc damage spells that deal their second effect's factor against the creature types their tooltip names (wowsims
 // tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
-// (Abysswalker Greathammer 280206, 1.7 procs per minute since wowsims 7634231, EV-0286) 3 times against Undead and
-// Demons. wowsims keeps the tooltip's factor though logs show none in game (EV-0286). The creature is opts.creature.
-const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'] };
+// (Abysswalker Greathammer 280206, 1.5 procs per minute since wowsims 72f9978, EV-0286) 3 times against Undead and
+// Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead, its Plants having no creature
+// type here; Skyshatter 1307696 (Secare'alas 278461, 3.1 a minute) 3 times against Dragonkin, as wowsims counts no
+// Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). wowsims keeps the tooltip's factor though
+// logs show none in game (EV-0286). The creature is opts.creature.
+const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
 // Blackthorne Boots (278501, equip 1306900 A_MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH, 6, misc2 25): 6% more crit chance,
 // melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
 // 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
