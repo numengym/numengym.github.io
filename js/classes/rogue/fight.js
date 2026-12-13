@@ -312,7 +312,8 @@ export class RogueFight extends Unit {
     if (kind === 'instant') {
       const p = POISONS.instant;
       if (!this.spellHits()) { this.record('instantPoison', p.name, 0, 'miss', target.i); return; }
-      let dmg = this.instantBase * (1 + (this.rng() - 0.5) * p.variance) + p.apCoef * this.ap();
+      // The base and the attack power share roll together, in one roll (WholeHitVariance, wowsims 9f3117c poisons.go, EV-0267).
+      let dmg = (this.instantBase + p.apCoef * this.ap()) * (1 + (this.rng() - 0.5) * p.variance);
       const crit = this.rng() < this.poisonCrit();
       dmg *= this.poisonMult(false) * this.spellVulnMult(target) * (crit ? SPELL_CRIT_MULT : 1);
       this.record('instantPoison', p.name, dmg, crit ? 'crit' : 'hit', target.i);

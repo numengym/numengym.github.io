@@ -119,6 +119,10 @@ export class Unit {
   //   group: other players share the targets (their threat comes in through setOthersThreat);
   //   firstAggro: in a group, you start with aggro (the tank, or the host without one), as the one who pulls.
   // encounter: the shared targets and raid debuffs (engine/target.js); a fight of its own when left out.
+  // The power a spell-school hit or a heal adds rolls within +/- variance/2 of itself, apart from the base's own roll
+  // (wowsims 9f3117c, PR #1423: core/spell_result.go BonusRoll, EV-0267). An effect with variance 0 does not roll.
+  bonusRoll(variance) { return variance ? 1 + (this.rng() - 0.5) * variance : 1; }
+
   constructor(sheet, opts, rng = Math.random, encounter = null) {
     this.c = sheet;
     this.baseSheet = sheet; // the gear's own sheet, with the swap set's (swapWeapons)
@@ -1101,8 +1105,9 @@ export class Unit {
         for (let i = 0; i < Math.max(1, bp); i++) this.mainHandAttack({ extra: true, source: name });
       } else if (e.t === 'E_SCHOOL_DAMAGE' && !damageDone) {
         damageDone = true; // further damage effects are side or self effects (Goblin Sapper Charge)
-        // A spell with a spell power coefficient (an oil's) adds that share of your spell power in its school.
-        const amount = bp * (1 + (this.rng() - 0.5) * (e.v || 0)) + (e.spc ? e.spc * this.procSpellPower(SCHOOL_OF_MASK[sp.sc]) : 0);
+        // A spell with a spell power coefficient (an oil's) adds that share of your spell power in its school, rolled
+        // apart from the base (BonusVariance, wowsims 9f3117c).
+        const amount = bp * (1 + (this.rng() - 0.5) * (e.v || 0)) + (e.spc ? e.spc * this.procSpellPower(SCHOOL_OF_MASK[sp.sc]) * this.bonusRoll(e.v || 0) : 0);
         // An explosive is thrown at the target: it hits it, and the others within 10 yards of you (a caster stands
         // further off than the blast).
         const targets = key === 'explosive' ? this.targets.filter((t) => t.i === this.primary || this.geo.dist[t.i] <= 10) : [this.target];

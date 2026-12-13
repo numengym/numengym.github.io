@@ -251,7 +251,8 @@ export class ShamanFight extends CasterFight {
     if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
     let base = ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0));
     if (LIGHTNING.has(id)) base += this.stormTotem;
-    let dmg = (base + this.spellPower(ab.school) * ab.coef) * this.spellMult(id, target) * mult;
+    // The spell power share rolls apart from the base (BonusRoll, wowsims 9f3117c, EV-0267).
+    let dmg = (base + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance || 0)) * this.spellMult(id, target) * mult;
     const crit = this.rng() < this.critChance(id) || sure;
     if (crit) dmg *= this.critMult();
     this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);
@@ -269,7 +270,7 @@ export class ShamanFight extends CasterFight {
   fireNova(target) {
     const ab = ABILITIES.fireNova;
     if (this.rng() >= this.hitChance()) { this.record('fireNova', ab.name, 0, 'miss', target.i); return; }
-    let dmg = (ab.base * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower(ab.school) * ab.coef) * this.spellMult('fireNova', target);
+    let dmg = (ab.base * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance)) * this.spellMult('fireNova', target);
     dmg *= 1 + (TALENT.trialByFire.fireNova[this.tal.trialByFire] || 0);
     const crit = this.rng() < this.critChance();
     if (crit) dmg *= this.critMult();
@@ -281,7 +282,7 @@ export class ShamanFight extends CasterFight {
     if (this.rng() >= this.hitChance()) this.record('overload', 'Lightning Overload', 0, 'miss', target.i);
     else {
       const o = ab.overload;
-      let dmg = (o.base * (1 + (this.rng() - 0.5) * o.variance) + this.stormTotem + this.spellPower(ab.school) * o.coef) * this.spellMult('overload', target) * mult;
+      let dmg = (o.base * (1 + (this.rng() - 0.5) * o.variance) + this.stormTotem + this.spellPower(ab.school) * o.coef * this.bonusRoll(o.variance)) * this.spellMult('overload', target) * mult;
       const crit = this.rng() < this.critChance('overload', ab.jumps ? 'chainLightning' : 'lightningBolt');
       if (crit) dmg *= this.critMult();
       this.record('overload', 'Lightning Overload', dmg, crit ? 'crit' : 'hit', target.i);
@@ -381,7 +382,7 @@ export class ShamanFight extends CasterFight {
         for (const target of targets) {
           if (target.dead || this.geo.dist[target.i] > 20 + 10) continue;
           if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', target.i); continue; }
-          let dmg = (a.base * (1 + (this.rng() - 0.5) * a.variance) + this.spellPower(ab.school) * a.coef) * this.spellMult(id, target);
+          let dmg = (a.base * (1 + (this.rng() - 0.5) * a.variance) + this.spellPower(ab.school) * a.coef * this.bonusRoll(a.variance)) * this.spellMult(id, target);
           const crit = this.rng() < this.critChance();
           if (crit) dmg *= this.critMult();
           this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);

@@ -258,7 +258,8 @@ export class PaladinFight extends Unit {
     const favor = DIVINE_FAVOR_SPELLS.has(id) && this.aura('divineFavor');
     if (favor) this.dropAura('divineFavor');
     if (!this.spellHits()) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
-    let dmg = (ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + (this.spellPower() + this.crusaderBonus(target)) * ab.coef) * this.holyMult(target, { id });
+    // The base and the power it adds roll apart (BonusRoll, wowsims 9f3117c, EV-0267).
+    let dmg = (ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + (this.spellPower() + this.crusaderBonus(target)) * ab.coef * this.bonusRoll(ab.variance || 0)) * this.holyMult(target, { id });
     // Exorcism crits again after the 2026-11-25 server change (wowsims 77800d6, exorcism.go OutcomeMagicHitAndCrit, EV-0188).
     const crit = favor || (!ab.noCrit && this.rng() < this.spellCrit(id));
     if (crit) dmg *= SPELL_CRIT_MULT;
@@ -642,8 +643,9 @@ export class PaladinFight extends Unit {
     // the row's mask (1291086), of Command (wowsims f4dd0df item_librams.go).
     let more = this.improvedSeals();
     if ((seal === 'sealOfRighteousness' || seal === 'sealOfFury' || seal === 'sealOfCommand') && this.hasItem(LIBRAM_OF_LAW)) more *= 1.04;
-    // Judgement of Command stays Melee; the others roll as ranged attacks (rollJudgementRanged).
-    const outcome = this.holyMelee(j.key, j.name, () => (j.base * (1 + (this.rng() - 0.5) * j.variance) + j.coef * this.spellPower()) * more, target,
+    // Judgement of Command stays Melee; the others roll as ranged attacks (rollJudgementRanged). The base and the spell
+    // power share roll apart (BonusVariance, wowsims 9f3117c seal_of_*.go, EV-0267).
+    const outcome = this.holyMelee(j.key, j.name, () => (j.base * (1 + (this.rng() - 0.5) * j.variance) + j.coef * this.spellPower() * this.bonusRoll(j.variance)) * more, target,
       { coef: j.coef, ranged: seal !== 'sealOfCommand' });
     // Judgement of Command that lands rolls the procs once: its dummy lands on the enemy before the damage it names,
     // and since hotfix push 114399 its row carries Suppress Weapon Procs, so weapon procs, combat enchants and oils

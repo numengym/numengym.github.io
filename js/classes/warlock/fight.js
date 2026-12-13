@@ -256,7 +256,8 @@ export class WarlockFight extends CasterFight {
   directHit(id, target) {
     const ab = ABILITIES[id];
     const base = ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0));
-    let dmg = (base + this.spellPower(ab.school) * ab.coef) * this.spellMult(id, ab.school, target);
+    // The spell power share rolls apart from the base (BonusRoll, wowsims 9f3117c, EV-0267).
+    let dmg = (base + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance || 0)) * this.spellMult(id, ab.school, target);
     const crit = this.rng() < this.critChance(id);
     if (crit) dmg *= this.critMult(id, false);
     this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);
@@ -622,7 +623,7 @@ export class WarlockFight extends CasterFight {
       const school = p.school;
       if (!this.petSpellHits()) this.record(s.id, s.name, 0, 'miss', target.i);
       else {
-        let dmg = (s.base * (1 + (this.rng() - 0.5) * s.variance) + this.petSpellPower() * s.coef) * this.petDamageMult(school, target);
+        let dmg = (s.base * (1 + (this.rng() - 0.5) * s.variance) + this.petSpellPower() * s.coef * this.bonusRoll(s.variance)) * this.petDamageMult(school, target);
         if (s.id === 'firebolt') dmg *= 1 + (TALENT.improvedImp.firebolt[this.tal.improvedImp] || 0);
         const crit = this.petCrit(s.id === 'lashOfPain' ? TALENT.malevolence.critPct[this.tal.malevolence] || 0 : 0);
         if (crit) dmg *= 1 + SPELL_CRIT_BONUS;

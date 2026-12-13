@@ -204,11 +204,12 @@ export function withHealing(Base, cls) {
       hop(raid.units.includes(u) ? u : raid.me, m.charges - 1, m.firstDelay ?? m.delay);
     }
 
-    // A direct heal's amount: its roll, your healing power at its coefficient, a crit for 50% more. mods (the class's
-    // healMods): { flat (added to the roll), mult, critPct, critMult (times the whole crit), forceCrit }.
+    // A direct heal's amount: its roll, your healing power at its coefficient rolled apart from the base (BonusRoll,
+    // wowsims 9f3117c, EV-0267), a crit for 50% more. mods (the class's healMods): { flat (added to the roll, not
+    // rolled: Oath of Light's add), mult, critPct, critMult (times the whole crit), forceCrit }.
     rollHeal(h, mods = null) {
       const m = mods || {};
-      let amount = (h.base * (1 + (this.rng() - 0.5) * (h.variance || 0)) + (m.flat || 0) + h.coef * this.healPower()) * this.healMult() * (m.mult || 1);
+      let amount = (h.base * (1 + (this.rng() - 0.5) * (h.variance || 0)) + (m.flat || 0) + h.coef * this.healPower() * this.bonusRoll(h.variance || 0)) * this.healMult() * (m.mult || 1);
       const crit = !!m.forceCrit || this.rng() < Math.min(1, this.healCritChance() + (m.critPct || 0) / 100);
       if (crit) amount *= HEAL_CRIT_MULT * (m.critMult || 1);
       return { amount, crit };

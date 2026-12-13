@@ -203,7 +203,8 @@ export class DruidFight extends CasterFight {
     const ab = ABILITIES[id];
     let base = ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0));
     if (id === 'moonfire') base += this.idol;
-    let dmg = (base + this.spellPower(ab.school) * ab.coef) * this.spellMult(id, target);
+    // The spell power share rolls apart from the base (BonusRoll, wowsims 9f3117c, EV-0267).
+    let dmg = (base + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance || 0)) * this.spellMult(id, target);
     const crit = this.rng() < this.critChance(id);
     if (crit) dmg *= this.critMult();
     this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);

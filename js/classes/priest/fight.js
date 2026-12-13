@@ -249,7 +249,7 @@ export class PriestFight extends CasterFight {
       case 'shadowguard': this.setAura('shadowguard', ab.duration, ab.charges); return;
       case 'touchOfWeakness': this.setAura('touchOfWeakness', ab.duration, 1); return;
       case 'darkSacrifice': this.darkSacrifice(ab); return;
-      case 'desperatePrayer': this.selfHeal((ab.heal * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower('holy') * ab.coef) * this.damageMult()); return;
+      case 'desperatePrayer': this.selfHeal((ab.heal * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower('holy') * ab.coef * this.bonusRoll(ab.variance)) * this.damageMult()); return;
       case 'vampiricEmbrace':
         if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
         this.own(this.target).veEnd = this.t + ab.duration;
@@ -279,7 +279,8 @@ export class PriestFight extends CasterFight {
   spellHit(id, target, focus, sure = false) {
     const ab = ABILITIES[id];
     if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
-    let dmg = this.damageOf(id, ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + this.spellPower(ab.school) * ab.coef, ab.coef, target);
+    // The base and the spell power share roll apart (BonusRoll, wowsims 9f3117c, EV-0267).
+    let dmg = this.damageOf(id, ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance || 0), ab.coef, target);
     const crit = this.rng() < this.critChance(id, { focus }) || sure;
     if (crit) dmg *= this.critMult(ab.school);
     this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);

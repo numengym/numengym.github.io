@@ -366,7 +366,10 @@ export class MageFight extends CasterFight {
       own.wc = 0;
     }
     if (id === 'iceLance' && frozen) more *= ab.frozen;
-    let dmg = (ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + this.spellPower(school, id) * coef) * this.spellMult(id, school, target) * more;
+    // The base and the spell power share roll apart; Ice Lance's spell power share does not roll (BonusRoll, wowsims
+    // 9f3117c ice_lance.go, EV-0267).
+    const power = id === 'iceLance' ? 1 : this.bonusRoll(ab.variance || 0);
+    let dmg = (ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + this.spellPower(school, id) * coef * power) * this.spellMult(id, school, target) * more;
     const crit = this.rng() < this.critChance(id, school, frozen) || sure;
     if (crit) dmg *= this.critMult(school);
     this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);
