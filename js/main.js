@@ -107,6 +107,12 @@ if (!store.get(TUTORIALS_SEEN, null)) {
   const played = Object.keys(SPECS).filter((k) => store.get(loadoutKeyOf(k), null));
   store.set(TUTORIALS_SEEN, [...new Set(played.flatMap((k) => [tutorialKey(k), baseSpec(k)]))]);
 }
+// Settings saved on the old default healing, 985 (wowsims #1455), take the new one, 550 (wowsims #1513), once.
+if (!store.get('healing1513')) {
+  const saved = store.get('settings', null);
+  if (saved && saved.healing === 985) store.set('settings', { ...saved, healing: 550 });
+  store.set('healing1513', true);
+}
 // Druid talents saved before hotfix 113531 reordered the druid tree (data/druid.js oldDruidTalents), turned over once:
 // the druid characters and your own druid builds.
 if (!store.get('druidTree113531')) {
@@ -292,8 +298,9 @@ const DEFAULT_SETTINGS = {
   // health for 'health', and the drills: move every N s for N s, take a hit every N s (0 = never).
   endMode: 'time', dummyHealth: 50000, moveEvery: 0, moveFor: 0, hitEvery: 0,
   // Whether the targets hit back ('auto': for a tank spec, or in a group with a tank in it) and your healers' HPS
-  // then (985: the healing model every wowsims tank spec takes since 4dddd07/479c158, #1455).
-  targetHits: 'auto', healing: 985,
+  // then (550: the Raid Target's healing model, every wowsims tank spec's since #1513 (5e2eadd, EV-0287): the healing
+  // Ancient of Decay's tanks receive; it was 985).
+  targetHits: 'auto', healing: 550,
   pullSeconds: 10, // the pull timer (in a group, the leader's)
   mouseSens: 0.7,  // the camera's mouse sensitivity (1: as it was first)
   spec: DEFAULT_SPEC,
@@ -5702,7 +5709,7 @@ function bindSettings() {
     s.hitEvery = num('#opt-hit-every', 0, 60, 0);
     s.targetHits = $('#opt-target-hits').value;
     s.pullSeconds = Number($('#opt-pull').value) || 10;
-    s.healing = num('#opt-healing', 0, 5000, 750);
+    s.healing = num('#opt-healing', 0, 5000, 550);
     s.realBoss = $('#opt-real-boss').checked;
     s.npcTank = $('#opt-npc-tank').value;
     s.npcRaid = Number($('#opt-npc-raid').value) || 0;

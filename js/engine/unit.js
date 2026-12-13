@@ -591,7 +591,7 @@ export class Unit {
   }
   blockValue() { return this.c.blockValue || 0; }
 
-  // Seconds between target i's swings: 2 s, slower under Thunder Clap.
+  // Seconds between target i's swings: 3 s, slower under Thunder Clap.
   bossSpeed(i) { return BOSS_MELEE.speed / (1 - this.enc.attackSlow(this.targets[i], this.t)); }
 
   // Target i swings at whoever has its aggro. At you: one roll over miss, dodge, parry, block, crit and crushing

@@ -27,15 +27,17 @@ export const PER_DEFENSE = 0.04;
 // Block value: 1 per 20 Strength, less 1, for classes that can use a shield (sim/core/unit.go BlockDamageReduction).
 export const BLOCK_VALUE_PER_STR = 0.05;
 
-// The wowsims "Raid Target" (db.json encounters, Default/Raid Target): a level 63 boss swinging every 2 s for
-// 6260 x (1 + 0.5 x roll + its 320 attack power x 0.00052) before your armor (sim/core/attack.go
-// EnemyWeaponDamage), 5.6% crit, 15% crushing blows (x1.5), and parry haste. Against you its table is
+// The wowsims "Raid Target" (db.json encounters, Default/Raid Target): a level 63 boss swinging every 3 s for
+// 5085.15 x (1 + 0.116 x roll + its 337.47 attack power x 0.00143 / 1.05) before your armor (sim/core/attack.go
+// EnemyWeaponDamage: with a creature melee mod, the attack power share is CreatureAutoAttackAPCoefficient 0.00143 over
+// that mod, 1.05 here), 5.6% crit, 15% crushing blows (x1.5), and parry haste. Against you its table is
 // sim/core/target.go NewAttackTable: 5% - 0.6% miss, your dodge - 0.6%, 5% - 0.6% + your parry, 5% - 0.6% + your
 // block (with a shield), then crit, then crush, all on one roll (spell_outcome.go outcomeEnemyMeleeWhite).
-// 6260 since wowsims 51c2405 (#1455): Lord Valthalak's largest swing before armor, 3478, times 1.8 for a raid boss
-// (sim/encounters/register_all.go, EV-0275); it was Chromaggus's 2601.
+// Since wowsims #1513 (5e2eadd, beebd82, e4c0b22; EV-0287): Ancient of Decay's swing in Hyjal Summit, 4843 base
+// damage and 321.4 attack power times its creature melee mod 1.05 (sim/encounters/register_all.go). It was 6260
+// x (1 + 0.5 x roll + 320 x 0.00052) every 2 s (EV-0275).
 export const BOSS_MELEE = {
-  min: 6260, spread: 0.5, speed: 2, ap: 320, apCoef: 0.00052, critPct: 5.6, crush: 0.15, levelDelta: -0.006,
+  min: 5085.15, spread: 0.116, speed: 3, ap: 337.47, apCoef: 0.00143 / 1.05, critPct: 5.6, crush: 0.15, levelDelta: -0.006,
 };
 
 // Level 60 warrior before race (sim/core/base_stats.go). Health is the class base plus 15 per Stamina

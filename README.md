@@ -200,9 +200,9 @@ python3 tools/build-db.py ../forever/assets/database/db.json ../forever/sim/core
   whoever has aggro, a shield on their row, a red flash past 100%), so you see yourself closing in on the tank; your
   own breakdown and the sim's are in the results after the fight.
 - Protection (spec): the wowsims Pre-BiS (Defense Cap) gear with a shield, Protection talents and APL
-  (`js/data/prot-apl.js`), in Defensive Stance. The target hits back like the wowsims Raid Target (2601 base damage
-  every 2 s, crushing blows, parry haste; your defense, dodge, parry, block and block value from gear and talents),
-  your healers heal 815 per second, and you are scored on threat per second. Shield Slam, Revenge (after a block, dodge
+  (`js/data/prot-apl.js`), in Defensive Stance. The target hits back like the wowsims Raid Target (Ancient of Decay's swing:
+  5085 base damage every 3 s, crushing blows, parry haste; your defense, dodge, parry, block and block value from gear and talents),
+  your healers heal 550 per second, and you are scored on threat per second. Shield Slam, Revenge (after a block, dodge
   or parry), Shield Block, Thunder Clap (slows the target's swings), Demoralizing Shout (lowers its attack power),
   Last Stand, Shield Wall, Taunt, Concussion Blow, Shield Bash, and Defiance, Shield Specialization, Master of Defense,
   Anticipation, Improved Revenge, Focused Rage, Bastion and the other Protection talents. Threat as wowsims has it:

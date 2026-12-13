@@ -81,7 +81,7 @@ async function raidSimJson(request, msg = 'raidSimJson') {
 // fight: { duration, targets, startRage, sunderMode, raidSunder (NPC warriors keep Sunder up), execute: 'last20' | 'always' |
 // 'never', startStance, prot, tank, hps }; apl:
 // the APL the rotation helper follows; zoneId: the game zone. prot: the Protection Warrior spec; tank: the targets
-// attack you and your healers heal hps per second (the wowsims healing model at a 0.3 s cadence).
+// attack you and your healers heal hps per second (the Raid Target's wowsims healing model at that HPS).
 function buildRequest(db, loadout, fight, apl, zoneId, iterations, seed) {
   const root = JSON.parse(toWowsimsExport({ ...loadout, classId: fight.classId || 'warrior' }));
   const player = { ...root.player, name: 'Player', class: 'ClassWarrior' };
@@ -128,7 +128,7 @@ function buildRequest(db, loadout, fight, apl, zoneId, iterations, seed) {
     player.distanceFromTarget = cls.wowsims.distance ?? 5;
     if (fight.tank) {
       player.inFrontOfTarget = true;
-      player.healingModel = { hps: fight.hps || 0, cadenceSeconds: 0.3 };
+      player.healingModel = healingModel(db, fight);
     }
     return requestOf(db, root, player, fight, zoneId, iterations, seed, skipped);
   }
@@ -145,9 +145,16 @@ function buildRequest(db, loadout, fight, apl, zoneId, iterations, seed) {
   if (fight.prot) player.protectionWarrior = specOptions; else player.dpsWarrior = specOptions;
   if (fight.tank) {
     player.inFrontOfTarget = true;
-    player.healingModel = { hps: fight.hps || 0, cadenceSeconds: 0.3 };
+    player.healingModel = healingModel(db, fight);
   }
   return requestOf(db, root, player, fight, zoneId, iterations, seed, skipped);
+}
+
+// The Raid Target's healing model (db.json encounters, its preset since wowsims #1513: cadence, absorbs, Inspiration)
+// at the trainer's HPS; a 0.3 s cadence on a db.json without one.
+function healingModel(db, fight) {
+  const enc = db.encounters.find((e) => e.path === 'Default/Raid Target');
+  return { ...((enc && enc.healingModel) || { cadenceSeconds: 0.3 }), hps: fight.hps || 0 };
 }
 
 // The request around a finished player: the raid, its buffs and debuffs and the encounter.
