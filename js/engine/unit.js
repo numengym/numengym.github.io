@@ -38,6 +38,10 @@ const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). wowsims keeps the tooltip's factor though
 // logs show none in game (EV-0286). The creature is opts.creature.
 const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
+// Proc damage that deals its second effect's factor when you stand in front of the target (wowsims
+// items_weapons.go fromTheFront, DamageProcExtras, by the player's InFrontOfTarget): Toofbreaker 286430's Toofbreak
+// 1320269 twice, Amalgamation Splitter 280207's Split 1308463 3 times (EV-0299, 29e0d94).
+const FRONT_DAMAGE = new Set([1320269, 1308463]);
 // Blackthorne Boots (278501, equip 1306900 A_MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH, 6, misc2 25): 6% more crit chance,
 // melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
 // 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
@@ -1084,6 +1088,29 @@ export class Unit {
           case 'A_MOD_DAMAGE_TAKEN':
             if (bp > 0 && ((e.m || 0) & 1) && this.target) this.addLacerations(this.target, duration, sp.ms || 1, bp);
             break;
+          // A proc's damage over time on the target (Amalgamation Splitter's Split 1308463, 14 Shadow a second for 5 sec
+          // at 2.1 ppm, wowsims c3941d0 / 29e0d94; Pyromancer's Baton's Ablaze 1320925): its duration over the effect's
+          // period in ticks of the effect's damage (wowsims spelldata DotConfig). A new proc on a ticking one starts it
+          // over (Dot.Apply).
+          case 'A_PERIODIC_DAMAGE': {
+            const target = this.target;
+            if (!target || !(bp > 0) || !(durMs > 0)) break;
+            const period = (e.p || 1000) / 1000;
+            const ticks = Math.floor(durMs / 1000 / period + 1e-9);
+            const front = FRONT_DAMAGE.has(fx.b) && this.geo.inFront[target.i] ? sp.fx[1].bp || 1 : 1;
+            const own = this.own(target);
+            const dots = own.procDots || (own.procDots = {});
+            const id = {};
+            dots[fx.b] = id;
+            for (let i = 1; i <= ticks; i++) {
+              this.schedule(this.t + i * period, () => {
+                if (dots[fx.b] !== id) return;
+                const dmg = bp * front * (sp.sc === 1 ? this.armorMult(target) * this.damageMult() : this.spellVulnMult(target));
+                this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
+              });
+            }
+            break;
+          }
           case 'A_PERIODIC_TRIGGER_SPELL': {
             const end = this.t + duration;
             const period = (e.p || 1000) / 1000;
@@ -1117,6 +1144,7 @@ export class Unit {
           if (FATAL_WOUNDS.has(fx.b) && (this.o.execute || 'last20') !== 'never' && this.started
             && this.healthPct(target.i) <= (sp.fx[2].bp || 0) / 100) dmg *= 1 + (sp.fx[1].bp || 0) / 100;
           if (VERSUS_DAMAGE[fx.b] && VERSUS_DAMAGE[fx.b].includes(this.o.creature)) dmg *= sp.fx[1].bp || 1;
+          if (FRONT_DAMAGE.has(fx.b) && this.geo.inFront[target.i]) dmg *= sp.fx[1].bp || 1;
           this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
         }
       } else if (e.t === 'E_ENERGIZE') {
