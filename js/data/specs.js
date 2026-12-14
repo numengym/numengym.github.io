@@ -86,12 +86,13 @@ const ROGUE_BARS = (main) => ({ main, stances: [], cds: ['coldBlood', 'premedita
 const ROGUE_SPEC_APL = withVariables(ROGUE_APL, { 'Use Backstab': false });
 
 // The mage specs: wowsims has one mage sim; each spec here is one of its preset builds (ui/specs/mage/dps/presets.ts) with
-// its APL, on the wowsims Preraid gear (Fire on its own Preraid Fire set), the wowsims default consumables, raid buffs and debuffs.
+// its APL, on the wowsims Raid gear of its group (Arcane, Fire or Frost; Preraid until wowsims f098315), the wowsims default
+// consumables, raid buffs and debuffs.
 const MAGE_LOADOUT = {
   ...DEFAULT_LOADOUT,
   classId: 'mage',
   race: 'RaceGnome',
-  items: MAGE.GEAR,
+  items: MAGE.RAID_GEAR,
   consumables: MAGE.CONSUMABLES,
   buffs: MAGE.BUFFS,
   raidBuffs: MAGE.RAID_BUFFS,
@@ -322,8 +323,8 @@ export const SPECS = {
     classId: 'mage',
     name: 'Fire', build: 'Fire',
     // Deep Fire: Pyroblast on 3 Heating Up, Fire Blast, Scorch to 5 Fire Vulnerability, Fireball.
-    // The wowsims Fire build's own Preraid Fire gear (a staff) since wowsims d3cdcc5.
-    loadout: { ...MAGE_LOADOUT, items: MAGE.FIRE_GEAR, consumables: MAGE.FIRE_CONSUMABLES, talentsString: '0502052001001-55500001230133031-003' },
+    // The wowsims Fire build's own gear (a staff) since wowsims d3cdcc5: the Raid Fire set since f098315.
+    loadout: { ...MAGE_LOADOUT, items: MAGE.RAID_FIRE_GEAR, consumables: MAGE.FIRE_CONSUMABLES, talentsString: '0502052001001-55500001230133031-003' },
     apl: FIRE_APL,
     bars: MAGE_BARS(['fireball', 'scorch', 'fireBlast', 'pyroblast', 'arcaneBlast', 'arcaneMissiles', 'frostbolt', 'flamestrike', 'blastWave']),
   },
@@ -332,8 +333,8 @@ export const SPECS = {
     name: 'Frost', build: 'Frost Incin',
     // Frost (the wowsims Frost Incin preset): Frostbolt, Cone of Cold on five Winter's Chill with Cold Snap, Ice Lance
     // after a Frostbolt on the last Fingers of Frost charge, Ice Barrier before Frigid Power drops.
-    // The wowsims Frost builds' own Preraid Frost gear (the Fire staff set, Frost Power gloves) since wowsims 96b6a47.
-    loadout: { ...MAGE_LOADOUT, items: MAGE.FROST_GEAR, consumables: MAGE.FROST_CONSUMABLES, talentsString: '203205-5-053500011121331251' },
+    // The wowsims Frost builds' own gear (a staff, Minor Haste gloves) since wowsims 96b6a47: the Raid Frost set since f098315.
+    loadout: { ...MAGE_LOADOUT, items: MAGE.RAID_FROST_GEAR, consumables: MAGE.FROST_CONSUMABLES, talentsString: '203205-5-053500011121331251' },
     apl: FROST_APL,
     bars: MAGE_BARS(['frostbolt', 'iceLance', 'coneOfCold', 'arcaneBlast', 'arcaneMissiles', 'fireBlast', 'scorch', 'blizzard']),
   },
@@ -544,9 +545,9 @@ Object.assign(SPECS, {
   ffb: {
     classId: 'mage', name: 'Fire', build: 'FFB', base: 'fire',
     // Frostfire Bolt with Fire's and Frost's talents: Scorch's five stacks, Pyroblast on three Heating Up, Fire Blast
-    // while Fingers of Frost has fewer than two charges, else Frostfire Bolt (the wowsims FFB APL). The Preraid Fire
-    // gear since wowsims 0b2b8a8, with Fire's Scroll of Imbue Greater Flame since cba3250.
-    loadout: { ...MAGE_LOADOUT, items: MAGE.FIRE_GEAR, consumables: MAGE.FIRE_CONSUMABLES, talentsString: '-5550000123011303-2035010311013002' },
+    // while Fingers of Frost has fewer than two charges, else Frostfire Bolt (the wowsims FFB APL). The Fire gear
+    // since wowsims 0b2b8a8 (Raid Fire since f098315), with Fire's Scroll of Imbue Greater Flame since cba3250.
+    loadout: { ...MAGE_LOADOUT, items: MAGE.RAID_FIRE_GEAR, consumables: MAGE.FIRE_CONSUMABLES, talentsString: '-5550000123011303-2035010311013002' },
     apl: FFB_APL,
     bars: { ...SPECS.fire.bars, main: ['frostfireBolt', 'scorch', 'fireBlast', 'pyroblast', 'fireball', 'arcaneBlast', 'arcaneMissiles', 'iceLance'] },
   },

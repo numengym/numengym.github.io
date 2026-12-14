@@ -216,6 +216,29 @@ export const FROST_GEAR = [
   { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 22339 }, { id: 272438 }, { id: 13968 }, { id: 944, enchant: 7662 }, {},
   { id: 19108 },
 ];
+// The wowsims Raid gear sets (ui/specs/mage/dps/gear_sets/raidArcane|raidFire|raidFrost.gear.json, wowsims f098315 /
+// PR #1563), every build's gear since then: the Manaflare set (280450-280455) with King's Covenant, Astral Veil, Band of
+// the Bound Wyrm, Prism of Duality and the Wand of Forgotten Wails. Arcane (Arcane, Arcane Fire) keeps the Sageblade with
+// Ancient Cornerstone Grimoire (17067); Fire (Fire, FFB) and Frost keep the Elemental Mage Staff, Frost on Dryad's Wrist
+// Bindings, Webwoven Sash and Manaflare Pants with Minor Haste gloves.
+export const RAID_GEAR = [
+  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278539 }, { id: 280450, enchant: 1893 },
+  { id: 278210, enchant: 7665 }, { id: 280451, enchant: 7647 }, { id: 18405 }, { id: 278389, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 22268 }, { id: 278304 }, { id: 22383, enchant: 8217 }, { id: 17067, enchant: 7661 },
+  { id: 278226 },
+];
+export const RAID_FIRE_GEAR = [
+  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278539 }, { id: 280450, enchant: 8492 },
+  { id: 279047, enchant: 7665 }, { id: 280451, enchant: 8492 }, { id: 18405 }, { id: 278389, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 944, enchant: 7662 }, {},
+  { id: 278226 },
+];
+export const RAID_FROST_GEAR = [
+  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278539 }, { id: 14152, enchant: 8492 },
+  { id: 19595, enchant: 7665 }, { id: 280451, enchant: 931 }, { id: 278659 }, { id: 280453, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 944, enchant: 7662 }, {},
+  { id: 278226 },
+];
 
 // The wowsims DefaultConsumables, raid buffs and debuffs for the mage, without its Scroll of Imbue Precision: a staff's
 // scroll, which wowsims does not put on the Sageblade. Not modelled: a second Mana Spring Totem (wowsims has 2) and Mana
