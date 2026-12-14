@@ -6,6 +6,7 @@
 // An imported wowsims export with its own APL, or one pasted in Settings, replaces it.
 // CD: Trinkets ends with the Gnomish Battle Chicken (item 10725), aligned to the fight end, as wowsims e5e88c4.
 // Its Sunder Armor lines stand down while any Expose Armor is on the target (wowsims 9f56a4d, R-0062).
+// Heroic Strike at 90 rage above 20% health with Improved Slam too (wowsims b34c3eb, #1568).
 export const ARMS_APL = {
 	"type": "TypeAPL",
 	"prepullActions": [
@@ -46,7 +47,7 @@ export const ARMS_APL = {
 	{"action":{"castSpell":{"spellId":{"spellId":7373}},"condition":{"and":{"vals":[{"actionGroupUsed":{"name":"Hamstring Weave ON/OFF"}},{"auraIsKnown":{"auraId":{"spellId":10612,"tag":-1}}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"not":{"val":{"spellIsCasting":{"spellId":{"spellId":11605}}}}},{"cmp":{"op":"OpLt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"2"}}}}]}}}},
 	{"action":{"castSpell":{"spellId":{"spellId":20662}},"condition":{"isExecutePhase":{"threshold":"E20"}}}},
 	{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},{"or":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"40"}}}}]}}]}},"castSpell":{"spellId":{"spellId":20569,"tag":1}}}},
-	{"action":{"condition":{"and":{"vals":[{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"90"}}}},{"not":{"val":{"talentIsKnown":{"talentId":{"spellId":12862,"rank":1}}}}}]}},"castSpell":{"spellId":{"spellId":11567,"tag":1}}}},
+	{"action":{"condition":{"and":{"vals":[{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"90"}}}}]}},"castSpell":{"spellId":{"spellId":11567,"tag":1}}}},
 	{"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Whirlwind Weave: Ready"}},{"cmp":{"op":"OpGe","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"2"}}}},{"auraIsInactive":{"auraId":{"spellId":2458}}},{"gcdIsReady":{}}]}},"castSpell":{"spellId":{"spellId":2458}}}},
 	{"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"90"}}}},"castSpell":{"spellId":{"spellId":2687}}}},
 	{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpLe","lhs":{"autoTimeToNext":{"autoType":"MainHandAuto"}},"rhs":{"const":{"val":"1s"}}}},{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"50"}}}}]}},"castSpell":{"spellId":{"spellId":1329555}}}},

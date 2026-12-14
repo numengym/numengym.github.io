@@ -240,10 +240,11 @@ export const SPECS = {
     classId: 'warrior',
     name: 'Arms', build: 'Arms',
     // wowsims ArmsTalents and ArmsConsumables: the two-hander (a sword) takes the sharpening stone, there is no off hand.
+    // ArmsTalents take 5/5 Enrage and Reckless Swings over Booming Voice and an Improved Bloodrage point (wowsims a62ff5a).
     loadout: {
       ...WARRIOR_LOADOUT,
       items: ARMS_GEAR,
-      talentsString: '30303213132215201-55050000002-2',
+      talentsString: '30303213132215201-05050005012-1',
       consumables: { ...DEFAULT_LOADOUT.consumables, mhImbueId: 12404, ohImbueId: 0 },
     },
     apl: ARMS_APL,
@@ -251,7 +252,7 @@ export const SPECS = {
     bars: {
       main: ['mortalStrike', 'slam', 'overpower', 'rend', 'execute', 'whirlwind', 'heroicStrike', 'cleave', 'hamstring', 'sunderArmor'],
       stances: ['battleStance', 'berserkerStance'],
-      cds: ['charge', 'intercept', 'sweepingStrikes', 'spearingStrike', 'deathWish', 'recklessness', 'berserkerRage', 'bloodrage', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'explosive', 'battleShout'],
+      cds: ['charge', 'intercept', 'sweepingStrikes', 'recklessSwings', 'spearingStrike', 'deathWish', 'recklessness', 'berserkerRage', 'bloodrage', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'explosive', 'battleShout'],
     },
   },
   prot: {

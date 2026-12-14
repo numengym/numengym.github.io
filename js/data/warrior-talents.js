@@ -164,7 +164,7 @@ export const BUILT_IN_BUILDS = [
   // Enrage, Improved Berserker Rage and a rank of Improved Execute, and Improved Charge for Improved Overpower. Enrage needs hits: Settings → Fight → take a hit every N s, or the boss.
   { id: 'fury-enrage', name: 'Fury Enrage', talents: '30323013002-052530055110100231', playable: true,
     note: 'Enrage procs when you are hit: take hits (Settings → Fight) or fight the boss; on a quiet dummy it rarely procs' },
-  { id: 'arms', name: 'Arms (wowsims preset)', talents: '30303213132215201-55050000002-2', playable: true, spec: 'arms',
+  { id: 'arms', name: 'Arms (wowsims preset)', talents: '30303213132215201-05050005012-1', playable: true, spec: 'arms',
     note: 'Two-handed, Battle Stance: Mortal Strike, Slam, Overpower and Rend' },
   { id: 'prot', name: 'Protection (wowsims preset)', talents: '05-05050005-150531120300001351', playable: true, spec: 'prot',
     note: 'One-hander and shield, Defensive Stance: Shield Slam, Revenge, Sunder Armor; scored on threat' },

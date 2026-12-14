@@ -138,8 +138,8 @@ const OLD_FURY = {
 };
 // The presets of those trees and their counterparts now: wowsims' old presets and the trainer's provisional ones.
 const OLD_PRESETS = {
-  old: { '30305213002-15053105102210501': DEFAULT_TALENTS, '30325213132515201-0505-2': '30303213132215201-55050000002-2' },
-  provisional: { '30323213002-150531052022103011': DEFAULT_TALENTS, '30323213132215231-2505-2': '30303213132215201-55050000002-2' },
+  old: { '30305213002-15053105102210501': DEFAULT_TALENTS, '30325213132515201-0505-2': '30303213132215201-05050005012-1' },
+  provisional: { '30323213002-150531052022103011': DEFAULT_TALENTS, '30323213132215231-2505-2': '30303213132215201-05050005012-1' },
 };
 const joinTrees = (trees) => trees.map((t) => t.join('').replace(/0+$/, '')).join('-').replace(/-+$/, '');
 
