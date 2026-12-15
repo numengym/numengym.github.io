@@ -92,9 +92,10 @@ export class ShamanFight extends CasterFight {
   }
 
   // Tidal Focus and Maelstrom Weapon (408498 effect 4, build 71309): spell hit for every spell.
-  hitChance() {
+  // ab: a binary spell's miss also falls with Spell Piercing (CasterFight binaryMissCut): Earth Shock.
+  hitChance(_school, ab) {
     const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.tidalFocus.hitPct[this.tal.tidalFocus] || 0)
-      + (TALENT.maelstromWeapon.hitPct[this.tal.maelstromWeapon] || 0);
+      + (TALENT.maelstromWeapon.hitPct[this.tal.maelstromWeapon] || 0) + this.binaryMissCut(ab);
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
   }
 
@@ -249,7 +250,7 @@ export class ShamanFight extends CasterFight {
   // One spell's hit: hit roll, damage, crit; Lightning Overload after a landed bolt; Flame Shock's ticks.
   spellHit(id, target, { sure = false, mult = 1, overloads = null } = {}) {
     const ab = ABILITIES[id];
-    if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
     let base = ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0));
     if (LIGHTNING.has(id)) base += this.stormTotem;
     // The spell power share rolls apart from the base (BonusRoll, wowsims 9f3117c, EV-0267).

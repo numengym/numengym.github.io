@@ -120,7 +120,7 @@ export const ABILITIES = {
   // 10448 (Rank 5): instant, 345 mana, 20 yards: 245 + 1.7 x 5 levels + 21.4% now, then 64 + 10% every 3 s for 12 s.
   flameShock: { name: 'Flame Shock', spellId: 10448, icon: 'spell_fire_flameshock', key: '3', school: 'fire', cost: 345, base: 253.5, coef: 0.214, dot: { tick: 64, coef: 0.1, period: 3, ticks: 4 }, range: 20, shock: true, gcd: true, spell: true },
   // 10414 (Rank 7): instant, 450 mana, 20 yards: 531, 38.6%.
-  earthShock: { name: 'Earth Shock', spellId: 10414, icon: 'spell_nature_earthshock', key: '4', school: 'nature', cost: 450, base: 531, variance: 0.0527, coef: 0.386, range: 20, shock: true, gcd: true, spell: true },
+  earthShock: { name: 'Earth Shock', spellId: 10414, icon: 'spell_nature_earthshock', key: '4', school: 'nature', binary: true, cost: 450, base: 531, variance: 0.0527, coef: 0.386, range: 20, shock: true, gcd: true, spell: true },
   // 10605 (Rank 4): 2.5 s (was 2 s; build 70790 to hotfix push 113715, wowsims 578f458), 6 s cooldown, 495 mana: 510 + 3.3 x 4 levels, 71.4%, jumping to 2 more targets for 70% each time.
   // Lightning Overload (408484): 255 + 1.65 x 4 levels, 35.7% (wowsims 2dd480e), jumping alike from the target it overloads on; each target hit rolls its own, at a
   // third of the chance (wowsims sim/shaman/chain_lightning.go).

@@ -141,6 +141,15 @@ export class CasterFight extends Unit {
 
   intellect() { return this.int + this.tempStats().int * (this.c.statMult || 1); }
 
+  // Spell Piercing (gear; a mage adds Arcane Subtlety).
+  spellPiercing() { return this.c.spellPen || 0; }
+
+  // The miss, in %, Spell Piercing takes off a binary spell (ABILITIES binary: true, spelldata IsBinary: a magic spell
+  // whose damage comes with an enemy aura, a dummy or a script effect): 1/6% per point beyond the boss's resistance of
+  // 0, the piercing under the 1% damage cut included, before spell hit (spell_resistances.go binaryHitChance, EV-0301,
+  // wowsims b0e6dec / PR 1577). Holy meets no resistance and takes no piercing; other spells keep the level-based miss.
+  binaryMissCut(ab) { return ab && ab.binary && ab.school !== 'holy' ? this.spellPiercing() / 6 : 0; }
+
   // Judgement of Wisdom on the target (a raid debuff): a spell landing on it has the paladin's chance to give mana
   // back (sim/core/buffs/paladin.go: any direct attack or spell that lands).
   judgementOfWisdom() {

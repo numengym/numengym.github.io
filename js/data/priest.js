@@ -70,11 +70,11 @@ export const ABILITIES = {
   // 10947 (Rank 9): 1.5 s, 8 s cooldown, 350 mana: 485 + 2.6 x 2 levels, 42.9%.
   mindBlast: { name: 'Mind Blast', spellId: 10947, icon: 'spell_shadow_unholyfrenzy', key: '2', school: 'shadow', castTime: 1.5, cd: 8, cost: 350, base: 490.2, variance: 0.0542, coef: 0.429, gcd: true, spell: true },
   // 18807 (Rank 6, talent): a 3 s channel, 205 mana, 20 yards: a tick a second of 130 + 16.7% of spell power.
-  mindFlay: { name: 'Mind Flay', spellId: 18807, icon: 'spell_shadow_siphonmana', key: '3', school: 'shadow', channel: 3, ticks: 3, cost: 205, tick: 130, coef: 0.167, range: 20, talent: 'mindFlay', gcd: true, spell: true },
+  mindFlay: { name: 'Mind Flay', spellId: 18807, icon: 'spell_shadow_siphonmana', key: '3', school: 'shadow', binary: true, channel: 3, ticks: 3, cost: 205, tick: 130, coef: 0.167, range: 20, talent: 'mindFlay', gcd: true, spell: true },
   // 19280 (Rank 6): instant, 24 s cooldown, 985 mana: 106 + 10% of spell power every 3 s for 24 s; heals you as much.
   devouringPlague: { name: 'Devouring Plague', spellId: 19280, icon: 'spell_shadow_devouringplague', key: '4', school: 'shadow', cd: 24, cost: 985, dot: { tick: 106, coef: 0.1, period: 3, ticks: 8 }, instant: true, gcd: true, spell: true },
   // 1309636 (Rank 4): instant, 18 s cooldown, 340 mana: 448 + 2.5 x 4 levels, 42.9%; costs you 30% of your health.
-  shadowWordDeath: { name: 'Shadow Word: Death', spellId: 1309636, icon: 'spell_shadow_demonicfortitude', key: '5', school: 'shadow', cd: 18, cost: 340, base: 458, variance: 0.0605, coef: 0.429, instant: true, gcd: true, spell: true },
+  shadowWordDeath: { name: 'Shadow Word: Death', spellId: 1309636, icon: 'spell_shadow_demonicfortitude', key: '5', school: 'shadow', binary: true, cd: 18, cost: 340, base: 458, variance: 0.0605, coef: 0.429, instant: true, gcd: true, spell: true },
   // 10934 (Rank 8): 2.5 s, 280 mana: 170 + 1.3 x 5 levels, 71.4%.
   smite: { name: 'Smite', spellId: 10934, icon: 'spell_holy_holysmite', key: '', school: 'holy', castTime: 2.5, cost: 280, base: 176.5, variance: 0.112, coef: 0.714, divineFury: true, agility: true, gcd: true, spell: true },
   // 1004 (Rank 5), the Smite APL's below 20% mana: 140 mana, 81 + 1 x 5 levels.
@@ -108,7 +108,7 @@ export const ABILITIES = {
   hexOfWeakness: { name: 'Hex of Weakness', spellId: 19285, icon: 'spell_shadow_fingerofdeath', key: '', school: 'shadow', cost: 240, duration: 120, apReduction: 204, race: 'RaceTroll', gcd: true, spell: true, instant: true },
   // 19266 (Rank 6, Undead): 195 mana, 10 min: the next attack that lands on you takes 56 + 10.7% of spell power Shadow
   // damage back (19254) and its attack power 204 lower for 2 min.
-  touchOfWeakness: { name: 'Touch of Weakness', spellId: 19266, icon: 'spell_shadow_deadofnight', key: '', school: 'shadow', cost: 195, duration: 600, strike: 56, coef: 0.107, apReduction: 204, weaken: 120, race: 'RaceUndead', gcd: true },
+  touchOfWeakness: { name: 'Touch of Weakness', spellId: 19266, icon: 'spell_shadow_deadofnight', key: '', school: 'shadow', binary: true, cost: 195, duration: 600, strike: 56, coef: 0.107, apReduction: 204, weaken: 120, race: 'RaceUndead', gcd: true },
   // 1277328 (Rank 5, Undead): 10 min cooldown, free: every 3 s for 15 sec you lose 320 health and gain 320 mana plus a
   // fifth of your Spirit.
   darkSacrifice: { name: 'Dark Sacrifice', spellId: 1277328, icon: 'spell_shadow_lifedrain02', key: '', cost: 0, cd: 600, period: 3, ticks: 5, health: 320, mana: 320, race: 'RaceUndead', gcd: true },

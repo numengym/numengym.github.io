@@ -69,15 +69,15 @@ export const ABILITIES = {
   // 11661 (Rank 9): 3 s, 370 mana: 251 + 85.7%.
   shadowBolt: { name: 'Shadow Bolt', spellId: 11661, icon: 'spell_shadow_shadowbolt', key: '1', school: 'shadow', castTime: 3, cost: 370, base: 251, variance: 0.1081, coef: 0.857, gcd: true, spell: true },
   // 1293813 (talent): 2.5 s, 325 mana: 217 + 71.4%, 25% more against a target with Immolate.
-  incinerate: { name: 'Incinerate', spellId: 1293813, icon: 'spell_fire_burnout', key: '1', school: 'fire', castTime: 2.5, cost: 325, base: 217, variance: 0.15, coef: 0.714, immolateBonus: 0.25, talent: 'incinerate', gcd: true, spell: true },
+  incinerate: { name: 'Incinerate', spellId: 1293813, icon: 'spell_fire_burnout', key: '1', school: 'fire', binary: true, castTime: 2.5, cost: 325, base: 217, variance: 0.15, coef: 0.714, immolateBonus: 0.25, talent: 'incinerate', gcd: true, spell: true },
   // 17923 (Rank 6): 1.5 s, 168 mana: 116.4 + 42.9%.
   searingPain: { name: 'Searing Pain', spellId: 17923, icon: 'spell_fire_soulburn', key: '1', school: 'fire', castTime: 1.5, cost: 168, base: 116.4, variance: 0.1622, coef: 0.429, gcd: true, spell: true },
   // 11668 (Rank 7): 2 s, 370 mana: 146 + 20% now, then 52 + 13% every 3 s for 15 s.
-  immolate: { name: 'Immolate', spellId: 11668, icon: 'spell_fire_immolation', key: '2', school: 'fire', castTime: 2, cost: 370, base: 146, coef: 0.2, dot: { tick: 52, coef: 0.13, period: 3, ticks: 5 }, gcd: true, spell: true },
+  immolate: { name: 'Immolate', spellId: 11668, icon: 'spell_fire_immolation', key: '2', school: 'fire', binary: true, castTime: 2, cost: 370, base: 146, coef: 0.2, dot: { tick: 52, coef: 0.13, period: 3, ticks: 5 }, gcd: true, spell: true },
   // 11672 (Rank 6): 2 s (Improved Corruption makes it faster), 290 mana: 57 + 20% every 3 s for 18 s.
   corruption: { name: 'Corruption', spellId: 11672, icon: 'spell_shadow_abominationexplosion', key: '3', school: 'shadow', castTime: 2, cost: 290, dot: { tick: 57, coef: 0.2, period: 3, ticks: 6 }, gcd: true, spell: true },
   // 11713 (Rank 6): instant, 215 mana: 46 + 13.3% every 2 s for 24 s, the base at half, whole and one and a half by thirds.
-  baneOfAgony: { name: 'Bane of Agony', spellId: 11713, icon: 'spell_shadow_curseofsargeras', key: '4', school: 'shadow', cost: 215, dot: { tick: 46, coef: 0.133, period: 2, ticks: 12 }, bane: true, gcd: true, spell: true },
+  baneOfAgony: { name: 'Bane of Agony', spellId: 11713, icon: 'spell_shadow_curseofsargeras', key: '4', school: 'shadow', binary: true, cost: 215, dot: { tick: 46, coef: 0.133, period: 2, ticks: 12 }, bane: true, gcd: true, spell: true },
   // 603: instant, 1 min, 300 mana: 1742 + 400% after 60 s.
   baneOfDoom: { name: 'Bane of Doom', spellId: 603, icon: 'spell_shadow_auraofdarkness', key: '5', school: 'shadow', cost: 300, cd: 60, dot: { tick: 1742, coef: 4, period: 60, ticks: 1 }, bane: true, gcd: true, spell: true },
   // 1225228 (talent): instant, 5% of base mana, 5 min: while it is on a target, 15% of the damage you deal to your other
@@ -94,11 +94,11 @@ export const ABILITIES = {
   // 18932 (talent): 10 s, 255 mana: 282 + 42.9%, on your Immolate (which it uses up unless Shadow and Flame keeps it).
   conflagrate: { name: 'Conflagrate', spellId: 18932, icon: 'spell_fire_fireball', key: 'E', school: 'fire', cost: 255, cd: 10, base: 282, variance: 0.2191, coef: 0.429, talent: 'conflagrate', gcd: true, spell: true },
   // 18871 (talent): 15 s, 365 mana and a Soul Shard: 273.2 + 42.9%.
-  shadowburn: { name: 'Shadowburn', spellId: 18871, icon: 'spell_shadow_scourgebuild', key: 'R', school: 'shadow', cost: 365, cd: 15, base: 273.2, variance: 0.1092, coef: 0.429, shard: true, talent: 'shadowburn', gcd: true, spell: true },
+  shadowburn: { name: 'Shadowburn', spellId: 18871, icon: 'spell_shadow_scourgebuild', key: 'R', school: 'shadow', binary: true, cost: 365, cd: 15, base: 273.2, variance: 0.1092, coef: 0.429, shard: true, talent: 'shadowburn', gcd: true, spell: true },
   // 17924 (Rank 2): 6 s, 1 min, 335 mana and a Soul Shard: 438.6 + 100%.
   soulFire: { name: 'Soul Fire', spellId: 17924, icon: 'spell_fire_fireball02', key: 'R', school: 'fire', castTime: 6, cd: 60, cost: 335, base: 438.6, variance: 0.2247, coef: 1, shard: true, gcd: true, spell: true },
   // 17926 (Rank 3): instant, 2 min, 600 mana: 460 + 21.4%.
-  deathCoil: { name: 'Death Coil', spellId: 17926, icon: 'spell_shadow_deathcoil', key: 'F', school: 'shadow', cost: 600, cd: 120, base: 460, coef: 0.214, gcd: true, spell: true },
+  deathCoil: { name: 'Death Coil', spellId: 17926, icon: 'spell_shadow_deathcoil', key: 'F', school: 'shadow', binary: true, cost: 600, cd: 120, base: 460, coef: 0.214, gcd: true, spell: true },
   // 1311680 (Rank 4): instant, 200 mana: the target takes 10% more magic damage for 5 min.
   // 11717 (Rank 4): 115 mana, 2 min: the target's armor 505 lower (as Faerie Fire: not on top of the raid's). One curse
   // of yours on a target.
@@ -109,7 +109,7 @@ export const ABILITIES = {
   // Siphon), and you heal as much.
   drainLife: { name: 'Drain Life', spellId: 11700, icon: 'spell_shadow_lifedrain02', key: '', school: 'shadow', cost: 300, channel: 5, ticks: 5, tick: 51, coef: 0.1, heals: true, siphon: true, range: 20, gcd: true, spell: true },
   // 11675 (Rank 4): a 15 s channel, 290 mana: 84 + 10% of spell power Shadow every 3 s (more with Soul Siphon).
-  drainSoul: { name: 'Drain Soul', spellId: 11675, icon: 'spell_shadow_haunting', key: '', school: 'shadow', cost: 290, channel: 15, ticks: 5, tick: 84, coef: 0.1, siphon: true, gcd: true, spell: true },
+  drainSoul: { name: 'Drain Soul', spellId: 11675, icon: 'spell_shadow_haunting', key: '', school: 'shadow', binary: true, cost: 290, channel: 15, ticks: 5, tick: 84, coef: 0.1, siphon: true, gcd: true, spell: true },
   // 11684 (Rank 3): a 15 s channel, 1300 mana: 206 + 0.7 x 6 levels, 2.2%, Fire to every enemy within 10 yards of you
   // each second (11682), and as much to you.
   hellfire: { name: 'Hellfire', spellId: 11684, icon: 'spell_fire_incinerate', key: '', school: 'fire', cost: 1300, channel: 15, ticks: 15, tick: 210.2, coef: 0.022, radius: 10, burnsYou: true, gcd: true, spell: true },

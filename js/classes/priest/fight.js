@@ -69,8 +69,9 @@ export class PriestFight extends CasterFight {
       + (TALENT.spiritualGuidance.dmg[this.tal.spiritualGuidance] || 0) * this.spirit();
   }
 
-  hitChance(school) {
-    let hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit;
+  // ab: a binary spell's miss also falls with Spell Piercing (CasterFight binaryMissCut).
+  hitChance(school, ab) {
+    let hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + this.binaryMissCut(ab);
     if (school === 'shadow') hit += TALENT.shadowFocus.hitPct[this.tal.shadowFocus] || 0;
     if (school === 'holy') hit += TALENT.holyPrecision.hitPct[this.tal.holyPrecision] || 0;
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
@@ -251,11 +252,11 @@ export class PriestFight extends CasterFight {
       case 'darkSacrifice': this.darkSacrifice(ab); return;
       case 'desperatePrayer': this.selfHeal((ab.heal * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower('holy') * ab.coef * this.bonusRoll(ab.variance)) * this.damageMult()); return;
       case 'vampiricEmbrace':
-        if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
+        if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
         this.own(this.target).veEnd = this.t + ab.duration;
         return;
       case 'hexOfWeakness':
-        if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
+        if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
         this.enc.addDemoShout(this.target, this.t, ab.duration, ab.apReduction);
         return;
       case 'racial': {
@@ -278,7 +279,7 @@ export class PriestFight extends CasterFight {
   // Mind Blast, Shadow Word: Death, Smite, Holy Fire's hit: hit roll, damage, crit.
   spellHit(id, target, focus, sure = false) {
     const ab = ABILITIES[id];
-    if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
     // The base and the spell power share roll apart (BonusRoll, wowsims 9f3117c, EV-0267).
     let dmg = this.damageOf(id, ab.base * (1 + (this.rng() - 0.5) * (ab.variance || 0)) + this.spellPower(ab.school) * ab.coef * this.bonusRoll(ab.variance || 0), ab.coef, target);
     const crit = this.rng() < this.critChance(id, { focus }) || sure;
@@ -309,7 +310,7 @@ export class PriestFight extends CasterFight {
   // again.
   applyDot(id, target) {
     const ab = ABILITIES[id];
-    if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return false; }
     this.onShadowHit(id, target);
     this.judgementOfWisdom();
     this.startDot(id, target);
@@ -350,7 +351,7 @@ export class PriestFight extends CasterFight {
     const target = this.target;
     this.spendMana(this.cost(id), id);
     this.takeFocus(ab);
-    if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
     this.onShadowHit(id, target);
     this.judgementOfWisdom();
     const period = this.channelPeriod(id);
@@ -383,7 +384,7 @@ export class PriestFight extends CasterFight {
     this.spendMana(this.cost(id), id);
     const focus = this.takeFocus(ab);
     const bolt = () => {
-      if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
       let dmg = this.damageOf(id, ab.bolt + this.spellPower(ab.school) * ab.coef, ab.coef, target);
       const crit = this.rng() < this.critChance(id, { focus });
       if (crit) dmg *= this.critMult(ab.school);
@@ -434,7 +435,7 @@ export class PriestFight extends CasterFight {
     const target = this.target;
     this.spendMana(this.cost(id), id);
     this.takeFocus(ab);
-    if (this.rng() >= this.hitChance(ab.school)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
     this.judgementOfWisdom();
     const period = this.channelPeriod(id);
     const c = { id, start: this.t, end: this.t + period * ab.ticks, channel: true, resets: false };
@@ -483,14 +484,14 @@ export class PriestFight extends CasterFight {
     if (sg && (this.procIcd.shadowguard || 0) <= this.t) {
       const ab = ABILITIES.shadowguard;
       this.procIcd.shadowguard = this.t + ab.icd;
-      if (this.rng() < this.hitChance(ab.school)) this.record('shadowguard', ab.name, this.damageOf('shadowguard', ab.strike + this.spellPower(ab.school) * ab.coef, ab.coef, target), 'hit', target.i);
+      if (this.rng() < this.hitChance(ab.school, ab)) this.record('shadowguard', ab.name, this.damageOf('shadowguard', ab.strike + this.spellPower(ab.school) * ab.coef, ab.coef, target), 'hit', target.i);
       else this.record('shadowguard', ab.name, 0, 'miss', target.i);
       if (--sg.stacks <= 0) this.dropAura('shadowguard');
     }
     if (this.aura('touchOfWeakness')) {
       const ab = ABILITIES.touchOfWeakness;
       this.dropAura('touchOfWeakness');
-      if (this.rng() >= this.hitChance(ab.school)) { this.record('touchOfWeakness', ab.name, 0, 'miss', target.i); return; }
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record('touchOfWeakness', ab.name, 0, 'miss', target.i); return; }
       let dmg = this.damageOf('touchOfWeakness', ab.strike + this.spellPower(ab.school) * ab.coef, ab.coef, target);
       const crit = this.rng() < this.critChance('touchOfWeakness');
       if (crit) dmg *= this.critMult(ab.school);

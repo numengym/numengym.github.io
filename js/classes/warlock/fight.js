@@ -75,8 +75,10 @@ export class WarlockFight extends CasterFight {
   }
 
   // Suppression: spell hit.
-  hitChance() {
-    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.suppression.hitPct[this.tal.suppression] || 0);
+  // ab: a binary spell's miss also falls with Spell Piercing (CasterFight binaryMissCut).
+  hitChance(_school, ab) {
+    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.suppression.hitPct[this.tal.suppression] || 0)
+      + this.binaryMissCut(ab);
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
   }
 
@@ -217,7 +219,7 @@ export class WarlockFight extends CasterFight {
     // Shadow Trance is spent by the instant Shadow Bolt it made.
     if (id === 'shadowBolt' && c.instant && this.aura('shadowTrance')) this.dropAura('shadowTrance');
     const target = this.target;
-    if (this.rng() >= this.hitChance()) {
+    if (this.rng() >= this.hitChance(ab.school, ab)) {
       this.record(id, ab.name, 0, 'miss', target.i); // a miss leaves Amplify Curse up (wowsims talents_affliction.go 3f3ab5f, EV-0200)
       return;
     }
@@ -416,7 +418,7 @@ export class WarlockFight extends CasterFight {
     const target = this.target;
     this.spendMana(this.cost(id), id);
     if (!ab.radius) {
-      if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', target.i); return; }
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
       this.judgementOfWisdom();
     }
     // Rain of Fire's cast lands a dummy on every enemy in its area as the channel starts, so Judgement of Wisdom on the
@@ -451,7 +453,7 @@ export class WarlockFight extends CasterFight {
   areaWave(id, ab) {
     const raw = ab.tick + this.spellPower(ab.school) * ab.coef;
     for (const t of this.areaTargets(ab.radius, ab.ground)) {
-      if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', t.i); continue; }
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', t.i); continue; }
       let dmg = raw * this.spellMult(id, ab.school, t);
       const crit = this.rng() < this.critChance(id);
       if (crit) dmg *= this.critMult(id, false);

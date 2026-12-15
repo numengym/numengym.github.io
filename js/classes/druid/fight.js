@@ -42,8 +42,11 @@ export class DruidFight extends CasterFight {
   }
 
   // Nature's Reach: hit with every spell.
-  hitChance() {
-    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.naturesReach.hitPct[this.tal.naturesReach] || 0);
+  // ab: a binary spell's miss also falls with Spell Piercing (CasterFight binaryMissCut): Insect Swarm, Hurricane's ticks
+  // (spell 1278759, a binary row of its own).
+  hitChance(_school, ab) {
+    const hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + (TALENT.naturesReach.hitPct[this.tal.naturesReach] || 0)
+      + this.binaryMissCut(ab);
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
   }
 
@@ -134,7 +137,7 @@ export class DruidFight extends CasterFight {
     // Every Starfire cast spends an Eclipse charge, a missed one too.
     if (id === 'starfire') this.spendEclipse();
     const target = this.target;
-    if (this.rng() >= this.hitChance()) { this.record(id, ab.name, 0, 'miss', target.i); return; }
+    if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); return; }
     this.judgementOfWisdom();
     this.omen(id);
     // Eclipse: a Wrath that lands gives Starfire charges.
@@ -183,7 +186,7 @@ export class DruidFight extends CasterFight {
     if (c.id !== 'hurricane') return;
     const ab = ABILITIES.hurricane;
     for (const t of this.areaTargets(ab.radius, true)) {
-      if (this.rng() >= this.hitChance()) { this.record('hurricane', ab.name, 0, 'miss', t.i); continue; }
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record('hurricane', ab.name, 0, 'miss', t.i); continue; }
       let dmg = (ab.tick + this.spellPower(ab.school) * ab.coef) * this.spellMult('hurricane', t, true);
       const crit = this.rng() < this.critChance('hurricane');
       if (crit) dmg *= this.critMult();

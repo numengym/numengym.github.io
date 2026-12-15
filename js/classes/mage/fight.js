@@ -83,8 +83,12 @@ export class MageFight extends CasterFight {
     return sp;
   }
 
-  hitChance(school) {
-    let hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit;
+  // Spell Piercing: the gear's and Arcane Subtlety's.
+  spellPiercing() { return (this.c.spellPen || 0) + (TALENT.arcaneSubtlety.piercing[this.tal.arcaneSubtlety] || 0); }
+
+  // ab: a binary spell's miss also falls with Spell Piercing (CasterFight binaryMissCut).
+  hitChance(school, ab) {
+    let hit = (this.c.spellHitPct || 0) + this.tempStats().hitRating / RATING.hit + this.binaryMissCut(ab);
     hit += TALENT.precision.hitPct[this.tal.precision] || 0;
     return 1 - Math.max(0, SPELL_MISS - hit / 100);
   }
@@ -141,7 +145,7 @@ export class MageFight extends CasterFight {
     // and Arcane Missiles' missiles are direct hits (EV-0142, wowsims df8b31d / 7bfdd63).
     // A share under 1% gives no bonus (5 piercing at level 60 is 0.992%: none), and from 1% it follows the share
     // (spell_resistances.go averageResist, EV-0142 'The 1% cut', wowsims c9cbdaa / PR 1189).
-    const pierce = (this.c.spellPen || 0) + (TALENT.arcaneSubtlety.piercing[this.tal.arcaneSubtlety] || 0);
+    const pierce = this.spellPiercing();
     const share = pierce > 0 ? pierce / (pierce + 499) : 0;
     if (share >= 0.01 && (!periodic || id === 'pyroblast' || id === 'frostfireBolt')) m *= 1 + share;
     const r = this.racialActive();
@@ -356,7 +360,7 @@ export class MageFight extends CasterFight {
     // Arcane Blast adds its Arcane Charge before its damage, landed or not, so the hit counts that charge's spell
     // power; the cost was spent at the cast with the charges held before it (wowsims e65c1dd, arcane_blast.go, EV-0190).
     if (id === 'arcaneBlast') this.addArcaneCharge();
-    if (this.rng() >= this.hitChance(school)) { this.record(id, ab.name, 0, 'miss', target.i); this.onSpellCastDone(id); return false; }
+    if (this.rng() >= this.hitChance(school, ab)) { this.record(id, ab.name, 0, 'miss', target.i); this.onSpellCastDone(id); return false; }
     let coef = ab.coef;
     const own = this.own(target);
     let more = 1;

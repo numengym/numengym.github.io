@@ -69,12 +69,12 @@ export const TALENT = {
 // travel speed in yards per second. chill: a Chill effect (Fingers of Frost, Winter's Chill).
 export const ABILITIES = {
   // 10181 (Rank 10, the last trainer rank): 3 s, 260 mana, 386 + 2.9 x 4 levels, 81.4% of spell power.
-  frostbolt: { name: 'Frostbolt', spellId: 10181, icon: 'spell_frost_frostbolt02', key: '1', school: 'frost', castTime: 3, cost: 260, base: 397.6, variance: 0.0762, coef: 0.814, speed: 28, chill: true, gcd: true, spell: true },
+  frostbolt: { name: 'Frostbolt', spellId: 10181, icon: 'spell_frost_frostbolt02', key: '1', school: 'frost', binary: true, castTime: 3, cost: 260, base: 397.6, variance: 0.0762, coef: 0.814, speed: 28, chill: true, gcd: true, spell: true },
   // 10151 (Rank 11): 3.5 s, 395 mana, 451, 100%; burns for 14 every 2 s for 8 s.
   fireball: { name: 'Fireball', spellId: 10151, icon: 'spell_fire_flamebolt', key: '1', school: 'fire', castTime: 3.5, cost: 395, base: 451, variance: 0.2414, coef: 1, speed: 24, dot: { tick: 14, period: 2, ticks: 4 }, gcd: true, spell: true },
   // 1237313 (Rank 3): Fire and Frost, 3 s, 370 mana: 292 (15% spread) + 81.4% of spell power, then 19 every 3 s for 9 s; a
   // Chill (Fingers of Frost), a Fire spell for Ignite, Heating Up and Fire Power (frostfire_bolt.go).
-  frostfireBolt: { name: 'Frostfire Bolt', spellId: 1237313, icon: 'ability_mage_frostfirebolt', key: '', school: 'frostfire', castTime: 3, cost: 370, base: 292, variance: 0.1534, coef: 0.814, speed: 24, dot: { tick: 19, period: 3, ticks: 3 }, chill: true, gcd: true, spell: true },
+  frostfireBolt: { name: 'Frostfire Bolt', spellId: 1237313, icon: 'ability_mage_frostfirebolt', key: '', school: 'frostfire', binary: true, castTime: 3, cost: 370, base: 292, variance: 0.1534, coef: 0.814, speed: 24, dot: { tick: 19, period: 3, ticks: 3 }, chill: true, gcd: true, spell: true },
   // 10207 (Rank 7): 1.5 s, 150 mana, 181, 42.9%.
   scorch: { name: 'Scorch', spellId: 10207, icon: 'spell_fire_soulburn', key: '2', school: 'fire', castTime: 1.5, cost: 150, base: 181.4, variance: 0.1654, coef: 0.429, gcd: true, spell: true },
   // 10199 (Rank 7): instant, 8 s cooldown, 340 mana, 453, 42.9%.
@@ -86,12 +86,12 @@ export const ABILITIES = {
   // 10212 (Rank 7): a 5 s channel, 595 mana, a missile every second of 175, 28.6% of spell power, flying at 20 yd/s.
   arcaneMissiles: { name: 'Arcane Missiles', spellId: 10212, icon: 'spell_nature_starfall', key: '5', school: 'arcane', channel: 5, ticks: 5, cost: 595, base: 174.6, coef: 0.286, speed: 20, gcd: true, spell: true },
   // 1326082 (Rank 4, talent): 3.5 s, 6 s cooldown, 395 mana, 451, 100%, plus 5% of your maximum mana as spell power.
-  arcaneWrath: { name: 'Arcane Wrath', spellId: 1326082, icon: 'ability_mage_netherwindpresence', key: '3', school: 'arcane', castTime: 3.5, cd: 6, cost: 395, base: 451, variance: 0.201, coef: 1, manaShare: 0.05, speed: 24, talent: 'arcaneWrath', gcd: true, spell: true },
+  arcaneWrath: { name: 'Arcane Wrath', spellId: 1326082, icon: 'ability_mage_netherwindpresence', key: '3', school: 'arcane', binary: true, castTime: 3.5, cd: 6, cost: 395, base: 451, variance: 0.201, coef: 1, manaShare: 0.05, speed: 24, talent: 'arcaneWrath', gcd: true, spell: true },
   // 10161 (Rank 5): instant, 10 s cooldown, 555 mana, 343, 12.9%, to every enemy within 10 yards in front.
-  coneOfCold: { name: 'Cone of Cold', spellId: 10161, icon: 'spell_frost_glacier', key: 'Q', school: 'frost', cost: 555, cd: 10, base: 343, variance: 0.0857, coef: 0.129, range: 10, chill: true, gcd: true, spell: true },
+  coneOfCold: { name: 'Cone of Cold', spellId: 10161, icon: 'spell_frost_glacier', key: 'Q', school: 'frost', binary: true, cost: 555, cd: 10, base: 343, variance: 0.0857, coef: 0.129, range: 10, chill: true, gcd: true, spell: true },
   // 1240047 (Rank 6, talent): instant, 160 mana, 149, 11.5% (measured in game, EV-0171, wowsims 543cc30, e017193; was TBC's 1/7);
   // 300% more against a Frozen target and an 8 s cooldown on Fire Blast's category 19 (hotfix 113531, wowsims 5508974).
-  iceLance: { name: 'Ice Lance', spellId: 1240047, icon: 'spell_frost_frostblast', key: 'E', school: 'frost', cost: 160, base: 148.6, variance: 0.1667, coef: 0.115, frozen: 4, cd: 8, speed: 38, talent: 'iceLance', gcd: true, spell: true },
+  iceLance: { name: 'Ice Lance', spellId: 1240047, icon: 'spell_frost_frostblast', key: 'E', school: 'frost', binary: true, cost: 160, base: 148.6, variance: 0.1667, coef: 0.115, frozen: 4, cd: 8, speed: 38, talent: 'iceLance', gcd: true, spell: true },
   // 12042 (talent): 3 min: 30% more spell damage and 30% more mana cost for 15 s.
   arcanePower: { name: 'Arcane Power', spellId: 12042, icon: 'spell_nature_lightning', key: 'R', cost: 0, cd: 180, duration: 15, dmg: 0.3, costMore: 0.3, talent: 'arcanePower' },
   // 12043 (talent): 3 min from when it is spent: your next spell with a cast time is instant.
@@ -108,16 +108,16 @@ export const ABILITIES = {
   // 10202 (Rank 6): instant, 390 mana: 242 + 1.3 x 5 levels, 14.3%, to every enemy within 10 yards of you.
   arcaneExplosion: { name: 'Arcane Explosion', spellId: 10202, icon: 'spell_nature_wispsplode', key: '', school: 'arcane', cost: 390, base: 248.5, variance: 0.079, coef: 0.143, radius: 10, gcd: true, spell: true },
   // 13021 (Rank 5, talent): instant, 45 s cooldown, 545 mana: 493, 12.9%, within 10 yards of you; it dazes them.
-  blastWave: { name: 'Blast Wave', spellId: 13021, icon: 'spell_holy_excorcism_02', key: '', school: 'fire', cost: 545, cd: 45, base: 493, variance: 0.163, coef: 0.129, radius: 10, talent: 'blastWave', gcd: true, spell: true },
+  blastWave: { name: 'Blast Wave', spellId: 13021, icon: 'spell_holy_excorcism_02', key: '', school: 'fire', binary: true, cost: 545, cd: 45, base: 493, variance: 0.163, coef: 0.129, radius: 10, talent: 'blastWave', gcd: true, spell: true },
   // 10187 (Rank 6): an 8 s channel, 1400 mana: 146 + 4.2% of spell power to every enemy in the area each second
   // (1279949; the ticks can crit); with Improved Blizzard a Chill.
   blizzard: { name: 'Blizzard', spellId: 10187, icon: 'spell_frost_icestorm', key: '', school: 'frost', cost: 1400, channel: 8, ticks: 8, tick: 146, coef: 0.042, radius: 8, ground: true, gcd: true, spell: true },
   // 10216 (Rank 6): 3 s, 990 mana: 417 + 1.7 x 4 levels, 15.7%, in a 5 yard area, then 83 + 3.2% every 2 s for 8 s
   // there (1279990).
-  flamestrike: { name: 'Flamestrike', spellId: 10216, icon: 'spell_fire_selfdestruct', key: '', school: 'fire', castTime: 3, cost: 990, base: 423.8, variance: 0.2014, coef: 0.157, radius: 5, ground: true, burn: { tick: 83, coef: 0.032, period: 2, ticks: 4 }, gcd: true, spell: true },
+  flamestrike: { name: 'Flamestrike', spellId: 10216, icon: 'spell_fire_selfdestruct', key: '', school: 'fire', binary: true, castTime: 3, cost: 990, base: 423.8, variance: 0.2014, coef: 0.157, radius: 5, ground: true, burn: { tick: 83, coef: 0.032, period: 2, ticks: 4 }, gcd: true, spell: true },
   // 10230 (Rank 4): instant, 25 s cooldown, 145 mana: 73 + 0.5 x 5 levels, 2.9%, within 10 yards of you, and roots them
   // (a boss and the dummies are immune).
-  frostNova: { name: 'Frost Nova', spellId: 10230, icon: 'spell_frost_frostnova', key: '', school: 'frost', cost: 145, cd: 25, base: 75.5, variance: 0.1067, coef: 0.029, radius: 10, gcd: true, spell: true },
+  frostNova: { name: 'Frost Nova', spellId: 10230, icon: 'spell_frost_frostnova', key: '', school: 'frost', binary: true, cost: 145, cd: 25, base: 75.5, variance: 0.1067, coef: 0.029, radius: 10, gcd: true, spell: true },
   // 11958 (talent): 5 min cooldown: 10 sec immune to all damage, and you can do nothing.
   iceBlock: { name: 'Ice Block', spellId: 11958, icon: 'spell_frost_frost', key: '', cost: 15, cd: 300, duration: 10, talent: 'iceBlock', gcd: true },
   // 1953: 15 s cooldown, 35% of base mana: you leap 20 yards ahead at once and shake off stuns and roots for 1 sec.
