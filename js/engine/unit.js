@@ -35,8 +35,8 @@ const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // (Abysswalker Greathammer 280206, 1.5 procs per minute since wowsims 72f9978, EV-0286) 3 times against Undead and
 // Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead, its Plants having no creature
 // type here; Skyshatter 1307696 (Secare'alas 278461, 3.1 a minute) 3 times against Dragonkin, as wowsims counts no
-// Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). wowsims keeps the tooltip's factor though
-// logs show none in game (EV-0286). The creature is opts.creature.
+// Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
+// Dark in game (EV-0286, wowsims a84328d). The creature is opts.creature.
 const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
 // Proc damage that deals its second effect's factor when you stand in front of the target (wowsims
 // items_weapons.go fromTheFront, DamageProcExtras, by the player's InFrontOfTarget): Toofbreaker 286430's Toofbreak
