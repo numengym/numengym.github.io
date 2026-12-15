@@ -68,9 +68,11 @@ const SPIRIT_HEALTH_REGEN = {
   priest: [5 / 26, 1 / 24], shaman: [5 / 29, 1 / 14], mage: [5 / 42, 1 / 24], warlock: [5 / 39, 1 / 22], druid: [5 / 36, 1 / 16],
 };
 const SPIRIT_HEALTH_REGEN_SCALE = 1.517;
-// Troll Regeneration 20555: regen +20% and 20% of it continues in combat, so 0.2 x 1.2 of the out-of-combat Spirit
-// tick goes on in combat on the HP5 tick (sim/core/racials.go regenerateSpiritInCombat, wowsims 64eacd6 PR #1361).
-const TROLL_COMBAT_REGEN_SHARE = 0.2 * 1.2;
+// Troll Regeneration 20555: regen +20% and 20% of it continues in combat: a 0.2 share of the out-of-combat Spirit tick
+// goes on in combat on the HP5 tick, times 1.2 (sim/core/racials.go, PseudoStats HealthRegenInCombatShare and
+// HealthRegenMultiplier since wowsims 1b5865c / bb96484, PR #1616; first 64eacd6 PR #1361).
+const TROLL_COMBAT_REGEN_SHARE = 0.2;
+const TROLL_HEALTH_REGEN_MULT = 1.2;
 const TRAINING_HIT = 0.06;      // a "take a hit" drill hit, as a share of your maximum health (healed back over time)
 const EXECUTE_ALWAYS_PCT = 0.15; // the dummies' health shown in an always-in-execute fight
 const AGGRO_PULL = 1.1;         // another player takes a target over at 110% of the holder's threat (melee range)
@@ -813,14 +815,17 @@ export class Unit {
       this.bossAt = this.targets.map(() => this.t + this.rng() * BOSS_MELEE.speed);
       if (this.o.hps > 0) this.every(1, () => this.heal(this.o.hps));
     }
-    // HP5 from gear, elixirs and item effects, and a Troll's in-combat share of its Spirit regen (sim/core/health.go
-    // RunTask, regenPerTick): a tick heals only below full health.
-    const spiritRate = this.c.race === 'RaceTroll' && SPIRIT_HEALTH_REGEN[this.c.classId || 'warrior'];
+    // HP5 from gear, elixirs and item effects, and the in-combat share of the Spirit regen, capped at all of it (a
+    // Troll's, Eluvi'tor's), times the health regen multiplier (a Troll's) (sim/core/health.go RunTask, regenPerTick,
+    // wowsims 1b5865c): a tick heals only below full health.
+    const spiritRate = SPIRIT_HEALTH_REGEN[this.c.classId || 'warrior'];
+    const troll = this.c.race === 'RaceTroll';
     this.every(HEALTH_REGEN_TICK, () => {
       const temp = this.tempStats();
       let amount = ((this.c.hp5 || 0) + temp.hp5) * HEALTH_REGEN_TICK / 5;
-      if (spiritRate) {
-        const spi = (this.c.spi || 0) + temp.spi, scale = TROLL_COMBAT_REGEN_SHARE * SPIRIT_HEALTH_REGEN_SCALE;
+      const share = Math.min((troll ? TROLL_COMBAT_REGEN_SHARE : 0) + (temp.regenInCombat || 0), 1);
+      if (spiritRate && share > 0) {
+        const spi = (this.c.spi || 0) + temp.spi, scale = share * SPIRIT_HEALTH_REGEN_SCALE * (troll ? TROLL_HEALTH_REGEN_MULT : 1);
         amount += scale * (spiritRate[0] * Math.min(spi, 50) + spiritRate[1] * Math.max(spi - 50, 0));
       }
       if (amount > 0 && this.health < this.maxHealth) this.heal(amount);
@@ -1042,6 +1047,14 @@ export class Unit {
       if (sp && !fx.max) {
         for (const e of sp.fx) {
           if (e.t === 'E_APPLY_AURA' && e.a && e.a.startsWith('A_MOD_MELEE_HASTE')) stats.hastePct = (stats.hastePct || 0) + (e.bp || 0);
+        }
+      }
+      // A buff's share of the out-of-combat Spirit health regen that goes on in combat (Eluvi'tor 284042's Shen'dorei
+      // Spirit 1321504, A_MOD_REGEN_DURING_COMBAT 100; wowsims 1b5865c parse_effects_table.go, items_weapons.go): a
+      // negative one (Health Funnel on the pet) is left unparsed there too.
+      if (sp) {
+        for (const e of sp.fx) {
+          if (e.t === 'E_APPLY_AURA' && e.a === 'A_MOD_REGEN_DURING_COMBAT' && e.bp > 0) stats.regenInCombat = (stats.regenInCombat || 0) + e.bp / 100;
         }
       }
       this.setAura(key, duration, 0, { stats, name, icon, maxStacks: fx.max });
