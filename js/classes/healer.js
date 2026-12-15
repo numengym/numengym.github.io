@@ -176,9 +176,10 @@ export function withHealing(Base, cls) {
             if (!target) break;
             if (k > 0) hit.push(target);
             const r = this.rollHeal(h);
-            // Your Riptide on the first target: 25% more, and it stays (Forever; consuming it is later expansions).
+            // Your Riptide on the first target: 50% more (25% until the 16 December tuning, wowsims 9043860), and it
+            // stays (Forever; consuming it is later expansions).
             const tide = k === 0 && target.hots.riptide && target.hots.riptide.end > this.t;
-            this.landHeal(c.id, h, target, { amount: r.amount * mult * (tide ? 1.25 : 1), crit: r.crit });
+            this.landHeal(c.id, h, target, { amount: r.amount * mult * (tide ? 1 + own.riptide.chainBonus : 1), crit: r.crit });
             mult *= h.chain.mult;
           }
           this.emit({ type: 'chainHeal', key: c.id, units: hit.map((target) => target.id) });

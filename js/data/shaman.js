@@ -129,8 +129,9 @@ export const ABILITIES = {
   // its 2.2 s cast, then every 2.425 s (wowsims 91a3631 fire_totems.go: 22 attacks a drop).
   searingTotem: { name: 'Searing Totem', spellId: 10438, icon: 'spell_fire_searingtotem', key: 'Q', school: 'fire', cost: 170, gcd: true, gcdTime: 1, totem: 'fire', duration: 55, attack: { base: 47, variance: 0.2979, coef: 0.017, firstTick: 2.2, period: 2.425 } },
   // 10497 (Rank 4): 100 mana, 5 min: 10 mana every 2 s to the party (10494).
-  // 1325256 (Rank 4, talent): 5 min cooldown, 60 mana: a water totem for 12 sec, 290 mana to you every 3 sec (1325257).
-  manaTideTotem: { name: 'Mana Tide Totem', spellId: 1325256, icon: 'spell_frost_summonwaterelemental', key: '', cost: 60, cd: 300, gcd: true, gcdTime: 1, totem: 'water', duration: 12, pulse: { mana: 290, period: 3 }, talent: 'manaTideTotem' },
+  // 1325256 (Rank 4, talent): 5 min cooldown, 60 mana: a water totem for 12 sec, 363 mana to you every 3 sec (1325257;
+  // 290 until the 16 December tuning, hotfix push 115073, wowsims 9043860).
+  manaTideTotem: { name: 'Mana Tide Totem', spellId: 1325256, icon: 'spell_frost_summonwaterelemental', key: '', cost: 60, cd: 300, gcd: true, gcdTime: 1, totem: 'water', duration: 12, pulse: { mana: 363, period: 3 }, talent: 'manaTideTotem' },
   // 408510 (talent): free, 10 min: 3 globes; a hit taken or one of your spells' crits spends one (once in 3.5 sec) for
   // 2% of your maximum mana (408511).
   waterShield: { name: 'Water Shield', spellId: 408510, icon: 'ability_shaman_watershield', key: '', cost: 0, gcd: true, duration: 600, charges: 3, icd: 3.5, manaPct: 0.02, talent: 'waterShield' },

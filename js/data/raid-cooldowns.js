@@ -27,7 +27,8 @@ export const RAID_COOLDOWNS = {
   // 20765: Soulstone Resurrection, 30 min on the player: dead, they can come back with 2200 health and 2800 mana.
   soulstone: { name: 'Soulstone', spellId: 20765, icon: 'spell_shadow_soulgem', cls: 'warlock',
     cd: 1800, duration: 1800, external: true, soulstone: { health: 2200, mana: 2800 }, text: 'A soulstone on you for 30 min: after dying you can come back with 2200 health and 2800 mana.' },
-  // 1325256: the water totem the shaman drops; 290 mana every 3 sec for 12 sec to the party (here: the group).
+  // 1325256: the water totem the shaman drops; 363 mana every 3 sec for 12 sec to the party (here: the group; 290 until
+  // the 16 December tuning, hotfix push 115073, wowsims 9043860).
   manaTideTotem: { name: 'Mana Tide Totem', spellId: 1325256, icon: 'spell_frost_summonwaterelemental', cls: 'shaman', talent: 'manaTideTotem',
-    cd: 300, duration: 12, party: true, pulse: { mana: 290, period: 3 }, text: '290 mana every 3 sec for 12 sec to the group.' },
+    cd: 300, duration: 12, party: true, pulse: { mana: 363, period: 3 }, text: '363 mana every 3 sec for 12 sec to the group.' },
 };

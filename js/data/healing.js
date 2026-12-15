@@ -64,11 +64,13 @@ export const HEALS = {
   // 10468 (Rank 6): 1.5 sec, 380 mana, 820 +/- 11%, 42.9%.
   lesserHealingWave: { cls: SH, school: 'nature', name: 'Lesser Healing Wave', spellId: 10468, icon: 'spell_nature_healingwavelesser', key: '2', cost: 380, castTime: 1.5, base: 820, variance: 0.1091, coef: 0.429, desc: 'A fast heal: 820 plus 42.9% of your healing power. 1.5 sec cast.' },
   // 10623 (Rank 3): 2.5 sec, 405 mana, 490 + 3.3 x 5 levels, 71.4%, then 2 more targets for half each time.
-  // 1239243 (Riptide rank 3, the Restoration talent): instant, 12 sec cooldown, 230 mana: 161 every 3 sec for 15 sec at
-  // 10% a tick; a Chain Heal on the target with your Riptide heals 25% more (it is not used up). The direct heal is
+  // 1239243 (Riptide rank 3, the Restoration talent): instant, 8 sec cooldown, 230 mana: 161 every 3 sec for 15 sec at
+  // 20% a tick; a Chain Heal on the target with your Riptide heals 50% more (chainBonus; it is not used up). The 16
+  // December tuning (hotfix push 115073, wowsims 9043860) cut the cooldown from 12 sec and doubled the tick coefficient
+  // (10%) and the Chain Heal bonus (25%). The direct heal is
   // gone since the database of wowsims 4fe09d4 (push 113596: effect 1 a dummy; it was 841 +/- 10% at 21.4%, 6 sec, 385).
   // Its ticks can crit (OutcomeTickHealingCrit, sim/shaman/riptide.go, wowsims PR 1323, 4c9d0d0).
-  riptide: { cls: SH, school: 'nature', name: 'Riptide', spellId: 1239243, icon: 'spell_nature_riptide', key: '', cost: 230, cd: 12, talent: 'riptide', base: 0, hot: { tick: 161, coef: 0.1, period: 3, ticks: 5, crit: true }, desc: 'A heal over time: 161 plus 10% of your healing power every 3 sec for 15 sec; its ticks can crit. Chain Heal on that target heals 25% more while it lasts. 12 sec cooldown.' },
+  riptide: { cls: SH, school: 'nature', name: 'Riptide', spellId: 1239243, icon: 'spell_nature_riptide', key: '', cost: 230, cd: 8, talent: 'riptide', base: 0, chainBonus: 0.5, hot: { tick: 161, coef: 0.2, period: 3, ticks: 5, crit: true }, desc: 'A heal over time: 161 plus 20% of your healing power every 3 sec for 15 sec; its ticks can crit. Chain Heal on that target heals 50% more while it lasts. 8 sec cooldown.' },
   chainHeal: { cls: SH, school: 'nature', name: 'Chain Heal', spellId: 10623, icon: 'spell_nature_healingwavegreater', key: '3', cost: 405, castTime: 2.5, base: 506.5, variance: 0.1322, coef: 0.714, chain: { jumps: 3, mult: 0.5 }, desc: '507 plus 71.4% of your healing power, then jumps to the 2 most hurt others for half as much each time. 2.5 sec cast.' },
   // 526 and 2870: 9% of base mana each.
   curePoison: { cls: SH, school: 'nature', name: 'Cure Poison', spellId: 526, icon: 'spell_nature_nullifypoison', key: 'E', costPct: 0.09, dispel: ['poison'], desc: 'Removes a poison.' },
