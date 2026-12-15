@@ -1,7 +1,7 @@
 // The hunter's side of the rotation helper (js/apl.js): which wowsims spell, aura and talent ids are which of the
 // trainer's actions, your Hunter's Mark and Serpent Sting on the target, and what the look-ahead copies (mana; it is
 // not predicted).
-import { ABILITIES } from '../../data/hunter.js';
+import { ABILITIES, MISSED_WEAVES } from '../../data/hunter.js';
 import { RACIALS } from '../../data/warrior.js';
 
 const SPELLS = {};
@@ -49,6 +49,14 @@ export const HUNTER_APL_HOOKS = {
       case 'autoSwingTime': return ranged ? f.c.mh.speed / f.hasteMult() : f.meleeSpeed('mh');
       // wowsims 8376c5e hunter_active_hawks: your hawks up, 0 to 2, from the moment the dive lands.
       case 'hunterActiveHawks': return (f.hawks || []).filter((h) => h && h.end > t).length;
+      // wowsims f4f2be0 hunter_weave_window (sim/hunter/hunter.go weaveWindowTaken): whether you take the weave window
+      // your last Auto Shot opened, rolled at the first ask after each Auto Shot against MISSED_WEAVES and held until the
+      // next one, so a window let go by stays let go by.
+      case 'hunterWeaveWindow': {
+        if (!(MISSED_WEAVES > 0)) return 1;
+        if (f.weaveRolledAt !== f.lastRanged) { f.weaveRolledAt = f.lastRanged; f.weaveTaken = !(f.rng() < MISSED_WEAVES); }
+        return f.weaveTaken ? 1 : 0;
+      }
       case 'spellInRange': {
         const ab = ABILITIES[ev.resolve(a.spellId)];
         if (!ab) return 0;
@@ -84,5 +92,5 @@ export const HUNTER_APL_HOOKS = {
     if (ev.st.mana + 1500 <= ev.f.maxMana) out.push('conjured');
     return out;
   },
-  names: { currentManaPercent: 'mana (%)', currentMana: 'mana', hunterActiveHawks: 'your hawks up' },
+  names: { currentManaPercent: 'mana (%)', currentMana: 'mana', hunterActiveHawks: 'your hawks up', hunterWeaveWindow: 'you take this weave window' },
 };

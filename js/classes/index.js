@@ -228,7 +228,7 @@ export const CLASSES = {
       spec: (fight, loadout) => {
         const raptor = ((loadout && loadout.classOptions) || {}).pet === 'raptor';
         const pet = raptor ? { petType: 'Raptor', petAttackSpeed: 'FasterAttackII' } : { petType: 'PetNone' };
-        return { hunter: { options: { classOptions: { ammo: 'ThoriumHeadedArrow', quiverBonus: 'AncientSinewWrappedLamina', petUptime: 1, ...pet } } } };
+        return { hunter: { options: { classOptions: { ammo: 'ThoriumHeadedArrow', quiverBonus: 'AncientSinewWrappedLamina', petUptime: 1, missedWeaves: 0.1, ...pet } } } }; // missedWeaves: Weaves Made 90%, wowsims f4f2be0
       },
     },
   },

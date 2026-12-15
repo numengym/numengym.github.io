@@ -33,6 +33,9 @@ export function parseTalents(str) {
 export const RANGED = { miss: 0.08, critSuppression: 0.048, minRange: 8, maxRange: 35, retry: 0.5, windup: 0.5, reaction: 0.1 };
 // Thorium Headed Arrows (17.5 damage per second of the weapon's speed) and the Ancient Sinew Wrapped Lamina quiver
 // (15% faster shots), as the presets carry (sim/hunter/ammo_auto_gen.go).
+// wowsims f4f2be0 Weaves Made: the share of weave windows a hunter lets go by (HunterOptions.missed_weaves, 0.1 in the
+// defaults and every build): at each Auto Shot the weave rolls once whether to walk in (hunter_weave_window).
+export const MISSED_WEAVES = 0.1;
 export const AMMO_DPS = 17.5;
 export const QUIVER_HASTE = 0.15;
 // Biznicks 247x128 Accurascope (2523): 3% hit with ranged attacks; the SAF-T Ultra Precision Scope (8720, the Pre-BiS
