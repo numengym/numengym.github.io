@@ -223,7 +223,11 @@ export function withHealing(Base, cls) {
         this.schedule(this.t + h.hot.period * k, () => {
           const cur = u.hots[id];
           if (!cur || cur.token !== token || this.raid.isDead(u)) return;
-          this.landHeal(id, h, u, { amount: (h.hot.tick + h.hot.coef * this.healPower()) * this.healMult() * (this.hotMult ? this.hotMult(id) : 1), crit: false, tick: true });
+          let amount = (h.hot.tick + h.hot.coef * this.healPower()) * this.healMult() * (this.hotMult ? this.hotMult(id) : 1);
+          // hot.crit: its ticks can crit, for 50% more (Riptide: OutcomeTickHealingCrit, wowsims riptide.go, PR 1323).
+          const crit = !!h.hot.crit && this.rng() < this.healCritChance();
+          if (crit) amount *= HEAL_CRIT_MULT;
+          this.landHeal(id, h, u, { amount, crit, tick: true });
           if (k === h.hot.ticks) delete u.hots[id];
         });
       }

@@ -79,6 +79,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export const SPEC_NOTES = {
   // wowsims 84d67ad, 202831a: Aff (Wrack) cuts Wrack after two ticks (its interruptIf); the bots channel it to its end.
   affliction: 'Aff (Wrack): wowsims now cuts Wrack early (after two ticks, when Corruption or Bane of Agony falls off); the trainer\'s bots still channel it to its end.',
+  // wowsims PR 1323 (4c9d0d0): Restoration's raw-healing sim and APLs (chain_heal, mana_first), Healing Stream Totem.
+  restoShaman: 'Restoration: wowsims now sims raw healing (Chain Heal rank 2 spam with Riptide ranks 3 and 2 kept rolling side by side, and Healing Stream Totem); the trainer has no lower Riptide ranks, Healing Stream Totem or healer rotation helper yet.',
 };
 const noteOf = (spec) => SPEC_NOTES[spec] || SPEC_NOTES[baseSpec(spec)] || null;
 
