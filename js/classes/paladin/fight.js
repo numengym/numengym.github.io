@@ -269,7 +269,7 @@ export class PaladinFight extends Unit {
     return true;
   }
 
-  // Infusion of Light: a Holy Shock (damage or heal) or Flash of Light crit; the next Holy Light is faster.
+  // Infusion of Light: a Holy Shock (damage or heal) or Flash of Light crit; Holy Light is faster for 15 sec.
   infuse() {
     if (this.tal.infusionOfLight) this.setAura('infusionOfLight', TALENT.infusionOfLight.duration);
   }
@@ -698,18 +698,18 @@ export class PaladinFight extends Unit {
   // ---- a Holy paladin's heals (classes/healer.js asks through healMods and beforeHeal) ------------------------------
 
   // What a heal on raid member u gets from the talents: Oath of Light's flat bonus on its ally (oath_of_light.go: Holy
-  // Light 10, Flash of Light 2.917, Holy Shock 5.75 a level since build 71309, so 600 / 175 / 345 at 60), Boundless Light's crit on
+  // Light 10, Flash of Light 5.833, Holy Shock 10 a level since the 16 December tuning, wowsims 9043860, so 600 / 350 / 600
+  // at 60; 175 and 345 before), Boundless Light's crit on
   // Holy Shock's heal for an ally without it, Healing Light, Holy Power's crit healing, and Divine Favor's charge (spent
   // by the cast).
   healMods(id, h, u) {
     if (!LIGHT_HEALS.has(id)) return null;
     const oath = !!(u && u.hots.oathOfLight && u.hots.oathOfLight.end > this.t);
-    const flat = oath ? { holyLight: 600, flashOfLight: 175, holyShockHeal: 345 }[id] : 0;
+    const flat = oath ? { holyLight: 600, flashOfLight: 350, holyShockHeal: 600 }[id] : 0;
     const critPct = id === 'holyShockHeal' && !oath ? TALENT.boundlessLight.critPct[this.tal.boundlessLight] || 0 : 0;
     const favor = DIVINE_FAVOR_SPELLS.has(id) && !!this.aura('divineFavor');
     if (favor) this.dropAura('divineFavor');
-    // The Holy Light that Infusion of Light sped up spends it.
-    if (id === 'holyLight') this.dropAura('infusionOfLight');
+    // Infusion of Light has no charge since the 16 December tuning: Holy Light does not spend it (wowsims 9043860).
     return {
       flat, critPct, forceCrit: favor,
       mult: 1 + (TALENT.healingLight.heal[this.tal.healingLight] || 0),
@@ -722,7 +722,7 @@ export class PaladinFight extends Unit {
   holyPowerCritMult() {
     return (1 + 0.5 * (1 + (TALENT.holyPower.critHeal[this.tal.holyPower] || 0))) / 1.5;
   }
-  // A critical heal (classes/healer.js): Illumination gives back half the heal's base cost (Light's Vigil's party heal
+  // A critical heal (classes/healer.js): Illumination gives back 70% of the heal's base cost (Light's Vigil's party heal
   // costs nothing), and a Holy Shock or Flash of Light crit infuses the next Holy Light.
   onHealCrit(id, h) {
     if (!LIGHT_HEALS.has(id)) return;

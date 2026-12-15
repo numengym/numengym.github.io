@@ -84,10 +84,11 @@ export const TALENT = {
   // 5923: A_MOD_CRITICAL_HEALING_AMOUNT on the heals (SpellMod_CritMultiplier_Pct): it scales the whole critical heal,
   // the 150% included, so 5/5 makes a heal crit 225%. No crit chance any more.
   holyPower: { critHeal: curve(0.1, 0.2, 0.3, 0.4, 0.5) },
-  // 20210: a critical Holy Light, Flash of Light or Holy Shock heal can give back half its base cost (Light's Vigil's
-  // party heal, a triggered spell, costs nothing to give back).
-  illumination: { chance: curve(0.2, 0.4, 0.6, 0.8, 1), refund: 0.5 },
-  // 426065: a Holy Shock or Flash of Light crit makes your next Holy Light within 15 sec 0.5/1 sec faster.
+  // 20210: a critical Holy Light, Flash of Light or Holy Shock heal can give back 70% of its base cost (50% until the 16
+  // December tuning, hotfix push 115073, wowsims 9043860; Light's Vigil's party heal, a triggered spell, costs nothing to give back).
+  illumination: { chance: curve(0.2, 0.4, 0.6, 0.8, 1), refund: 0.7 },
+  // 426065 / 437063: a Holy Shock or Flash of Light crit makes Holy Light 0.5/1 sec faster for 15 sec. Since the 16
+  // December tuning it has no charge: a Holy Light no longer spends it (wowsims 9043860, talents_holy.go applyInfusionOfLight).
   infusionOfLight: { cast: curve(0.5, 1), duration: 15 },
   // Protection
   divineIntellect: { int: curve(0.02, 0.04, 0.06, 0.08, 0.1) },            // 20257
@@ -323,12 +324,12 @@ export const TALENT_EFFECTS = {
   divineFavor: () => 'Learn Divine Favor: your next Holy Shock, Holy Light or Flash of Light is a critical one (2 min cooldown).',
   holyConduit: (p) => `Consecration, Holy Wrath, Exorcism and Hammer of Wrath cost ${pct(T.holyConduit.cost[p])} less mana.`,
   divinePrecision: (p) => `+${T.divinePrecision.hitPct[p]}% hit with Holy spells.`,
-  oathOfLight: () => 'Learn Oath of Light: on one ally for 1 hour, your Holy Light heals them 600 more, Flash of Light 175 and Holy Shock 345.',
+  oathOfLight: () => 'Learn Oath of Light: on one ally for 1 hour, your Holy Light heals them 600 more, Flash of Light 350 and Holy Shock 600.',
   consecratedGround: (p) => `Your Holy damage on a target in your Consecration is ${pct(T.consecratedGround.holyTaken[p])} higher.`,
   holyShock: () => 'Learn Holy Shock.',
   boundlessLight: (p) => `+${T.boundlessLight.critPct[p]}% crit for Holy Shock's heal on an ally without your Oath of Light.`,
-  illumination: (p) => `A critical Holy Light, Flash of Light or Holy Shock heal has a ${pct(T.illumination.chance[p])} chance to give back half its base mana cost.`,
-  infusionOfLight: (p) => `A critical Holy Shock or Flash of Light makes your next Holy Light within 15 sec ${T.infusionOfLight.cast[p]} sec faster to cast.`,
+  illumination: (p) => `A critical Holy Light, Flash of Light or Holy Shock heal has a ${pct(T.illumination.chance[p])} chance to give back ${pct(T.illumination.refund)} of its base mana cost.`,
+  infusionOfLight: (p) => `A critical Holy Shock or Flash of Light makes your Holy Light ${T.infusionOfLight.cast[p]} sec faster to cast for ${T.infusionOfLight.duration} sec.`,
   holyPower: (p) => `Your critical heals' bonus is ${pct(T.holyPower.critHeal[p])} larger (a crit heals ${pct(1 + 0.5 * (1 + T.holyPower.critHeal[p]))}).`,
   lightsVigil: () => 'Learn Light\'s Vigil: on an ally for 30 sec; your next Holy Shock on them has no cooldown and heals their party for 704.',
   // Protection
