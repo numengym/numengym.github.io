@@ -10,6 +10,7 @@
 // 5 stacks right after the Thunder Clap refresh (above Demoralizing Shout) and fills any GCD nothing else takes with
 // Sunder, unless Shield Slam is less than 1.5 s from ready. An imported wowsims export with its own APL, or one pasted in Settings, replaces it.
 // CD: Offensive Trinkets ends with the Gnomish Battle Chicken (item 10725), aligned to the fight end, as wowsims e5e88c4.
+// Its last line, Autocast Other Cooldowns, is shown as of wowsims b484c3d: an on-use item it does not name goes when ready.
 // Its Sunder Armor lines stand down while any Expose Armor is on the target (wowsims 9f56a4d, R-0062).
 export const PROT_APL = {
 	"type": "TypeAPL",
@@ -61,7 +62,7 @@ export const PROT_APL = {
 		{"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":1719}}}},
 		{"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":20230}}}},
 		{"action":{"condition":{"or":{"vals":[{"not":{"val":{"variableRef":{"name":"Shield Equipped"}}}},{"variableRef":{"name":"Delay Check"}}]}},"castSpell":{"spellId":{"spellId":11597,"rank":5}}}},
-		{"hide":true,"action":{"autocastOtherCooldowns":{}}}
+		{"action":{"autocastOtherCooldowns":{}}}
 	],
 	"groups": [
 		{"name":"Execute Swap ON/OFF","actions":[{"action":{}}]},

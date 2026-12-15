@@ -3,6 +3,8 @@
 // pull (Settings), so keeping it up is yours. An imported wowsims export with its own APL, or one pasted in Settings, replaces it.
 // CD: Trinkets ends with the Gnomish Battle Chicken (item 10725), aligned to the fight end, as wowsims e5e88c4.
 // Its Sunder Armor lines stand down while any Expose Armor is on the target (wowsims 9f56a4d, R-0062).
+// It swaps to Battle Stance for Spearing Strike on every target and at any rage, now that the strike gives rage (wowsims
+// 04a313a), and ends with Autocast Other Cooldowns, so an on-use item it does not name goes when ready (wowsims b484c3d).
 export const DEFAULT_APL = {
 	"type": "TypeAPL",
 	"prepullActions": [
@@ -27,7 +29,7 @@ export const DEFAULT_APL = {
 	{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":12723}}}},
 	{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
 	{"action":{"groupReference":{"groupName":"Overpower Weaving"}}},
-	{"action":{"condition":{"and":{"vals":[{"spellIsKnown":{"spellId":{"spellId":1310222}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1310222}}},"rhs":{"const":{"val":"0s"}}}},{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}},{"variableRef":{"name":"Battle Stance: Swap Ready"}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"variableRef":{"name":"Delay Check"}},{"or":{"vals":[{"targetIsMobType":{"mobType":"MobTypeDragonkin"}},{"targetIsMobType":{"mobType":"MobTypeGiant"}}]}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2457}}},{"castSpell":{"spellId":{"spellId":1310222}}}]}}},
+	{"action":{"condition":{"and":{"vals":[{"spellIsKnown":{"spellId":{"spellId":1310222}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1310222}}},"rhs":{"const":{"val":"0s"}}}},{"variableRef":{"name":"Battle Stance: Swap Ready"}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"variableRef":{"name":"Delay Check"}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2457}}},{"castSpell":{"spellId":{"spellId":1310222}}}]}}},
 	{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":1310222}}}},
 	{"action":{"condition":{"isExecutePhase":{"threshold":"E20"}},"castSpell":{"spellId":{"spellId":20662}}}},
 	{"action":{"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
@@ -47,7 +49,8 @@ export const DEFAULT_APL = {
 	{"hide":true,"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2458}}}}},"castSpell":{"spellId":{"spellId":2458}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":1719}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":20230}}}},
-	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}}
+	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}},
+	{"action":{"autocastOtherCooldowns":{}}}
 	],
 	"groups": [
 	{"name":"Pre-pull: Move","actions":[{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11578,"rank":3}}}},{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":20617,"rank":3}}}}]},
@@ -79,6 +82,8 @@ export const DEFAULT_APL = {
 // Rend swaps up to 30 on any number of targets. wowsims' Simple rotation picks it for Fury with a two-hander.
 // CD: Trinkets ends with the Gnomish Battle Chicken (item 10725), aligned to the fight end, as wowsims e5e88c4.
 // Its Sunder Armor lines stand down while any Expose Armor is on the target (wowsims 9f56a4d, R-0062).
+// Spearing Strike's swap needs no rage, still only on a Giant or Dragonkin, and the list ends with Autocast Other
+// Cooldowns (wowsims 9043860, b484c3d).
 export const FURY_2H_APL = {
 	"type": "TypeAPL",
 	"prepullActions": [
@@ -103,7 +108,7 @@ export const FURY_2H_APL = {
 	{"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}]}},"castSpell":{"spellId":{"spellId":12723}}}},
 	{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
 	{"action":{"groupReference":{"groupName":"Overpower Weaving"}}},
-	{"action":{"condition":{"and":{"vals":[{"spellIsKnown":{"spellId":{"spellId":1310222}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1310222}}},"rhs":{"const":{"val":"0s"}}}},{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"15"}}}},{"variableRef":{"name":"Battle Stance: Swap Ready"}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"variableRef":{"name":"Delay Check"}},{"or":{"vals":[{"targetIsMobType":{"mobType":"MobTypeDragonkin"}},{"targetIsMobType":{"mobType":"MobTypeGiant"}}]}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2457}}},{"castSpell":{"spellId":{"spellId":1310222}}}]}}},
+	{"action":{"condition":{"and":{"vals":[{"spellIsKnown":{"spellId":{"spellId":1310222}}},{"cmp":{"op":"OpLe","lhs":{"spellTimeToReady":{"spellId":{"spellId":1310222}}},"rhs":{"const":{"val":"0s"}}}},{"variableRef":{"name":"Battle Stance: Swap Ready"}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"variableRef":{"name":"Delay Check"}},{"or":{"vals":[{"targetIsMobType":{"mobType":"MobTypeDragonkin"}},{"targetIsMobType":{"mobType":"MobTypeGiant"}}]}}]}},"strictSequence":{"actions":[{"castSpell":{"spellId":{"spellId":2457}}},{"castSpell":{"spellId":{"spellId":1310222}}}]}}},
 	{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":1310222}}}},
 	{"action":{"condition":{"isExecutePhase":{"threshold":"E20"}},"castSpell":{"spellId":{"spellId":20662}}}},
 	{"action":{"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
@@ -123,7 +128,8 @@ export const FURY_2H_APL = {
 	{"hide":true,"action":{"condition":{"not":{"val":{"auraIsActive":{"auraId":{"spellId":2458}}}}},"castSpell":{"spellId":{"spellId":2458}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":1719}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":20230}}}},
-	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}}
+	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}},
+	{"action":{"autocastOtherCooldowns":{}}}
 	],
 	"groups": [
 	{"name":"Pre-pull: Move","actions":[{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11578,"rank":3}}}},{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":20617,"rank":3}}}}]},

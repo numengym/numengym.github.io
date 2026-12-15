@@ -3,7 +3,7 @@
 // The Fury tree of hotfix pushes 113539 and 113542 as wowsims took it in (e430b5e); Reckless Swings' icon from Wowhead.
 // key: the wowsims field name (and the engine's, see TALENT_TREES in warrior.js). prereq: [row, col] of a
 // talent that has to be maxed first.
-import { TALENT } from './warrior.js';
+import { ABILITIES, TALENT } from './warrior.js';
 
 export const MAX_TALENT_POINTS = 51;      // level 60
 export const POINTS_PER_TIER = 5;         // a row opens after 5 points per row above it in that tree
@@ -59,7 +59,7 @@ export const TALENT_TREE_DATA = [
     talents: [
       { key: 'improvedBloodrage', name: 'Improved Bloodrage', row: 0, col: 0, max: 2, spellId: 12301, icon: 'ability_racial_bloodrage' },
       { key: 'shieldSpecialization', name: 'Shield Specialization', row: 0, col: 1, max: 5, spellId: 12298, icon: 'inv_shield_06' },
-      { key: 'ironWill', name: 'Iron Will', row: 0, col: 2, max: 5, spellId: 12962, icon: 'spell_magic_magearmor' },
+      { key: 'ironWill', name: 'Iron Will', row: 0, col: 2, max: 3, spellId: 12962, icon: 'spell_magic_magearmor' },
       { key: 'anticipation', name: 'Anticipation', row: 1, col: 0, max: 5, spellId: 12297, icon: 'spell_nature_mirrorimage' },
       { key: 'improvedRevenge', name: 'Improved Revenge', row: 1, col: 2, max: 3, spellId: 12797, icon: 'ability_warrior_revenge' },
       { key: 'improvedThunderClap', name: 'Improved Thunder Clap', row: 1, col: 3, max: 3, spellId: 12287, icon: 'ability_thunderclap' },
@@ -114,7 +114,7 @@ export const TALENT_EFFECTS = {
   dualWieldSpecialization: (p) => `Your off hand deals ${pct(p * TALENT.dualWieldSpecialization.ohDmgPerRank)} more damage and generates that much more rage.`,
   improvedWhirlwind: (p) => `Whirlwind's cooldown is ${p * TALENT.improvedWhirlwind.cdPerRank} sec shorter and it deals ${pct(p * TALENT.improvedWhirlwind.closestPerRank)} more damage to the closest enemy.`,
   recklessSwings: () => 'Learn Reckless Swings: for 25% of your base health, your next 4 landed melee swings each give 5 rage; a Heroic Strike or Cleave uses one a cast (15 sec cooldown).',
-  enrage: (p) => `${pct(TALENT.enrage.chance)} chance when you are hit to deal ${pct(p * TALENT.enrage.dmgPerRank)} more damage for ${TALENT.enrage.duration} sec.`,
+  enrage: (p) => `${pct(TALENT.enrage.chance)} chance when you are hit to deal ${pct(p * TALENT.enrage.dmgPerRank)} more physical damage for ${TALENT.enrage.duration} sec. A critical hit taken always Enrages you, for ${pct(p * TALENT.enrage.critDmgPerRank)}, replacing a running Enrage.`,
   improvedExecute: (p) => `Execute costs ${TALENT.improvedExecute.costReduction[p] || 0} less rage.`,
   improvedBerserkerRage: (p) => `Berserker Rage generates ${p * TALENT.improvedBerserkerRage.ragePerRank} rage.`,
   deathWish: () => 'Learn Death Wish: 20% more physical damage for 30 sec.',
@@ -126,9 +126,9 @@ export const TALENT_EFFECTS = {
   improvedSlam: (p) => `Slam casts ${p * TALENT.improvedSlam.castPerRank} sec faster, its global cooldown is ${p * TALENT.improvedSlam.gcdPerRank} sec shorter, its cooldown ${p * TALENT.improvedSlam.cdPerRank} sec shorter, and it no longer holds your swing.`,
   weaponmaster: (p) => `Axe or polearm: +${p * TALENT.weaponmaster.critPerRank}% crit. Mace or staff: ignore ${pct(p * TALENT.weaponmaster.armorIgnorePerRank)} of the target's armor. Sword: ${pct(p * TALENT.weaponmaster.extraAttackPerRank)} chance on a main-hand hit for an extra attack (once a Whirlwind or Cleave; not from Sweeping Strikes or Windfury Totem's strike).`,
   bloodthrill: (p) => `Your main-hand swings, Heroic Strike and Cleave have a ${pct(p * TALENT.bloodthrill.chancePerRank)} chance to let you Overpower while your Rend is on the target.`,
-  spearingStrike: () => 'Learn Spearing Strike: 75% of your normalized weapon damage (Battle Stance, 20 sec cooldown).',
+  spearingStrike: () => `Learn Spearing Strike: 75% of your normalized weapon damage and ${ABILITIES.spearingStrike.rage} rage, even on a miss (Battle Stance, ${ABILITIES.spearingStrike.cd} sec cooldown).`,
   sweepingStrikes: () => 'Learn Sweeping Strikes: your next 5 melee hits also strike another nearby enemy (Battle Stance).',
-  mortalStrike: () => 'Learn Mortal Strike: normalized weapon damage + 160 (6 sec cooldown).',
+  mortalStrike: () => 'Learn Mortal Strike: 150% of (normalized weapon damage + 160) (6 sec cooldown).',
   // Protection (per-rank splits of the full-rank values are approximate)
   deflection: (p) => `+${p * TALENT.deflection.parryPerRank}% parry (approximate).`,
   improvedBloodrage: (p) => `Bloodrage generates ${pct(p * TALENT.improvedBloodrage.ragePerRank)} more rage.`,
@@ -155,11 +155,9 @@ export const NO_DPS_EFFECT = new Set(['lingeringRage', 'goreDrinker', 'improvedH
 
 // Builds: the wowsims talent presets (ui/specs/warrior/dps/presets.ts). playable: the trainer has the abilities.
 export const BUILT_IN_BUILDS = [
-  { id: 'fury', name: 'Fury (wowsims preset)', talents: '30303213002-050530045122100231', playable: true },
-  // wowsims FuryDragonkinGiantTalents (b20a130, 15bba62): an Enrage point moves to Spearing Strike, which the Fury APL casts
-  // through a Battle Stance swap on Giant or Dragonkin targets only. Slightly worse than Fury on other targets.
-  { id: 'fury-dragonkin-giant', name: 'Fury Dragonkin/Giant (wowsims preset)', talents: '30303213102-050530035122100231',
-    playable: true, note: 'For Giant or Dragonkin bosses (Onyxia, Blackwing Lair, Golemagg, Ossirian): Spearing Strike through a Battle Stance swap' },
+  // wowsims FuryTalents (04a313a): the former Fury Dragonkin/Giant preset, an Enrage point in Spearing Strike, which the
+  // Fury APL swaps to Battle Stance for on every target since it gives rage.
+  { id: 'fury', name: 'Fury (wowsims preset)', talents: '30303213102-050530035122100231', playable: true },
   // 5/5 Enrage (30% on a hit taken: +10% physical damage for 12 s) and 2/5 Lingering Rage instead of the preset's 4/5
   // Enrage, Improved Berserker Rage and a rank of Improved Execute, and Improved Charge for Improved Overpower. Enrage needs hits: Settings → Fight → take a hit every N s, or the boss.
   { id: 'fury-enrage', name: 'Fury Enrage', talents: '30323013002-052530055110100231', playable: true,

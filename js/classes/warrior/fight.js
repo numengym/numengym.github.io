@@ -59,7 +59,7 @@ export class WarriorFight extends Unit {
   }
   applyDamageBonus(m) {
     if (this.aura('deathWish')) m *= 1 + ABILITIES.deathWish.damage;
-    if (this.aura('enrage')) m *= 1 + this.tal.enrage * TALENT.enrage.dmgPerRank;
+    if (this.aura('enrage')) m *= 1 + (this.enragePct ?? this.tal.enrage * TALENT.enrage.dmgPerRank);
     if (this.c.mh.twoHand) m *= 1 + this.tal.twohandedWeaponSpecialization * TALENT.twohandedWeaponSpecialization.dmgPerRank;
     if (STANCES[this.stance].damage) m *= 1 + STANCES[this.stance].damage;
     if (this.c.shield && this.tal.bastion) m *= 1 + this.tal.bastion * TALENT.bastion.dmgPerRank;
@@ -178,8 +178,14 @@ export class WarriorFight extends Unit {
     // Enrage: a non-physical spell hit rolls 25%, a swing or physical hit 30% (swings reach here as physical; wowsims 0c9b04b).
     // Only a hit that deals damage rolls it: a periodic tick never does, nor a miss, dodge, parry or full block, which
     // never reach here (wowsims 4300bbe, EV-0123, sim/warrior/talents_fury.go).
-    const enrageChance = school === 'physical' ? TALENT.enrage.chance : TALENT.enrage.spellChance;
-    if (this.tal.enrage && !periodic && this.rng() < enrageChance) this.setAura('enrage', TALENT.enrage.duration);
+    // A critical strike taken always Enrages, for 0%: the last proc sets the percent, so it replaces a running one (wowsims
+    // 9043860, 23170d1, EV-0304).
+    const crit = outcome === 'crit';
+    const enrageChance = crit ? TALENT.enrage.critChance : school === 'physical' ? TALENT.enrage.chance : TALENT.enrage.spellChance;
+    if (this.tal.enrage && !periodic && this.rng() < enrageChance) {
+      this.enragePct = this.tal.enrage * (crit ? TALENT.enrage.critDmgPerRank : TALENT.enrage.dmgPerRank);
+      this.setAura('enrage', TALENT.enrage.duration);
+    }
     if (this.tal.bloodCraze && dmg > this.maxHealth * TALENT.bloodCraze.threshold) {
       const total = this.maxHealth * TALENT.bloodCraze.healPerRank * this.tal.bloodCraze;
       this.setAura('bloodCraze', TALENT.bloodCraze.duration);
@@ -644,12 +650,14 @@ export class WarriorFight extends Unit {
 
     switch (id) {
       case 'mortalStrike': {
-        this.strike(id, ab.name, () => this.weaponDamage('mh', true) + ab.bonus, { refund: cost });
+        this.strike(id, ab.name, () => (this.weaponDamage('mh', true) + ab.bonus) * ab.weaponPct, { refund: cost });
         break;
       }
       case 'spearingStrike': {
+        // Its 15 rage comes with the cast, before the strike rolls: a miss or dodge still gives it (wowsims 9043860, EV-0305).
+        this.addRage(ab.rage, ab.name);
         const more = ['giant', 'dragonkin'].includes(this.o.creature) ? ab.giantDragonkinMult : 1;
-        this.strike(id, ab.name, () => ab.weaponShare * this.weaponDamage('mh', true) * more, { refund: cost });
+        this.strike(id, ab.name, () => ab.weaponShare * this.weaponDamage('mh', true) * more);
         break;
       }
       case 'sweepingStrikes': {

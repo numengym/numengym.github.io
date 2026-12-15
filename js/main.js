@@ -181,6 +181,25 @@ if (!store.get('warriorTree113583')) {
   store.set('warriorTreeNov3', true);
   store.set('warriorTree113583', true);
 }
+// Iron Will went from 5 ranks to 3 with the 16 December tuning (hotfix push 115073, wowsims 9043860): saved warrior
+// talents keep at most 3 of it, once. A character the tree then no longer allows goes back to the spec's default, such
+// a build of your own is dropped.
+if (!store.get('warriorIronWill115073')) {
+  const warrior = (spec) => SPECS[spec] && (SPECS[spec].classId || 'warrior') === 'warrior';
+  const cap = (str) => String(str || '').split('-').map((d, t) => (t === 2 && Number(d[2]) > 3 ? `${d.slice(0, 2)}3${d.slice(3)}` : d)).join('-');
+  for (const [spec, def] of Object.entries(SPECS)) {
+    const lo = warrior(spec) && store.get(loadoutKeyOf(spec), null);
+    if (!lo || !lo.talentsString) continue;
+    const moved = cap(lo.talentsString);
+    if (moved !== lo.talentsString) store.set(loadoutKeyOf(spec), { ...lo, talentsString: talentsFit(moved) ? moved : def.loadout.talentsString });
+  }
+  const builds = store.get('builds.v1', null);
+  if (builds) {
+    store.set('builds.v1', builds.map((b) => (warrior(b.spec) ? { ...b, talents: cap(b.talents) } : b))
+      .filter((b) => !warrior(b.spec) || talentsFit(b.talents)));
+  }
+  store.set('warriorIronWill115073', true);
+}
 // Shaman talents saved before hotfix push 113596 moved Improved Ghost Wolf (wowsims 4fe09d4; data/shaman.js
 // oldShamanTalents), turned over once: a shaman character still on an old wowsims preset or whose talents no longer fit
 // takes its spec's default, one of your own shaman builds that no longer fits is dropped. Elemental Mastery is Lightning
@@ -5330,10 +5349,10 @@ const ABILITY_TEXT = {
   deathWish: (a) => `Your physical damage is increased by ${pctText(a.damage)} for ${a.duration} sec.`,
   recklessness: (a) => `All your attacks are critical strikes for ${a.duration} sec.`,
   battleShout: (a, f) => `Increase the attack power of your party by ${a.ap + (f && f.c.bsT2 ? a.t2Bonus : 0)} for ${durText(a.duration)}.`,
-  mortalStrike: (a) => `A vicious strike for normalized weapon damage plus ${a.bonus}.`,
+  mortalStrike: (a) => `A vicious strike for ${pctText(a.weaponPct)} of normalized weapon damage plus ${a.bonus}.`,
   slam: (a) => `Slam the target for weapon damage plus ${a.bonus}. ${a.castTime} sec cast.`,
   sweepingStrikes: (a) => `Your next ${a.charges} melee hits within ${a.duration} sec also strike another nearby enemy.`,
-  spearingStrike: (a) => `Strike the target for ${pctText(a.weaponShare)} of your normalized weapon damage.`,
+  spearingStrike: (a) => `Strike the target for ${pctText(a.weaponShare)} of your normalized weapon damage and gain ${a.rage} rage, even if it misses.`,
   defensiveStance: () => `A defensive stance: 10% less damage taken and 10% less damage done, ${pctText(THREAT.stance.defensive - 1)} more threat (more with Defiance). Revenge, Shield Block, Shield Wall and Taunt need it.`,
   shieldSlam: (a) => `Slam the target with your shield for ${a.base} plus twice your block value.`,
   revenge: (a) => `Instantly counterattack for ${a.base} plus ${pctText(a.apCoef)} of your attack power, with ${THREAT.revenge.mult}x threat. Usable for ${a.window} sec after you block, dodge or parry.`,
@@ -5388,7 +5407,7 @@ function auraText(id, a, f) {
     case 'bloodrage': return 'Generating rage.';
     case 'battleShout': return `+${ABILITIES.battleShout.ap + (f.c.bsT2 ? ABILITIES.battleShout.t2Bonus : 0)} attack power.`;
     case 'overpowerWindow': return 'The target dodged: Overpower is usable.';
-    case 'enrage': return `+${Math.round(f.tal.enrage * TALENT.enrage.dmgPerRank * 100)}% physical damage after being hit.`;
+    case 'enrage': return `+${Math.round((f.enragePct ?? f.tal.enrage * TALENT.enrage.dmgPerRank) * 100)}% physical damage after being hit (0% from a critical hit).`;
     case 'bloodCraze': return 'Regenerating health after a big hit.';
     case 'recklessSwings': return `Melee swings give ${ABILITIES.recklessSwings.rage} additional rage.`;
     case 'revengeWindow': return 'You blocked, dodged or parried: Revenge is usable.';

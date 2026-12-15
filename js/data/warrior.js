@@ -108,12 +108,15 @@ export const TALENT_TREES = [
     'focusedRage', 'bastion', 'shieldSlam'],
 ];
 
-// The wowsims Fury preset (ui/specs/warrior/dps/presets.ts FuryTalents, e430b5e, e5fde34, 03b1393): Improved Whirlwind 2,
-// Reckless Swings and Enrage 4; Booming Voice and Improved Bloodrage take no points since wowsims 03b1393.
-export const DEFAULT_TALENTS = '30303213002-050530045122100231';
+// The wowsims Fury preset (ui/specs/warrior/dps/presets.ts FuryTalents, e430b5e, e5fde34, 03b1393, 04a313a): Improved
+// Whirlwind 2, Reckless Swings, Enrage 3 and Spearing Strike, which the Fury rotation swaps to Battle Stance for on every
+// target now that it gives rage (the former Fury Dragonkin/Giant preset; wowsims 04a313a, 9043860). Booming Voice and
+// Improved Bloodrage take no points since wowsims 03b1393.
+export const DEFAULT_TALENTS = '30303213102-050530035122100231';
 
-// The tree's ranks, for strings made before the 3 November changes.
-const MAX_RANKS = { improvedTacticalMastery: 3, bloodthrill: 2, flurry: 3, improvedWhirlwind: 2, recklessSwings: 1 };
+// The tree's ranks, for strings made before the 3 November changes, and Iron Will's 3 ranks of 5% since the 16 December
+// tuning (hotfix push 115073; it had 5 of 3%: wowsims 9043860, ui/sim/talents/trees/warrior.json).
+const MAX_RANKS = { improvedTacticalMastery: 3, bloodthrill: 2, flurry: 3, improvedWhirlwind: 2, recklessSwings: 1, ironWill: 3 };
 
 export function parseTalents(str) {
   const out = {};
@@ -182,7 +185,11 @@ export const TALENT = {
   tacticalMastery: { base: 10, perRank: 5 },         // 1310185 keeps 10 rage; Improved Tactical Mastery 12295: 5/10/15
   // 12317 / 12880: 2/4/6/8/10% (Wowhead's talent calculator). A non-physical spell hit taken rolls 25%, not 30% (combat
   // logs: 24.7% on 1,087); a swing keeps 30% whatever its school (wowsims 0c9b04b sim/warrior/talents_fury.go).
-  enrage: { chance: 0.3, spellChance: 0.25, duration: 12, dmgPerRank: 0.02 },
+  // Since the 16 December tuning (hotfix push 115073) a critical strike taken always Enrages (the row's proc chance,
+  // 100%) for its third effect's percent, which the talent tree holds at 0 at every rank; one Enrage is up at a time and
+  // the last proc sets its percent, so a crit taken turns a running Enrage into a 0% one (wowsims 9043860, 67f3d70,
+  // c70b79f, 23170d1, EV-0304, sim/warrior/talents_fury.go registerEnrage).
+  enrage: { chance: 0.3, spellChance: 0.25, critChance: 1, duration: 12, dmgPerRank: 0.02, critDmgPerRank: 0 },
   bloodCraze: { healPerRank: 0.01, threshold: 0.2, duration: 6 }, // 16487 / 16488 (APPROX heal share)
   // Protection. Each talent spell states its full-rank value; the per-rank split is APPROX (even steps).
   defiance: { threat: [0, 0.07, 0.13, 0.2] },         // 12792: +7/13/20% threat in Defensive Stance, with a shield (wowsims rank curve, hotfix 113605, 862c69f)
@@ -405,10 +412,11 @@ export const ABILITIES = {
     name: 'Recklessness', spellId: 1719, icon: 'ability_criticalstrike', key: 'T',
     cost: 0, cd: 1800, gcd: true, duration: 15, crit: 100, stances: ['berserker'],
   },
-  // Arms. 21553 (Rank 4): 30 rage, 6 s cooldown, normalized weapon damage + 160.
+  // Arms. 21553 (Rank 4): 30 rage, 6 s cooldown, 150% of (normalized weapon damage + 160): the 16 December tuning's
+  // weapon percent effect (1378988) scales the flat 160 too (wowsims 9043860, aa19eb3, EV-0101, spelldata WeaponStrike).
   mortalStrike: {
     name: 'Mortal Strike', spellId: 21553, icon: 'ability_warrior_savageblow', key: '', // per spec: keybinds.js
-    cost: 30, cd: 6, gcd: true, talent: 'mortalStrike', bonus: 160,
+    cost: 30, cd: 6, gcd: true, talent: 'mortalStrike', bonus: 160, weaponPct: 1.5,
   },
   // 11605 (Rank 5): 15 rage, 1.5 s cast, 15 s cooldown, weapon damage + 87. It holds your swing during the cast and
   // restarts it after; Improved Slam swaps it for 1310200, which does not touch the swing timer (SPELL_ATTR2
@@ -429,10 +437,12 @@ export const ABILITIES = {
     name: 'Sweeping Strikes', spellId: 12292, icon: 'ability_rogue_slicedice', key: 'K',
     cost: 30, cd: 30, duration: 20, charges: 5, talent: 'sweepingStrikes', stances: ['battle'],
   },
-  // 1310222 (talent): 15 rage, 20 s cooldown, Battle Stance, 75% of normalized weapon damage.
+  // 1310222 (talent): no cost, 15 s cooldown, Battle Stance, 75% of normalized weapon damage; it gives 15 rage
+  // (energize effect 1378967) whether the strike lands or not. It cost 15 rage on a 20 s cooldown before the 16 December
+  // tuning (hotfix push 115073; wowsims 9043860, EV-0305, sim/warrior/talents_arms.go registerSpearingStrike).
   spearingStrike: {
     name: 'Spearing Strike', spellId: 1310222, icon: 'inv_spear_01', key: 'L',
-    cost: 15, cd: 20, gcd: true, talent: 'spearingStrike', weaponShare: 0.75, giantDragonkinMult: 2, stances: ['battle'],
+    cost: 0, cd: 15, rage: 15, gcd: true, talent: 'spearingStrike', weaponShare: 0.75, giantDragonkinMult: 2, stances: ['battle'],
   },
   // 11551 (Rank 6, the trainer's top rank, which the wowsims presets cast as of 163727b; Rank 7, 25289, +139, is
   // Manual of Battle Shout VII's): +111 + 0.6 per level above 52 attack power, floored: 115 at 60 (buffs.BattleShoutRankValue).

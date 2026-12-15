@@ -7,6 +7,7 @@
 // CD: Trinkets ends with the Gnomish Battle Chicken (item 10725), aligned to the fight end, as wowsims e5e88c4.
 // Its Sunder Armor lines stand down while any Expose Armor is on the target (wowsims 9f56a4d, R-0062).
 // Heroic Strike at 90 rage above 20% health with Improved Slam too (wowsims b34c3eb, #1568).
+// It ends with Autocast Other Cooldowns: an on-use item it does not name goes when ready (wowsims b484c3d).
 export const ARMS_APL = {
 	"type": "TypeAPL",
 	"prepullActions": [
@@ -54,7 +55,8 @@ export const ARMS_APL = {
 	{"action":{"condition":{"and":{"vals":[{"variableRef":{"name":"Delay Check"}},{"variableRef":{"name":"Battle Shout: No Raid Buff"}},{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"auraId":{"spellId":11551}}},"rhs":{"const":{"val":"10s"}}}}]}},"castSpell":{"spellId":{"spellId":11551}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":1719}}}},
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":20230}}}},
-	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}}
+	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}},
+	{"action":{"autocastOtherCooldowns":{}}}
 	],
 	"groups": [
 	{"name":"Pre-pull: Stance","actions":[{"action":{"castSpell":{"spellId":{"spellId":2457}}}}]},
