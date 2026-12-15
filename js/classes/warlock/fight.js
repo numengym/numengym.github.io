@@ -15,6 +15,7 @@ const PET_MELEE = { miss: 0.08, dodge: 0.065, glance: 0.4, glanceMult: 0.65 };
 const ORC_COMMAND = 1.05; // Orc: your demons deal 5% more (sim/core/racials.go applyCommand)
 const SUCCUBUS_START = 1; // the Succubus walks in from your side before its first swing
 const DEMON_SPEED = 7; // yards a second, walking back in after a recall
+const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants.go PetUpdateInterval)
 
 // Intensity (wowsims/forever 18135): Destruction spells (Shadow Bolt and the fire ones) are pushed back 23/47/70% less;
 // Fel Concentration (17783): the drains lose 23/47/70% less of their channel.
@@ -548,14 +549,54 @@ export class WarlockFight extends CasterFight {
     this.record('demonicBrand', 'Demonic Brand', dmg, crit ? 'crit' : 'hit', target.i);
   }
 
-  // The Succubus swings every 2 s (glancing, behind the target; -17% auto attack damage, data/warlock.js PET_AUTO_ATTACK), the Imp casts Firebolt as its mana allows. At the
+  // The Succubus swings every 2 s at your attack speed (glancing, behind the target; -17% auto attack damage, data/warlock.js PET_AUTO_ATTACK), the Imp casts Firebolt as its mana allows. At the
   // pull an assisting demon goes in (the Succubus walks in from your side first); the pet bar sends it in or calls it
   // back later (classes/caster.js), each engagement its own loop (p.loop) so a recalled demon's swings stop.
+  //
+  // The demon takes your attack and cast speed (wowsims 2f94462 pets.go HasDynamicMeleeSpeedInheritance and
+  // HasDynamicCastSpeedInheritance, EV-0302): your melee and attack speed multipliers for its swing, your cast speed
+  // multiplier for its casts, not your haste rating. It takes them at once when it is summoned, and each change after at
+  // the next pet heartbeat (every 5.25 s from a random point, environment.go heartbeatOffset), which rescales the swing
+  // under way (unit.go MultiplyMeleeSpeed, TriggerDelayedPetInheritance); a cast under way keeps its time.
   startPet() {
     const p = this.pet;
     if (!p) return;
     p.manaAt = this.t;
+    p.ownerMelee = this.demonMeleeSpeed();
+    p.ownerCast = this.demonCastSpeed();
+    p.swingAt = Infinity;
+    this.petHeartbeat(this.t + this.rng() * PET_HEARTBEAT);
     this.petPull();
+  }
+  // Your speeds a demon takes: melee haste auras (A_MOD_MELEE_HASTE) and Berserking for its swing; a Spellstone's cast
+  // speed and Berserking for its casts (racials.go: Berserking multiplies both).
+  demonMeleeSpeed() {
+    const r = this.racialActive();
+    return this.tempStats().hasteMult * (this.c.attackSpeedMult || 1) * (r && r.hasteMult ? r.hasteMult : 1);
+  }
+  demonCastSpeed() {
+    const r = this.racialActive();
+    return (1 + (this.c.castSpeedPct || 0) / 100) * (r && r.hasteMult ? r.hasteMult : 1);
+  }
+  petHeartbeat(at) {
+    this.schedule(at, () => {
+      const p = this.pet;
+      if (this.over || !p) return;
+      const before = p.ownerMelee;
+      p.ownerMelee = this.demonMeleeSpeed();
+      p.ownerCast = this.demonCastSpeed();
+      if (Math.abs(p.ownerMelee - before) > 1e-12 && p.engaged && p.swingTimer && p.swingAt > this.t && Number.isFinite(p.swingAt)) {
+        this.petSwingAt(this.t + (p.swingAt - this.t) * before / p.ownerMelee, p.loop);
+      }
+      this.petHeartbeat(at + PET_HEARTBEAT);
+    });
+  }
+  // timer: a swing timer runs to it (the heartbeat rescales it), not the walk in.
+  petSwingAt(at, loop, timer = true) {
+    const p = this.pet;
+    p.swingAt = at;
+    p.swingTimer = timer;
+    this.schedule(at, () => { if (p.swingAt === at) this.petSwing(loop); });
   }
   petEngage() {
     const p = this.pet;
@@ -565,7 +606,7 @@ export class WarlockFight extends CasterFight {
     // From your side to the target: a second at the pull, the way back after a recall.
     const walk = p.melee ? (p.fought ? Math.max(SUCCUBUS_START, (this.geo.dist[this.primary] || 0) / DEMON_SPEED) : SUCCUBUS_START) : 0;
     p.fought = true;
-    if (p.melee) this.schedule(this.t + walk, () => this.petSwing(loop));
+    if (p.melee) this.petSwingAt(this.t + walk, loop, false);
     this.schedule(this.t + walk, () => this.petCast(loop));
   }
   petDisengage() {
@@ -574,6 +615,7 @@ export class WarlockFight extends CasterFight {
     p.engaged = false;
     p.loop = null;
     p.idle = false;
+    p.swingAt = Infinity;
   }
   petCastNow() {
     const p = this.pet;
@@ -603,7 +645,7 @@ export class WarlockFight extends CasterFight {
     this.record('petMelee', 'Melee (demon)', dmg, outcome, target.i);
     if (dmg > 0) this.demonicBrand(target);
     if (dmg > 0) this.petJudgementOfWisdom();
-    this.schedule(this.t + m.speed, () => this.petSwing(loop));
+    this.petSwingAt(this.t + m.speed / p.ownerMelee, loop);
   }
 
   // Its spell: on autocast as its mana and cooldown allow, or once when you queue it (the pet bar).
@@ -618,7 +660,7 @@ export class WarlockFight extends CasterFight {
     if (wait > 0) { this.schedule(this.t + Math.max(0.1, wait), () => this.petCast(loop)); return; }
     if (p.queued === s.id) p.queued = null;
     p.mana -= s.cost;
-    const cast = s.castTime || 0;
+    const cast = (s.castTime || 0) / p.ownerCast;
     if (s.cd) p.spellReady = this.t + s.cd;
     this.schedule(this.t + cast, () => {
       if (this.over || p.loop !== loop) return;
