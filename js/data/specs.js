@@ -127,7 +127,8 @@ const PRIEST_LOADOUT = {
   debuffs: PRIEST.DEBUFFS,
   trainer: { sunderHelp: false, warriors: 2 },
 };
-// The shaman: wowsims' Elemental preset (ui/specs/shaman/elemental/defaults.siml since wowsims 2ec8399), Windshaper Skyborne as there.
+// The shaman: wowsims' Elemental preset (ui/specs/shaman/elemental/defaults.siml since wowsims 2ec8399; Phase 1 BiS gear
+// and the Mana Tide talents since 5ccdf7c), Windshaper Skyborne as there.
 const SHAMAN_LOADOUT = {
   ...DEFAULT_LOADOUT,
   classId: 'shaman',
@@ -385,7 +386,7 @@ export const SPECS = {
     // outside Lightning Mastery, Lightning Bolt; Fire Nova first on several targets (the Default build, wowsims 349937d).
     loadout: { ...SHAMAN_LOADOUT, talentsString: SHAMAN.DEFAULT_TALENTS },
     apl: ELEMENTAL_APL,
-    bars: { main: ['lightningBolt', 'chainLightning', 'flameShock', 'earthShock', 'searingTotem', 'fireNova', 'lightningBoltR8'], stances: [], cds: ['lightningMastery', 'manaSpringTotem', 'strengthOfEarthTotem', 'windfuryTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] },
+    bars: { main: ['lightningBolt', 'chainLightning', 'flameShock', 'earthShock', 'searingTotem', 'fireNova', 'lightningBoltR8'], stances: [], cds: ['lightningMastery', 'manaTideTotem', 'waterShield', 'manaSpringTotem', 'strengthOfEarthTotem', 'windfuryTotem', 'callOfTheElements', 'totemicRecall', 'totemicCall', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] },
   },
   marksmanship: {
     classId: 'hunter',

@@ -3,7 +3,7 @@
 //                                            times, costs, cooldowns; talent rank curves (generatedCurves)
 //   sim/shaman/*.go                        - how the spells, totems and talents behave
 // Not modelled: Chain Lightning's and Magma Totem's other targets beyond what the trainer's targets give, Fire Nova,
-// Water Shield (a Restoration talent the preset does not take), Elemental Devastation (melee crit).
+// Elemental Devastation (melee crit).
 import { TALENT_TREE_DATA, TALENT_TREES } from './shaman-talent-tree.js';
 
 export { TALENT_TREE_DATA, TALENT_TREES };
@@ -11,9 +11,11 @@ export { TALENT_TREE_DATA, TALENT_TREES };
 export const SPELL_MISS = 0.17;      // a level 63 boss (sim/core/target.go spellMissChance)
 export const SPELL_CRIT_BONUS = 0.5; // a spell crit deals 150%; Elemental Fury raises the bonus
 
-// The wowsims Elemental preset (ui/specs/shaman/elemental/builds/default.build.json, wowsims 349937d; the talents as since
-// hotfix push 113596: wowsims 4fe09d4).
-export const DEFAULT_TALENTS = '5500331023001351-05500001-053';
+// The wowsims Elemental preset (ui/specs/shaman/elemental/defaults.siml; the talents as since hotfix push 113596: wowsims
+// 4fe09d4). Since wowsims 5ccdf7c (#1588) the defaults take the Mana Tide talents: Convection 3, Earthbound 1 and
+// Thundering Strikes 4, then 15 Restoration points for Tidal Focus, Natural Grace, Totemic Focus, Water Shield and Mana
+// Tide Totem; the Standard talents of before were 5500331023001351-05500001-053.
+export const DEFAULT_TALENTS = '3500331023101351-04-053150001001';
 
 export function parseTalents(str) {
   const out = {};
@@ -72,6 +74,7 @@ export const TALENT = {
   tidalFocus: { hitPct: curve(1, 2, 3, 4, 5) },                      // 16179: spell hit
   mindfulness: { casting: curve(0.17, 0.33, 0.5) },                  // 1223033: regen while casting
   shamanisticFocus: { cost: 0.45 },                                  // 1223030: the shocks' mana
+  totemicFocus: { cost: curve(0.05, 0.1, 0.15, 0.2, 0.25) },         // 16173: every totem's mana (class mask 0: 537399320)
   reverberation: { cd: curve(0.2, 0.4, 0.6, 0.8, 1) },               // 16040: the shocks' cooldown
   trialByFire: { fireNova: curve(0.1, 0.2), fireNovaCd: curve(2, 4), magmaTotem: curve(10, 20) }, // 16086
   elementalDevastation: { critPct: curve(3, 6, 9), duration: 10 },   // 30160 / 30165: melee crit after a direct spell crit
@@ -234,24 +237,36 @@ export const THREAT_NAMES = {};
 // ba378f8: four pieces of The Five Thunders for The Furious Storm, Channeler's Ring; 4e3f78f: six pieces with the
 // gauntlets and cord, Arcanum of Focus on head and legs, Rune Band of Wizardry, Mindfang and Therazane's Touch; 8ec5bcd: Royal Seal of Eldre'Thalas for Eye of the Beast; 89598aa: Ironbark Staff with
 // Spellblasting (7662) in place of Mindfang with Revelation and Therazane's Touch; bb133b1, #1265: Headmaster's Charge
-// with Spellblasting in place of Ironbark Staff; 32815b6: the cloak bare, as phase 1 holds no Subtlety).
+// with Spellblasting in place of Ironbark Staff; 32815b6: the cloak bare, as phase 1 holds no Subtlety). Since wowsims
+// 5ccdf7c (#1588) that set is the Pre-Raid BiS preset (gear_sets/pre_raid.gear.siml, PRE_RAID_GEAR) and the defaults
+// wear Phase 1 BiS (GEAR): Starsong Circlet, King's Covenant, Skyhowl Spaulder, Decayer's Drape, Robe of Withered
+// Boughs, Vambraces of Echoing Stone, Grips of Influence, Starcaller Cord, Miststalker Leggings, Phasewalkers, Brilliant
+// Watcher's Signet, Band of the Bound Wyrm, Weakness Analyzer, Prism of Duality, Bandalar's Grasp with Revelation and
+// Crystalline Rampart with Critical Strike, Totem of the Storm.
 export const GEAR = [
+  { id: 278457, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278959 }, { id: 278270 },
+  { id: 278236, enchant: 8492 }, { id: 279494, enchant: 7665 }, { id: 278552, enchant: 8213 }, { id: 279489 },
+  { id: 278414, enchant: 2544 }, { id: 278301, enchant: 8492 }, { id: 275982 }, { id: 278395 },
+  { id: 272438 }, { id: 278304 }, { id: 278209, enchant: 8217 }, { id: 278658, enchant: 7664 }, { id: 23199 },
+];
+export const PRE_RAID_GEAR = [
   { id: 227002, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 227003 }, { id: 272411 },
   { id: 280057, enchant: 8492 }, { id: 227001, enchant: 7665 }, { id: 227006, enchant: 8213 }, { id: 227008 },
   { id: 252486, enchant: 2544 }, { id: 227007, enchant: 8492 }, { id: 272406 }, { id: 22339 },
   { id: 272438 }, { id: 18471 }, { id: 13937, enchant: 7662 }, {}, { id: 23199 },
 ];
 
-// The build's consumables, raid buffs and debuffs. Party buffs: a priest's Dark Inspiration at 1 point, and no Judgement
-// of Wisdom since wowsims f033e2b (defaults.siml); the shaman's own totems give the rest.
+// The build's consumables, raid buffs and debuffs. Party buffs: a priest's Dark Inspiration at 1 point; the shaman's own
+// totems give the rest. Judgement of Wisdom, gone since wowsims f033e2b, is back since 2354b72, with the Major
+// Spellblasting Potion as the offensive potion (defaults.siml).
 export const CONSUMABLES = {
   flaskId: 13512, foodId: 13935, conjuredId: 12662, mhImbueId: 20750, elixirIds: [250343, 6373, 13454, 250338, 250341, 250335], // Elixir of Sages again since wowsims 490b3bc; Greater Arcane Elixir since ad464c6; Elixir of Fire Power (+10 fire damage, its own group beside Nature Power) since f76a764 (defaults.siml)
-  extraIds: [8423], resourcePotId: 13444,
+  extraIds: [8423], resourcePotId: 13444, offensivePotId: 250937,
 };
 export const RAID_BUFFS = { arcaneBrilliance: true, giftOfTheWild: true, moonkinAura: true, prayerOfFortitude: true, prayerOfSpirit: true };
 export const PARTY_BUFFS = { darkInspiration: 1 };
 export const BUFFS = { greaterBlessingOfKings: true, greaterBlessingOfWisdom: 1 };
-export const DEBUFFS = { curseOfElements: true };
+export const DEBUFFS = { curseOfElements: true, judgementOfWisdom: true };
 
 // The wowsims Enhancement defaults (ui/specs/shaman/enhancement/defaults.siml since wowsims 502b672 (#1457), was
 // builds/default.build.json of fd868ed): Dwarf, six pieces of The Five Thunders with Black Dragonscale Helm, Nacreous
@@ -313,6 +328,7 @@ export const TALENT_EFFECTS = {
   manaTideTotem: () => 'Learn Mana Tide Totem: a water totem that gives mana every 3 sec for 12 sec.',
   mindfulness: (p) => `${pct(T.mindfulness.casting[p])} of your mana regeneration continues while casting.`,
   shamanisticFocus: () => `Your shocks cost ${pct(T.shamanisticFocus.cost)} less mana.`,
+  totemicFocus: (p) => `Your totems cost ${pct(T.totemicFocus.cost[p])} less mana.`,
   reverberation: (p) => `The shocks' cooldown is ${T.reverberation.cd[p]} sec shorter.`,
   trialByFire: (p) => `Fire Nova deals ${pct(T.trialByFire.fireNova[p])} more and recharges ${T.trialByFire.fireNovaCd[p]} sec sooner; Magma Totem lasts ${T.trialByFire.magmaTotem[p]} sec longer.`,
   elementalDevastation: (p) => `A direct spell crit gives you ${T.elementalDevastation.critPct[p]}% melee crit for 10 sec.`,
@@ -327,7 +343,7 @@ export const TALENT_EFFECTS = {
 };
 export const NO_DPS_EFFECT = new Set(['elementalWarding', 'eyeOfTheStorm', 'earthbound',
   'elementalReach', 'earthsGrasp', 'guardianTotems', 'improvedGhostWolf', 'improvedLightningShield',
-  'anticipation', 'toughness', 'spiritWeapons', 'improvedHealingWave', 'naturalGrace', 'totemicFocus', 'improvedReincarnation', 'ancestralHealing',
+  'anticipation', 'toughness', 'spiritWeapons', 'improvedHealingWave', 'naturalGrace', 'improvedReincarnation', 'ancestralHealing',
   'healingFocus', 'tidalMastery', 'restorativeTotems', 'healingWay', 'naturesSwiftness', 'purification', 'riptide']);
 
 export const SPELLBOOK_TABS = [

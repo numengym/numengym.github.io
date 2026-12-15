@@ -159,6 +159,7 @@ export class ShamanFight extends CasterFight {
     if (CONVECTION.has(id)) cost *= 1 - (TALENT.convection.cost[this.tal.convection] || 0);
     if (this.tal.callOfThunder && CALL_OF_THUNDER.has(id)) cost *= 1 - TALENT.callOfThunder.cost; // 16120 effect 2 (build 71309)
     if (SHAMANISTIC_FOCUS.has(id) && this.tal.shamanisticFocus) cost *= 1 - TALENT.shamanisticFocus.cost;
+    if (ab.totem) cost *= 1 - (TALENT.totemicFocus.cost[this.tal.totemicFocus] || 0); // 16173: every totem (talents_restoration.go)
     const r = this.racialActive();
     if (r && r.costPct && r.abilities && r.abilities.includes(id)) cost *= 1 + r.costPct / 100;
     return Math.max(0, cost);
