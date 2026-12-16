@@ -46,6 +46,10 @@ const FRONT_DAMAGE = new Set([1320269, 1308463]);
 // melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
 // 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
 const LOW_HEALTH_CRIT = { id: 278501, critPct: 6, health: 0.25 };
+// Legwraps of Gathering Flame (278970): the equip spell 1309241 (A_MOD_HEALING_DONE 44, A_MOD_DAMAGE_DONE 15, a 1 sec
+// A_PERIODIC_DUMMY with 5) doubles the item's +44 healing and +15 spell damage when you have not moved for 5 sec (wowsims
+// #1645, f2c6b7c, items_armor.go): up from the pull, a walk takes it off and it comes back 5 sec after you stop.
+const GATHERING_FLAME = { id: 278970, still: 5, stats: { spellPower: 15, healing: 44 }, name: 'Legwraps of Gathering Flame', icon: 'inv_pants_11' };
 // The explosives whose spell states the stun mechanic (12): the bombs and grenades (wowsims af3c761, sim/core/spelldata
 // IsStun). Every target here is a level 63 raid target, which is stun-immune (sim/core/target.go), so they miss it
 // whole, their damage included; dynamite and sapper charges hit it.
@@ -177,6 +181,8 @@ export class Unit {
     // range behind the targets, the way wowsims sims by default.
     // angle: from each target's front to you (behind it, π, until the arena places you), for its cone attacks.
     this.geo = { dist: this.targets.map(() => 0), inFront: this.targets.map(() => false), angle: this.targets.map(() => Math.PI), facing: true, moving: false };
+    this.stillSince = -Infinity; // when you last stopped moving (GATHERING_FLAME)
+    this.stillToken = 0;
     this.meter = {};
     this.total = 0;
     this.listeners = [];
@@ -234,8 +240,27 @@ export class Unit {
   }
 
   setGeometry(geo) {
+    const wasMoving = !!(this.geo && this.geo.moving);
     this.geo = geo;
     if (this.casting && geo.moving) this.cancelCast(); // a cast stops when you move
+    if (!!geo.moving !== wasMoving) this.gatheringFlameMoved(!!geo.moving);
+  }
+  // Legwraps of Gathering Flame (GATHERING_FLAME): a walk takes the doubled half off, a stop brings it back 5 sec later.
+  hasGatheringFlame() { return (this.c.itemIds || []).includes(GATHERING_FLAME.id); }
+  gatheringFlameMoved(moving) {
+    if (!this.hasGatheringFlame()) return;
+    this.stillToken++;
+    if (moving) { this.dropAura('gatheringFlame'); return; }
+    this.stillSince = this.t;
+    if (this.started) this.gatherFlameAt(this.t + GATHERING_FLAME.still);
+  }
+  gatherFlameAt(at) {
+    const token = this.stillToken;
+    const up = () => {
+      if (token !== this.stillToken || this.geo.moving || this.aura('gatheringFlame')) return;
+      this.setAura('gatheringFlame', Infinity, 0, { stats: GATHERING_FLAME.stats, name: GATHERING_FLAME.name, icon: GATHERING_FLAME.icon });
+    };
+    if (at <= this.t) up(); else this.schedule(at, up);
   }
   setPrimary(i) { if (i >= 0 && i < this.targets.length) { this.primary = i; this.targetless = false; this.emit({ type: 'target', i }); } }
   // Escape: no target, so no swings, until you pick one again (a click, Tab, an attack).
@@ -803,6 +828,7 @@ export class Unit {
   start() {
     if (this.started) return;
     this.started = true;
+    if (this.hasGatheringFlame() && !this.geo.moving) this.gatherFlameAt(this.stillSince + GATHERING_FLAME.still);
     this.onStart();
     // "Take a hit every N s": the hits (and what they give the class); your healers bring the health back meanwhile.
     if (this.o.hitEvery > 0) {

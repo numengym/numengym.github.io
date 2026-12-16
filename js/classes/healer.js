@@ -55,8 +55,11 @@ export function withHealing(Base, cls) {
       return super.cdLeft(h && h.cdKey ? h.cdKey : id);
     }
 
-    // Your healing power: +healing and spell damage gear, and temporary spell power.
-    healPower() { return (this.c.healingPower ?? this.c.spellPower ?? 0) + this.tempStats().spellPower + (this.healPowerBonus ? this.healPowerBonus() : 0); }
+    // Your healing power: +healing and spell damage gear, and temporary spell power and +healing.
+    healPower() {
+      const tmp = this.tempStats();
+      return (this.c.healingPower ?? this.c.spellPower ?? 0) + tmp.spellPower + (tmp.healing || 0) + (this.healPowerBonus ? this.healPowerBonus() : 0);
+    }
     // Power Infusion (yours, or another priest's in a group) heals 20% more.
     healMult() { return (this.aura('powerInfusion') ? 1.2 : 1) * (this.hasExternals ? this.externalMult('dmgDone') : 1); }
     healCritChance() {
