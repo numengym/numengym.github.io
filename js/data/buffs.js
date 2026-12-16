@@ -7,7 +7,7 @@
 // levels: 1 = on/off. Battle Shout has two (wowsims TristateEffect: Battle Shout / Enhanced Battle Shout), and so do
 // the rank selects (wowsims b6657d3 / 4493546, a Ranks list on the buff manifest row): 1 the trainer's top rank, which
 // no class book teaches and the presets take, 2 the book's rank above it. Each stats list has one entry per level.
-// cat: buffs in the same wowsims category do not stack; only the strongest applies.
+// cat: buffs in the same wowsims category do not stack; stat by stat, only the strongest applies.
 
 export const BUFF_GROUPS = [
   {
@@ -20,7 +20,7 @@ export const BUFF_GROUPS = [
       },
       furiousHowl: { name: 'Furious Howl', icon: 'ability_hunter_pet_wolf', levels: 1, cat: 'attackPower', desc: ['+82 attack power (24597); does not stack with Battle Shout'], stats: [{ externalShout: 82 }] },
       strengthOfEarthTotem: {
-        name: 'Strength of Earth Totem', icon: 'spell_nature_earthbindtotem', levels: 2, numeric: true, // 1 / 2 in wowsims
+        name: 'Strength of Earth Totem', icon: 'spell_nature_earthbindtotem', levels: 2, numeric: true, cat: 'strengthOfEarthTotem', // 1 / 2 in wowsims
         levelNames: ['Strength of Earth Totem', 'Strength of Earth Totem V'],
         desc: ['+42 Strength: Rank 4 (10441), the trainer\'s', '+53 Strength: Rank 5 (25362), from the Tablet of Strength of Earth Totem V'],
         stats: [{ str: 42 }, { str: 53 }],
@@ -34,12 +34,26 @@ export const BUFF_GROUPS = [
       windfuryTotem: { name: 'Windfury Totem', icon: 'spell_nature_windfury', levels: 1, desc: ['20% chance on a main-hand hit for a main-hand weapon strike with +246 attack power (10610)'], stats: [{ windfuryAp: 246 }] },
       // Leader of the Pack and Moonkin Aura: all crit (A_MOD_CRIT_PCT) and one category since hotfix 113531, so only one counts.
       leaderOfThePack: { name: 'Leader of the Pack', icon: 'spell_nature_unyeildingstamina', levels: 1, cat: 'raidCrit', desc: ['+3% crit with attacks and spells (24932)'], stats: [{ raidCritPct: 3 }] },
-      giftOfTheWild: { name: 'Gift of the Wild', icon: 'spell_nature_giftofthewild', levels: 1, desc: ['+16 to all stats and +385 armor (21850)'], stats: [{ str: 16, agi: 16, sta: 16, int: 16, spi: 16, playerArmor: 385 }] },
-      prayerOfFortitude: { name: 'Prayer of Fortitude', icon: 'spell_holy_prayeroffortitude', levels: 1, desc: ['+70 Stamina (21564)'], stats: [{ sta: 70 }] },
+      giftOfTheWild: { name: 'Gift of the Wild', icon: 'spell_nature_giftofthewild', levels: 1, cat: 'markOfTheWild', desc: ['+16 to all stats and +385 armor (21850)'], stats: [{ str: 16, agi: 16, sta: 16, int: 16, spi: 16, playerArmor: 385 }] },
+      prayerOfFortitude: { name: 'Prayer of Fortitude', icon: 'spell_holy_prayeroffortitude', levels: 1, cat: 'statBuff', desc: ['+70 Stamina (21564)'], stats: [{ sta: 70 }] },
       // Casters (shown for a class with mana).
-      arcaneBrilliance: { name: 'Arcane Brilliance', icon: 'spell_holy_arcaneintellect', levels: 1, caster: true, desc: ['+31 Intellect (23028)'], stats: [{ int: 31 }] },
-      prayerOfSpirit: { name: 'Prayer of Spirit', icon: 'spell_holy_prayerofspirit', levels: 1, caster: true, desc: ['+40 Spirit (27681)'], stats: [{ spi: 40 }] },
+      arcaneBrilliance: { name: 'Arcane Brilliance', icon: 'spell_holy_arcaneintellect', levels: 1, caster: true, cat: 'statBuff', desc: ['+31 Intellect (23028)'], stats: [{ int: 31 }] },
+      prayerOfSpirit: { name: 'Prayer of Spirit', icon: 'spell_holy_prayerofspirit', levels: 1, caster: true, cat: 'statBuff', desc: ['+40 Spirit (27681)'], stats: [{ spi: 40 }] },
       moonkinAura: { name: 'Moonkin Aura', icon: 'spell_nature_moonglow', levels: 1, cat: 'raidCrit', desc: ['+3% crit with attacks and spells (24907)'], stats: [{ raidCritPct: 3 }] },
+      // The camp structures (wowsims 1f64274, #1609, tools/database/buffmanifest/buffs.go): the cast places the structure,
+      // whose buff (1 hour) lands on the players around it. Each bids in the category of the raid buff or blessing that
+      // grants the same stats, stat by stat (ExclusivePerStat; Camp Chair as a whole, SingleAura), so only the stronger
+      // counts; none overwrites elixirs or scrolls. Amounts from spells_auto_gen.go. Enchanted Lute's resistances are not
+      // modelled. The icons are stand-ins from the item database: wowsims shows the cast spells' icons from Wowhead.
+      campLodestone: { name: 'Lodestone', icon: 'inv_misc_magnet', levels: 1, cat: 'blessingOfMight', desc: ['+90 attack power (1230164, cast 1307254); Greater Blessing of Might is stronger'], stats: [{ ap: 90 }] },
+      campSharpeningWheel: { name: 'Sharpening Wheel', icon: 'inv_stone_15', levels: 1, cat: 'strengthOfEarthTotem', desc: ['+34 Strength (1230172, cast 1307392); Strength of Earth Totem is stronger'], stats: [{ str: 34 }] },
+      campFirstAidKit: { name: 'First Aid Kit', icon: 'inv_misc_bandage_15', levels: 1, cat: 'statBuff', desc: ['+56 Stamina (1230124, cast 1307244); Prayer of Fortitude is stronger'], stats: [{ sta: 56 }] },
+      campIncenseCandle: { name: 'Incense Candle', icon: 'inv_torch_lit', levels: 1, caster: true, cat: 'statBuff', desc: ['+25 Intellect (1229513, cast 1307251); Arcane Brilliance is stronger'], stats: [{ int: 25 }] },
+      campFactionBanner: { name: 'Faction Banner', icon: 'inv_banner_01', levels: 1, caster: true, cat: 'statBuff', desc: ['+32 Spirit (1229718, cast 1307239); Prayer of Spirit is stronger'], stats: [{ spi: 32 }] },
+      campEnchantedLute: { name: 'Enchanted Lute', icon: 'inv_misc_flute_01', levels: 1, cat: 'markOfTheWild', desc: ['+13 to all stats and +308 armor (1230653, cast 1307234); Gift of the Wild is stronger'], stats: [{ str: 13, agi: 13, sta: 13, int: 13, spi: 13, playerArmor: 308 }] },
+      campFishBowl: { name: 'Fish Bowl', icon: 'inv_misc_fish_27', levels: 1, cat: 'blessingOfKings', desc: ['+8% to all stats (1230098, cast 1307245); Greater Blessing of Kings is stronger'], stats: [{ statMult: 0.08 }] },
+      campManaWell: { name: 'Mana Well', icon: 'inv_drink_10', levels: 1, caster: true, cat: 'blessingOfWisdom', desc: ['29 mana every 5 sec (1230587, cast 1307259); Greater Blessing of Wisdom is stronger'], stats: [{ mp5: 29, energizeMp5: 29 }] },
+      campChair: { name: 'Camp Chair', icon: 'inv_misc_lantern_01', levels: 1, cat: 'raidCrit', desc: ['+2% crit with attacks and spells (1229519, cast 1307229); does not stack with Leader of the Pack or Moonkin Aura'], stats: [{ raidCritPct: 2 }] },
     },
   },
   {
@@ -61,15 +75,15 @@ export const BUFF_GROUPS = [
   },
   {
     title: 'Blessings', source: 'buffs', buffs: {
-      greaterBlessingOfKings: { name: 'Greater Blessing of Kings', icon: 'spell_magic_greaterblessingofkings', levels: 1, desc: ['+10% to all stats (25898)'], stats: [{ statMult: 0.1 }] },
+      greaterBlessingOfKings: { name: 'Greater Blessing of Kings', icon: 'spell_magic_greaterblessingofkings', levels: 1, cat: 'blessingOfKings', desc: ['+10% to all stats (25898)'], stats: [{ statMult: 0.1 }] },
       greaterBlessingOfMight: {
-        name: 'Greater Blessing of Might', icon: 'spell_holy_greaterblessingofkings', levels: 2, numeric: true,
+        name: 'Greater Blessing of Might', icon: 'spell_holy_greaterblessingofkings', levels: 2, numeric: true, cat: 'blessingOfMight',
         levelNames: ['Greater Blessing of Might', 'Greater Blessing of Might II'],
         desc: ['+112 attack power: Rank 1 (25782), the trainer\'s', '+133 attack power: Rank 2 (25916), from a book'],
         stats: [{ ap: 112 }, { ap: 133 }],
       },
       greaterBlessingOfWisdom: {
-        name: 'Greater Blessing of Wisdom', icon: 'spell_holy_greaterblessingofwisdom', levels: 2, numeric: true, caster: true,
+        name: 'Greater Blessing of Wisdom', icon: 'spell_holy_greaterblessingofwisdom', levels: 2, numeric: true, caster: true, cat: 'blessingOfWisdom',
         levelNames: ['Greater Blessing of Wisdom', 'Greater Blessing of Wisdom II'],
         desc: ['36 mana every 5 sec: Rank 1 (25894), the trainer\'s', '40 mana every 5 sec: Rank 2 (25918), from a book'],
         stats: [{ mp5: 36, energizeMp5: 36 }, { mp5: 40, energizeMp5: 40 }],
@@ -119,6 +133,13 @@ export const BUFF_CATEGORIES = {
   attackPower: { title: 'Attack power', stat: 'externalShout' },
   minorArmor: { title: 'Minor armor reduction', stat: 'minorArmor' },
   raidCrit: { title: 'Raid crit', stat: 'raidCritPct' },
+  // The pairings wowsims 1f64274 (#1609) gives the camp structures' buffs (ExclusivePerStat: each stat apart).
+  statBuff: { title: 'Stamina, Intellect, Spirit', stat: 'sta' },
+  markOfTheWild: { title: 'Mark of the Wild', stat: 'playerArmor' },
+  blessingOfKings: { title: 'Blessing of Kings', stat: 'statMult' },
+  blessingOfMight: { title: 'Blessing of Might', stat: 'ap' },
+  blessingOfWisdom: { title: 'Blessing of Wisdom', stat: 'mp5' },
+  strengthOfEarthTotem: { title: 'Strength', stat: 'str' },
 };
 
 // The major armor debuff on the boss. Sunder Armor (450 per stack, 5 stacks) and Expose Armor (450 per combo

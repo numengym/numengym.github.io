@@ -5461,7 +5461,11 @@ function raidBuffTip(arg) {
   if (!def) return '';
   const lvl = Math.min(effectLevel((state.loadout[source] || {})[key]), def.levels);
   const name = lvl && def.levelNames ? def.levelNames[lvl - 1] : def.name;
-  const cat = def.cat && BUFF_CATEGORIES[def.cat] ? `Does not stack with other ${BUFF_CATEGORIES[def.cat].title.toLowerCase()} effects; the strongest counts.` : '';
+  // The buffs in its category that grant one of its stats (wowsims bids per stat: ExclusivePerStat).
+  const mine = Object.keys(def.stats[0] || {});
+  const rivals = !def.cat || !BUFF_CATEGORIES[def.cat] ? [] : BUFF_GROUPS.flatMap((g) => Object.entries(g.buffs))
+    .filter(([k, d]) => k !== key && d.cat === def.cat && Object.keys(d.stats[0] || {}).some((st) => mine.includes(st))).map(([, d]) => d.name);
+  const cat = rivals.length ? `Does not stack with ${rivals.join(', ')}; the strongest counts.` : '';
   return `<div class="tt-name">${ttEsc(name)}</div><div class="tt-desc">${ttEsc((def.desc || [])[Math.max(0, lvl - 1)] || '')}</div>${ttRows([
     cat ? `<span class="tt-dim">${ttEsc(cat)}</span>` : null,
     `<span class="${lvl ? 'tt-good' : 'tt-dim'}">${lvl ? 'On' : 'Off'}</span>`,

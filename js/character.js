@@ -328,6 +328,9 @@ export function computeSheet(loadout, opts = {}) {
   // Values that do not stack (a wowsims category, or one of a kind): the strongest counts.
   const strongest = new Set(['windfuryAp', 'externalShout', 'minorArmor', 'raidCritPct']);
   const raidDebuffs = [];
+  // Buffs in one wowsims category bid stat by stat (ExclusivePerStat): per category and stat the strongest counts
+  // (the camp structures against the raid buffs and blessings, wowsims 1f64274, #1609).
+  const catBest = {};
   for (const group of BUFF_GROUPS) {
     const settings = loadout[group.source] || {};
     for (const [key, def] of Object.entries(group.buffs)) {
@@ -335,10 +338,16 @@ export function computeSheet(loadout, opts = {}) {
       if (!lvl) continue;
       if (group.source === 'debuffs') raidDebuffs.push({ name: def.name, icon: def.icon, key });
       for (const [k, v] of Object.entries(def.stats[lvl - 1])) {
-        if (strongest.has(k)) b[k] = Math.max(b[k], v);
+        if (def.cat) catBest[`${def.cat}:${k}`] = Math.max(catBest[`${def.cat}:${k}`] ?? -Infinity, v);
+        else if (strongest.has(k)) b[k] = Math.max(b[k], v);
         else b[k] += v;
       }
     }
+  }
+  for (const [id, v] of Object.entries(catBest)) {
+    const k = id.slice(id.indexOf(':') + 1);
+    if (strongest.has(k)) b[k] = Math.max(b[k], v);
+    else b[k] += v;
   }
   b.armor += b.minorArmor;
   // Arcane Intellect, Prayer of Spirit and Power Word: Fortitude overwrite the elixirs and scrolls of their stat (wowsims
