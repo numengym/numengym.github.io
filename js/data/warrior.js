@@ -186,10 +186,11 @@ export const TALENT = {
   // 12317 / 12880: 2/4/6/8/10% (Wowhead's talent calculator). A non-physical spell hit taken rolls 25%, not 30% (combat
   // logs: 24.7% on 1,087); a swing keeps 30% whatever its school (wowsims 0c9b04b sim/warrior/talents_fury.go).
   // Since the 16 December tuning (hotfix push 115073) a critical strike taken always Enrages (the row's proc chance,
-  // 100%) for its third effect's percent, which the talent tree holds at 0 at every rank; one Enrage is up at a time and
-  // the last proc sets its percent, so a crit taken turns a running Enrage into a 0% one (wowsims 9043860, 67f3d70,
-  // c70b79f, 23170d1, EV-0304, sim/warrior/talents_fury.go registerEnrage).
-  enrage: { chance: 0.3, spellChance: 0.25, critChance: 1, duration: 12, dmgPerRank: 0.02, critDmgPerRank: 0 },
+  // 100%) for its third effect's percent, 5/10/15/20/25% since hotfix push 115123. One Enrage is up at a time: a proc for
+  // a lower percent does nothing while the running one has 3 sec or more left (the hotfix notes' number), else the last
+  // proc sets the percent and a full duration (wowsims 9043860, 67f3d70, c70b79f, 23170d1, e395134, 7529c80, EV-0304,
+  // sim/warrior/talents_fury.go registerEnrage).
+  enrage: { chance: 0.3, spellChance: 0.25, critChance: 1, duration: 12, dmgPerRank: 0.02, critDmgPerRank: 0.05, strongerHoldsUntil: 3 },
   bloodCraze: { healPerRank: 0.01, threshold: 0.2, duration: 6 }, // 16487 / 16488 (APPROX heal share)
   // Protection. Each talent spell states its full-rank value; the per-rank split is APPROX (even steps).
   defiance: { threat: [0, 0.07, 0.13, 0.2] },         // 12792: +7/13/20% threat in Defensive Stance, with a shield (wowsims rank curve, hotfix 113605, 862c69f)

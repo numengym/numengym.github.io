@@ -5407,7 +5407,7 @@ function auraText(id, a, f) {
     case 'bloodrage': return 'Generating rage.';
     case 'battleShout': return `+${ABILITIES.battleShout.ap + (f.c.bsT2 ? ABILITIES.battleShout.t2Bonus : 0)} attack power.`;
     case 'overpowerWindow': return 'The target dodged: Overpower is usable.';
-    case 'enrage': return `+${Math.round((f.enragePct ?? f.tal.enrage * TALENT.enrage.dmgPerRank) * 100)}% physical damage after being hit (0% from a critical hit).`;
+    case 'enrage': return `+${Math.round((f.enragePct ?? f.tal.enrage * TALENT.enrage.dmgPerRank) * 100)}% physical damage after being hit (${Math.round(f.tal.enrage * TALENT.enrage.critDmgPerRank * 100)}% from a critical hit).`;
     case 'bloodCraze': return 'Regenerating health after a big hit.';
     case 'recklessSwings': return `Melee swings give ${ABILITIES.recklessSwings.rage} additional rage.`;
     case 'revengeWindow': return 'You blocked, dodged or parried: Revenge is usable.';

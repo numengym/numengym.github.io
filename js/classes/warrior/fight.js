@@ -178,13 +178,18 @@ export class WarriorFight extends Unit {
     // Enrage: a non-physical spell hit rolls 25%, a swing or physical hit 30% (swings reach here as physical; wowsims 0c9b04b).
     // Only a hit that deals damage rolls it: a periodic tick never does, nor a miss, dodge, parry or full block, which
     // never reach here (wowsims 4300bbe, EV-0123, sim/warrior/talents_fury.go).
-    // A critical strike taken always Enrages, for 0%: the last proc sets the percent, so it replaces a running one (wowsims
-    // 9043860, 23170d1, EV-0304).
+    // A critical strike taken always Enrages, for 5% a rank (hotfix push 115123). One Enrage is up at a time: a proc
+    // for a lower percent does nothing while the running Enrage has 3 sec or more left, else it replaces it with its own
+    // percent and a full duration (wowsims e395134, 7529c80, EV-0304, talents_fury.go enrageStrongerHoldsUntil).
     const crit = outcome === 'crit';
     const enrageChance = crit ? TALENT.enrage.critChance : school === 'physical' ? TALENT.enrage.chance : TALENT.enrage.spellChance;
     if (this.tal.enrage && !periodic && this.rng() < enrageChance) {
-      this.enragePct = this.tal.enrage * (crit ? TALENT.enrage.critDmgPerRank : TALENT.enrage.dmgPerRank);
-      this.setAura('enrage', TALENT.enrage.duration);
+      const pct = this.tal.enrage * (crit ? TALENT.enrage.critDmgPerRank : TALENT.enrage.dmgPerRank);
+      const running = this.aura('enrage');
+      if (!(running && pct < (this.enragePct ?? 0) && running.end - this.t >= TALENT.enrage.strongerHoldsUntil)) {
+        this.enragePct = pct;
+        this.setAura('enrage', TALENT.enrage.duration);
+      }
     }
     if (this.tal.bloodCraze && dmg > this.maxHealth * TALENT.bloodCraze.threshold) {
       const total = this.maxHealth * TALENT.bloodCraze.healPerRank * this.tal.bloodCraze;
