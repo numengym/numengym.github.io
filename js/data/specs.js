@@ -42,26 +42,47 @@ const PROT_GEAR = [
   { id: 272437 }, { id: 18466 }, { id: 11684, enchant: 1900 }, { id: 19321, enchant: 1886 }, { id: 18323 },
 ];
 
-// The wowsims Pre-BiS Fury 2H set (ui/specs/warrior/dps/gear_sets/prebis_fury_2h.gear.json, wowsims 6e1d3c6, f49c1c5,
+// The wowsims Pre-BiS Fury 2H set (no longer the preset since wowsims #1633; ui/specs/warrior/dps/gear_sets/prebis_fury_2h.gear.json, wowsims 6e1d3c6, f49c1c5,
 // 02a36b0 #1162): the Pre-BiS Fury sources with Destiny, a sword, in place of the dual-wield pair (no known source; its
 // Strength proc rate is a log fit, EV-0132); Battleborn Armbraces, the Battleboots of Heroism (Greater Agility), Hand of
 // Justice (it beats Blackhand's Breadth on fights of 180 s and longer), Don Julio's Band and Bloodseeker, Alterac Valley
 // rewards; the Agility necklace enchant (904, wowsims 5402938).
-const FURY_2H_GEAR = [
+export const PRE_BIS_FURY_2H_GEAR = [
   { id: 12640, enchant: 2543 }, { id: 15411, enchant: 904 }, { id: 22241 }, { id: 272414, enchant: 7667 },
   { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 8207 },
   { id: 272403 }, { id: 15062, enchant: 2543 }, { id: 226857, enchant: 1887 }, { id: 272408 }, { id: 19325 },
   { id: 22321 }, { id: 11815 }, { id: 647, enchant: 1900 }, {}, { id: 19107 },
 ];
 
-// The wowsims Pre-BiS Arms set (ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json): the Fury 2H set with Blackhand's
+// The wowsims Pre-BiS Arms set (no longer the preset since wowsims #1633; ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json): the Fury 2H set with Blackhand's
 // Breadth in place of Hand of Justice (wowsims d809f22 #1162) and the Strength necklace enchant (856) in place of
 // Agility (wowsims 5402938, bf6de8f). Destiny beats Arcanite Champion, the Blacksmithing craft, by 4 to 5 %.
-const ARMS_GEAR = [
+export const PRE_BIS_ARMS_GEAR = [
   { id: 12640, enchant: 2543 }, { id: 15411, enchant: 856 }, { id: 22241 }, { id: 272414, enchant: 7667 },
   { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 8207 },
   { id: 272403 }, { id: 15062, enchant: 2543 }, { id: 226857, enchant: 1887 }, { id: 272408 }, { id: 19325 },
   { id: 22321 }, { id: 13965 }, { id: 647, enchant: 1900 }, {}, { id: 19107 },
+];
+
+// The wowsims BiS Fury 2H set (ui/specs/warrior/dps/gear_sets/bis_fury_2h.gear.json, BiSFury2HBuild, wowsims #1633,
+// 91e6538 and 750c88b): the raid items of the BiS Fury set (js/data/warrior.js DEFAULT_GEAR) with Wyr'raendor, the
+// Rotcleaver, an axe; Eskhandar's Pelt, Vest of the Lightless Sky and Grips of Fading Life for the hit the Fury set's
+// dual wield needs elsewhere, the Agility necklace enchant (904).
+const FURY_2H_GEAR = [
+  { id: 278488, enchant: 2543 }, { id: 279498, enchant: 904 }, { id: 280903 }, { id: 18204, enchant: 7667 },
+  { id: 278509, enchant: 1891 }, { id: 278977, enchant: 1885 }, { id: 278239, enchant: 8207 },
+  { id: 278308 }, { id: 278486, enchant: 2543 }, { id: 280900, enchant: 1887 }, { id: 278311 }, { id: 280212 },
+  { id: 22321 }, { id: 11815 }, { id: 278217, enchant: 1900 }, {}, { id: 278666 },
+];
+
+// The wowsims BiS Arms set (ui/specs/warrior/dps/gear_sets/bis_arms.gear.json, BiSArmsBuild, wowsims #1633, 1c79880
+// and 750c88b): swords only, for Sword Specialization: the Premier High Warlord's Greatsword, with the Cloak of the
+// Unerring and the Strength necklace enchant (856); otherwise the BiS Fury 2H set.
+const ARMS_GEAR = [
+  { id: 278488, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 280903 }, { id: 278412, enchant: 7667 },
+  { id: 278509, enchant: 1891 }, { id: 278977, enchant: 1885 }, { id: 278239, enchant: 8207 },
+  { id: 278308 }, { id: 278486, enchant: 2543 }, { id: 280900, enchant: 1887 }, { id: 278311 }, { id: 280212 },
+  { id: 11815 }, { id: 22321 }, { id: 272604, enchant: 1900 }, {}, { id: 278666 },
 ];
 
 // The rogue specs: wowsims has one rogue sim with its talent presets (ui/specs/rogue/dps/presets.ts); each spec here is
@@ -217,9 +238,9 @@ export const SPECS = {
       cds: ['charge', 'intercept', 'deathWish', 'recklessness', 'recklessSwings', 'spearingStrike', 'berserkerRage', 'bloodrage', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'explosive', 'battleShout'],
     },
   },
-  // wowsims Fury 2H (PreBiSFury2HBuild, wowsims #1162): Fury2HTalents (Two-Handed Weapon Specialization, Blood Craze, a
-  // Gore Drinker point and a fifth Enrage point for Dual Wield Specialization and Furious Precision), the Pre-BiS Fury
-  // 2H gear and ArmsConsumables (Destiny, a sword, takes the sharpening stone; no off hand), and the Fury 2H rotation.
+  // wowsims Fury 2H (BiSFury2HBuild, wowsims #1633; #1162): Fury2HTalents (Two-Handed Weapon Specialization, Blood Craze,
+  // a Gore Drinker point and a fifth Enrage point for Dual Wield Specialization and Furious Precision), the BiS Fury 2H
+  // gear and ArmsConsumables (an Elemental Sharpening Stone on the two-hander, no off hand), and the Fury 2H rotation.
   fury2h: {
     classId: 'warrior',
     name: 'Fury', build: 'Fury 2H', base: 'fury',
@@ -227,7 +248,7 @@ export const SPECS = {
       ...WARRIOR_LOADOUT,
       items: FURY_2H_GEAR,
       talentsString: '30303213032-050500350122110231',
-      consumables: { ...DEFAULT_LOADOUT.consumables, mhImbueId: 12404, ohImbueId: 0 },
+      consumables: { ...DEFAULT_LOADOUT.consumables, ohImbueId: 0 },
     },
     apl: FURY_2H_APL,
     startStance: 'berserker',
@@ -240,13 +261,14 @@ export const SPECS = {
   arms: {
     classId: 'warrior',
     name: 'Arms', build: 'Arms',
-    // wowsims ArmsTalents and ArmsConsumables: the two-hander (a sword) takes the sharpening stone, there is no off hand.
+    // wowsims BiSArmsBuild (#1633): ArmsTalents, the BiS Arms gear and ArmsConsumables: an Elemental Sharpening Stone on
+    // the two-hander (wowsims c1e860c), no off hand.
     // ArmsTalents take 5/5 Enrage and Reckless Swings over Booming Voice and an Improved Bloodrage point (wowsims a62ff5a).
     loadout: {
       ...WARRIOR_LOADOUT,
       items: ARMS_GEAR,
       talentsString: '30303213132215201-05050005012-1',
-      consumables: { ...DEFAULT_LOADOUT.consumables, mhImbueId: 12404, ohImbueId: 0 },
+      consumables: { ...DEFAULT_LOADOUT.consumables, ohImbueId: 0 },
     },
     apl: ARMS_APL,
     startStance: 'battle',

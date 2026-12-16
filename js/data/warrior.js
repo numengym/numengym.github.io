@@ -475,7 +475,7 @@ export const ACTION_BAR = [
 ];
 export const ALL_ACTIONS = ACTION_BAR.flat();
 
-// Default gear: the wowsims Pre-BiS Fury set (ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json), with the newly
+// The wowsims Pre-BiS Fury set (ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json), with the newly
 // live dungeon items, Hand of Justice and Blackhand's Breadth (wowsims 58ffa9c), the Gauntlets of Heroism on the hands (wowsims
 // 903bf68) and the Battleboots of Heroism on the feet (wowsims e9e6584). Searched again (wowsims abc0b19): Dark Warder's
 // Pauldrons and Flurry Axe in the off hand, Superior Strength bracers and Greater Strength gloves. Since wowsims 03b1393
@@ -483,11 +483,24 @@ export const ALL_ACTIONS = ACTION_BAR.flat();
 // Julio's Band for Painweaver Band and Heart of Wyrmthalak for Hand of Justice. Since wowsims 66a68b3: Furbolg
 // Berserker's Boots (their expertise beats the Battleboots' hit past the hit cap) and Bloodseeker, an Alterac Valley
 // quest reward, for Blackcrow. Since wowsims 5402938: the Strength necklace enchant (856).
-export const DEFAULT_GEAR = [
+// No longer the default since wowsims #1633 (BiSFuryGear below).
+export const PRE_BIS_FURY_GEAR = [
   { id: 12640, enchant: 2543 }, { id: 15411, enchant: 856 }, { id: 22241 }, { id: 272414, enchant: 7667 },
   { id: 252484, enchant: 1891 }, { id: 12936, enchant: 1885 }, { id: 15063, enchant: 8207 },
   { id: 272403 }, { id: 15062, enchant: 2543 }, { id: 287033, enchant: 1887 }, { id: 272408 }, { id: 19325 },
   { id: 22321 }, { id: 13965 }, { id: 22384, enchant: 1900 }, { id: 871, enchant: 1900 }, { id: 19107 },
+];
+
+// Default gear: the wowsims BiS Fury set (ui/specs/warrior/dps/gear_sets/bis_fury.gear.json, the Fury sim's default
+// since wowsims #1633, 48a9331 and 750c88b): the best of Hyjal Summit, the Barrow Deeps and Onyxia on top of the Pre-BiS
+// set, from wowsims' bulk search with the preset talents and rotation: Thaloruun, Crown of the Wild King, the Locket of
+// Forbidden Love, the Shoulders and Greaves of Glory, Warplate of Burden, Great-Horn Gauntlets, Mortal King Legguards;
+// Hand of Justice and Heart of Wyrmthalak; Deathbringer and Rumination, Crystalstring Hornbow.
+export const DEFAULT_GEAR = [
+  { id: 278488, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 280903 }, { id: 278412, enchant: 7667 },
+  { id: 278452, enchant: 1891 }, { id: 278977, enchant: 1885 }, { id: 278537, enchant: 8207 },
+  { id: 278308 }, { id: 278486, enchant: 2543 }, { id: 280900, enchant: 1887 }, { id: 278311 }, { id: 280212 },
+  { id: 11815 }, { id: 22321 }, { id: 17068, enchant: 1900 }, { id: 278218, enchant: 1900 }, { id: 278666 },
 ];
 
 // Buff and aura display info.
