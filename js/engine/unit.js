@@ -1537,9 +1537,13 @@ export class Unit {
     return dmg;
   }
 
-  // Procs every melee result can trigger: the class's rules around the item and enchant procs.
+  // Procs every melee result can trigger: the class's rules around the item and enchant procs. In Cat, Bear or Dire Bear
+  // Form only the paw's white swings (an extra attack's too) cast weapon procs: a form special, a Windfury Totem strike
+  // and a weapon proc's own strike cast none, while equip procs still hear them (wowsims 5e332bb, #1640, R-0064:
+  // aura_helpers.go canProcFrom on FeralCombatEnabled; the game's behaviour, reported as a bug).
   afterMelee(outcome, target, ctx = {}) {
-    const { hand = 'mh', extra = false, noWeaponProcs = false } = ctx;
+    const { hand = 'mh', extra = false } = ctx;
+    const noWeaponProcs = !!ctx.noWeaponProcs || (this.pawSwings && !ctx.white);
     this.beforeProcs(outcome, target, ctx);
     if (this.landed(outcome)) this.rollProcs(hand, extra, target, noWeaponProcs, !!ctx.white && hand === 'mh' && !ctx.windfury && !this.pawSwings);
     // Judgement of Wisdom on the target (a raid debuff): half your melee hits restore mana.
