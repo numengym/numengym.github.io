@@ -208,7 +208,7 @@ export const CONSUMABLE_SLOTS = [
 
 // Weapon stones and oils whose effect wowsims applies in code rather than as stats (APPROX).
 export const IMBUE_EXTRAS = {
-  18262: { critPct: 2 }, // Elemental Sharpening Stone
+  18262: { critPct: 2 }, // Elemental Sharpening Stone: melee crit for both hands, a stone on each stacking (wowsims #1647, EV-0310)
 };
 
 // Oils that put a spell on the weapon's hits (wowsims sim/core/spelldata: the combat spell their temporary enchant
