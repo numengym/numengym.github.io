@@ -34,8 +34,8 @@ const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
 // (Abysswalker Greathammer 280206, 1.5 procs per minute since wowsims 72f9978, EV-0286) 3 times against Undead and
 // Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead, its Plants having no creature
-// type here; Skyshatter 1307696 (Secare'alas 278461, 3.1 a minute) 3 times against Dragonkin, as wowsims counts no
-// Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
+// type here; Skyshatter 1307696 (Secare'alas 278461, 2.9 a minute since wowsims #1641) 3 times against Dragonkin, as
+// wowsims counts no Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
 // Dark in game (EV-0286, wowsims a84328d). The creature is opts.creature.
 const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
 // Proc damage that deals its second effect's factor when you stand in front of the target (wowsims
@@ -1102,7 +1102,7 @@ export class Unit {
             if (bp > 0 && ((e.m || 0) & 1) && this.target) this.addLacerations(this.target, duration, sp.ms || 1, bp);
             break;
           // A proc's damage over time on the target (Amalgamation Splitter's Split 1308463, 14 Shadow a second for 5 sec
-          // at 2.1 ppm, wowsims c3941d0 / 29e0d94; Pyromancer's Baton's Ablaze 1320925): its duration over the effect's
+          // at 2.25 ppm since wowsims #1641, c3941d0 / 29e0d94; Pyromancer's Baton's Ablaze 1320925): its duration over the effect's
           // period in ticks of the effect's damage (wowsims spelldata DotConfig). A new proc on a ticking one starts it
           // over (Dot.Apply).
           case 'A_PERIODIC_DAMAGE': {
