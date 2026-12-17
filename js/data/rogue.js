@@ -275,22 +275,23 @@ GEAR.hemo = GEAR.sinister;
 
 // The wowsims DefaultConsumables: Mongoose, Greater Fortitude, Elixir of Minor Force (Greater Strength until wowsims #1659,
 // Ferocity until b265302), Juju Might (an extra since #1185), Juju Power (since #1659) and Ground Scorpok Assay, Swiftstrike
-// Steak, Major Frenzy Potion, Thistle Tea, a weightstone and a sharpening stone, Instant Poison VI and Deadly Poison IV, and
+// Steak, Major Frenzy Potion, Thistle Tea, an Elemental Sharpening Stone on each hand (wowsims #1661, e33b67c; a Dense
+// Weightstone and a Dense Sharpening Stone until then), Instant Poison VI and Deadly Poison IV, and
 // Flask of Natural Precision since wowsims #1659 (9b825ea; Natural Aggression since #1505). Not modelled: Dragonbreath Chili
 // (an extra since b265302).
 export const CONSUMABLES = {
   flaskId: 274275, elixirIds: [13452, 250335, 247755], extraIds: [12460, 12451, 8412], foodId: 250072, offensivePotId: 250943, conjuredId: 7676,
-  mhImbueId: 12643, ohImbueId: 12404, mhWeaponImbueId: 8928, ohWeaponImbueId: 8985,
+  mhImbueId: 18262, ohImbueId: 18262, mhWeaponImbueId: 8928, ohWeaponImbueId: 8985,
 };
 
 // Builds: the wowsims talent presets.
 export const BUILT_IN_BUILDS = [
   { id: 'asn-muti', name: 'Assassination Mutilate (wowsims preset)', talents: '00530311231251031-32030302020103-001', playable: true, spec: 'assassination' },
   { id: 'combat-ss', name: 'Combat Sinister Strike (wowsims preset)', talents: '00530320201-3200132202012321551', playable: true, spec: 'combat' },
-  { id: 'combat-bs', name: 'Combat Backstab (wowsims preset)', talents: '005203002-3203130202012321351-005', playable: true, spec: 'combat', note: 'Needs a dagger in the main hand' },
+  { id: 'combat-bs', name: 'Combat Backstab (wowsims preset)', talents: '005303002-3203030202012321351-005', playable: true, spec: 'combat', note: 'Needs a dagger in the main hand' },
   { id: 'combat-venom', name: 'Combat Venom (wowsims preset)', talents: '00530320241001-320013220201232115', playable: true, spec: 'combat' },
   { id: 'sub-hemo', name: 'Death Mark no Slice (wowsims preset)', talents: '005320012-320002-025210231321101151', playable: true, spec: 'subtlety' },
-  { id: 'sub-dm', name: 'Death Mark with Slice (wowsims preset)', talents: '00530301-320003-025210231321101151', playable: true, spec: 'subtlety' },
+  { id: 'sub-dm', name: 'Death Mark with Slice (wowsims preset)', talents: '005303012-320001-025210231321101151', playable: true, spec: 'subtlety' },
 ];
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
