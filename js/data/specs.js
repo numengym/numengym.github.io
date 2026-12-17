@@ -104,7 +104,18 @@ const ROGUE_LOADOUT = {
   trainer: { sunderHelp: false, warriors: 2 },
 };
 const ROGUE_BARS = (main) => ({ main, stances: [], cds: ['coldBlood', 'premeditation', 'vanish', 'preparation', 'bladeFlurry', 'adrenalineRush', 'kick', 'feint', 'evasion', 'stealth', 'exposeArmor', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] });
-const ROGUE_SPEC_APL = withVariables(ROGUE_APL, { 'Use Backstab': false });
+// wowsims #1659 (9b825ea): the simple rotation's Use Slice and Dice follows Improved Slice and Dice at 3/3 (spec.ts
+// derivedSettings), so here the switch reads the talent rank and follows the player's talents.
+const withSliceAndDiceFromTalents = (apl) => ({
+  ...apl,
+  valueVariables: apl.valueVariables.map((v) => (v.name === 'Use Slice and Dice'
+    ? { name: v.name, value: { cmp: { op: 'OpEq', lhs: { talentRank: { talentId: { spellId: 14165 } } }, rhs: { const: { val: '3' } } } } }
+    : v)),
+});
+const ROGUE_SPEC_APL = withSliceAndDiceFromTalents(withVariables(ROGUE_APL, { 'Use Backstab': false }));
+// wowsims #1659: Combat SS, Combat BS and Subtlety Death Mark take the "Deadly MH" settings, Deadly Poison IV on the main
+// hand and Instant Poison VI on the off hand.
+const ROGUE_DEADLY_MH = { ...ROGUE_CONSUMABLES, mhWeaponImbueId: ROGUE_CONSUMABLES.ohWeaponImbueId, ohWeaponImbueId: ROGUE_CONSUMABLES.mhWeaponImbueId };
 
 // The mage specs: wowsims has one mage sim; each spec here is one of its preset builds (ui/specs/mage/dps/presets.ts) with
 // its APL, on the wowsims Raid gear of its group (Arcane, Fire or Frost; Preraid until wowsims f098315), the wowsims default
@@ -320,7 +331,7 @@ export const SPECS = {
     classId: 'rogue',
     name: 'Combat', build: 'Combat SS',
     // Combat SS: a slow main hand, Sinister Strike, Shank with Flash of Steel, Blade Flurry and Adrenaline Rush.
-    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.sinister, talentsString: '00530320201-3200132202012321551' },
+    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.sinister, consumables: ROGUE_DEADLY_MH, talentsString: '00530320201-3200132202012321551' },
     apl: ROGUE_SPEC_APL,
     bars: ROGUE_BARS(['sinisterStrike', 'sliceAndDice', 'eviscerate', 'shank', 'rupture', 'garrote', 'ambush', 'backstab', 'bladeFlurry', 'adrenalineRush']),
   },
@@ -328,9 +339,9 @@ export const SPECS = {
     classId: 'rogue',
     name: 'Subtlety', build: 'Subtlety Death Mark',
     // Subtlety Death Mark (wowsims 8bf5bd4, was Subtlety Hemo): Persuader and Flurry Axe, Hemorrhage, Ghostly Strike,
-    // Premeditation, Preparation, Boot Knife and Death Mark; since d2a4dd1 on the "Death Mark with Slice" talents, with
-    // Improved Slice and Dice (3/3), so the APL keeps Slice and Dice up.
-    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, talentsString: '00530301-320003-025210231321101151' },
+    // Premeditation, Preparation, Boot Knife and Death Mark; since wowsims #1659 (9b825ea) on the "Death Mark no Slice"
+    // talents again (no Improved Slice and Dice, so the APL leaves Slice and Dice out) and Deadly Poison in the main hand.
+    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, consumables: ROGUE_DEADLY_MH, talentsString: '005320012-320002-025210231321101151' },
     apl: ROGUE_SPEC_APL,
     bars: ROGUE_BARS(['hemorrhage', 'sliceAndDice', 'rupture', 'deathMark', 'shank', 'ghostlyStrike', 'garrote', 'ambush', 'sinisterStrike', 'backstab']),
   },
@@ -534,13 +545,13 @@ function exportLoadout(base, json, classOptions) {
     classOptions,
   };
 }
-const ROGUE_BS_APL = withVariables(ROGUE_APL, { 'Use Backstab': true });
+const ROGUE_BS_APL = withSliceAndDiceFromTalents(withVariables(ROGUE_APL, { 'Use Backstab': true }));
 
 Object.assign(SPECS, {
   combatBs: {
     classId: 'rogue', name: 'Combat', build: 'Combat BS', base: 'combat',
     // A dagger main hand and Backstab (wowsims' backstab gear).
-    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.backstab, talentsString: '005303002-3203030202012321351-005' },
+    loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.backstab, consumables: ROGUE_DEADLY_MH, talentsString: '005303002-3203030202012321351-005' },
     apl: ROGUE_BS_APL,
     bars: ROGUE_BARS(['backstab', 'sliceAndDice', 'eviscerate', 'shank', 'rupture', 'garrote', 'ambush', 'sinisterStrike', 'bladeFlurry', 'adrenalineRush']),
   },
