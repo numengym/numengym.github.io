@@ -240,14 +240,15 @@ export const THREAT_NAMES = {};
 // Spellblasting (7662) in place of Mindfang with Revelation and Therazane's Touch; bb133b1, #1265: Headmaster's Charge
 // with Spellblasting in place of Ironbark Staff; 32815b6: the cloak bare, as phase 1 holds no Subtlety). Since wowsims
 // 5ccdf7c (#1588) that set is the Pre-Raid BiS preset (gear_sets/pre_raid.gear.siml, PRE_RAID_GEAR) and the defaults
-// wear Phase 1 BiS (GEAR): Starsong Circlet, King's Covenant, Skyhowl Spaulder, Decayer's Drape, Robe of Withered
-// Boughs, Vambraces of Echoing Stone, Grips of Influence, Starcaller Cord, Miststalker Leggings, Phasewalkers, Brilliant
-// Watcher's Signet, Band of the Bound Wyrm, Weakness Analyzer, Prism of Duality, Bandalar's Grasp with Revelation and
-// Crystalline Rampart with Critical Strike, Totem of the Storm.
+// wear Phase 1 BiS (GEAR): Starsong Circlet, King's Covenant, Skyhowl Spaulder, Decayer's Drape, Starshaper Vestments,
+// Vambraces of Echoing Stone, Legionmaster's Handgrips, Starcaller Cord, Miststalker Leggings, Phasewalkers, Signet of
+// Darkhallow, Band of the Bound Wyrm, Weakness Analyzer, Prism of Duality, Bandalar's Grasp with Revelation and
+// Crystalline Rampart with Critical Strike, Totem of the Storm (1b3a233, #1666: Starshaper Vestments, Legionmaster's
+// Handgrips and Signet of Darkhallow for Robe of Withered Boughs, Grips of Influence and Brilliant Watcher's Signet).
 export const GEAR = [
   { id: 278457, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278959 }, { id: 278270 },
-  { id: 278236, enchant: 8492 }, { id: 279494, enchant: 7665 }, { id: 278552, enchant: 8213 }, { id: 279489 },
-  { id: 278414, enchant: 2544 }, { id: 278301, enchant: 8492 }, { id: 275982 }, { id: 278395 },
+  { id: 278307, enchant: 8492 }, { id: 279494, enchant: 7665 }, { id: 278988, enchant: 8213 }, { id: 279489 },
+  { id: 278414, enchant: 2544 }, { id: 278301, enchant: 8492 }, { id: 278981 }, { id: 278395 },
   { id: 272438 }, { id: 278304 }, { id: 278209, enchant: 8217 }, { id: 278658, enchant: 7664 }, { id: 23199 },
 ];
 export const PRE_RAID_GEAR = [
