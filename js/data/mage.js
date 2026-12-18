@@ -220,24 +220,28 @@ export const FROST_GEAR = [
 // PR #1563), every build's gear since then: the Manaflare set (280450-280455) with King's Covenant, Astral Veil, Band of
 // the Bound Wyrm, Prism of Duality and the Wand of Forgotten Wails. Arcane (Arcane, Arcane Fire) since wowsims c60c6e2
 // takes the staff 278229 (Enchant Staff 7662) with 278270, 280208, 278520 and 272438 in place of the Sageblade with
-// Ancient Cornerstone Grimoire, 278539, 278210, 278389 and 22268; Fire (Fire, FFB) and Frost keep the Elemental Mage
-// Staff, Frost on Dryad's Wrist Bindings, Webwoven Sash and Manaflare Pants with Minor Haste gloves.
+// Ancient Cornerstone Grimoire, 278539, 278210, 278389 and 22268; Fire (Fire, FFB) and Frost kept the Elemental Mage
+// Staff, Frost on Dryad's Wrist Bindings, Webwoven Sash and Manaflare Pants with Minor Haste gloves. Finalised in
+// wowsims f0e2e50 (#1689): every set takes Signet of Darkhallow (278981) for ring 272406; Fire takes Arcane's 278270,
+// 278520 and Soulrip Staff (278229) with Warden's Signet of Brilliance (275982); Frost takes Shockseed Amulet (278546),
+// Cloak of Wild Majesty (280205), Arcane's bracers 280208, Belt of the Archmage (18405), both rings 275982 and 278981,
+// and Key to the Kingdom (228166, Enchant Staff 7662).
 export const RAID_GEAR = [
   { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 1893 },
   { id: 280208, enchant: 7665 }, { id: 280451, enchant: 7647 }, { id: 18405 }, { id: 278520, enchant: 2544 },
-  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
+  { id: 280452, enchant: 8492 }, { id: 278981 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
   { id: 278226 },
 ];
 export const RAID_FIRE_GEAR = [
-  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278539 }, { id: 280450, enchant: 8492 },
-  { id: 279047, enchant: 7665 }, { id: 280451, enchant: 8492 }, { id: 18405 }, { id: 278389, enchant: 2544 },
-  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 944, enchant: 7662 }, {},
+  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 8492 },
+  { id: 279047, enchant: 7665 }, { id: 280451, enchant: 8492 }, { id: 18405 }, { id: 278520, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 278981 }, { id: 275982 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
   { id: 278226 },
 ];
 export const RAID_FROST_GEAR = [
-  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278539 }, { id: 14152, enchant: 8492 },
-  { id: 19595, enchant: 7665 }, { id: 280451, enchant: 931 }, { id: 278659 }, { id: 280453, enchant: 2544 },
-  { id: 280452, enchant: 8492 }, { id: 272406 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 944, enchant: 7662 }, {},
+  { id: 280455, enchant: 2544 }, { id: 278546, enchant: 8218 }, { id: 280454 }, { id: 280205 }, { id: 14152, enchant: 8492 },
+  { id: 280208, enchant: 7665 }, { id: 280451, enchant: 931 }, { id: 18405 }, { id: 280453, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 275982 }, { id: 278981 }, { id: 272438 }, { id: 278304 }, { id: 228166, enchant: 7662 }, {},
   { id: 278226 },
 ];
 
