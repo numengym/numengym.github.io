@@ -42,6 +42,9 @@ const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 13076
 // items_weapons.go fromTheFront, DamageProcExtras, by the player's InFrontOfTarget): Toofbreaker 286430's Toofbreak
 // 1320269 twice, Amalgamation Splitter 280207's Split 1308463 3 times (EV-0299, 29e0d94).
 const FRONT_DAMAGE = new Set([1320269, 1308463]);
+// Riftbite (278665) procs Riftbite 1309191 (70 Arcane) at 4 procs per minute (db.js, wowsims 6d8fc40 weapon_procs.go,
+// EV-0316), 3 times as much (its second effect) while the target hardcasts (wowsims 5da6f74 / eaa2695 items_weapons.go
+// scaleProcDamage, Hardcast.Expires). Our targets never hardcast, as wowsims' default target does not, so it deals the 70.
 // Blackthorne Boots (278501, equip 1306900 A_MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH, 6, misc2 25): 6% more crit chance,
 // melee, ranged and spell, against a target below 25% health, from that phase's start (wowsims 59c58cf / 6b62387 /
 // 0c3f5aa, items_armor.go, AttachStatsBelowHealth, isBelowHealth). Its heals' share is not modelled.
