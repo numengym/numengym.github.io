@@ -26,6 +26,12 @@ function Sparse($arr) {
   return $o
 }
 
+# wowsims 6fdced6 holds enchant, random suffix and consumable stats as unitStats.stats.
+function UStats($o) {
+  if ($o.unitStats) { return $o.unitStats.stats }
+  return $o.stats
+}
+
 function MapStats($obj) {
   $o = [ordered]@{}
   if ($obj) { $obj.PSObject.Properties | ForEach-Object { $o[$_.Name] = $_.Value } }
@@ -82,19 +88,19 @@ $items = foreach ($it in $db.items) {
 }
 
 $enchants = foreach ($e in $db.enchants) {
-  $o = [ordered]@{ id = $e.effectId; n = $e.name; s = (Sparse $e.stats) }
+  $o = [ordered]@{ id = $e.effectId; n = $e.name; s = (Sparse (UStats $e)) }
   if ($e.weaponDamage) { $o.wd = $e.weaponDamage }
   if ($e.enchantEffects) { $o.fx = @($e.enchantEffects | ForEach-Object { Effect $_ }) }
   $o
 }
 
-$suffixes = foreach ($r in $db.randomSuffixes) { [ordered]@{ id = $r.id; n = $r.name; s = (Sparse $r.stats) } }
+$suffixes = foreach ($r in $db.randomSuffixes) { [ordered]@{ id = $r.id; n = $r.name; s = (Sparse (UStats $r)) } }
 
 $consumables = foreach ($c in $db.consumables) {
-  $o = [ordered]@{ id = $c.id; n = $c.name; ty = $c.type; s = (Sparse $c.stats) }
+  $o = [ordered]@{ id = $c.id; n = $c.name; ty = $c.type; s = (Sparse (UStats $c)) }
   if ($c.temporaryEnchant) {
     if ($c.temporaryEnchant.weaponDamage) { $o.wd = $c.temporaryEnchant.weaponDamage }
-    $ts = Sparse $c.temporaryEnchant.stats
+    $ts = Sparse (UStats $c.temporaryEnchant)
     if ($ts.Count -gt 0) { $o.s = $ts }
   }
   if ($c.itemEffects) { $o.fx = @($c.itemEffects | ForEach-Object { Effect $_ }) }

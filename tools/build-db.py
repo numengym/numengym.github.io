@@ -24,6 +24,11 @@ def sparse(arr):
         if v != 0: o[str(i)] = v
     return o
 
+def ustats(o):
+    # wowsims 6fdced6 holds enchant, random suffix and consumable stats as unitStats.stats
+    u = o.get('unitStats')
+    return u.get('stats') if T(u) else o.get('stats')
+
 def map_stats(obj):
     o = OD()
     if obj:
@@ -77,20 +82,20 @@ for it in db['items']:
 
 enchants = []
 for e in db['enchants']:
-    o = OD(id=e.get('effectId'), n=e.get('name'), s=sparse(e.get('stats')))
+    o = OD(id=e.get('effectId'), n=e.get('name'), s=sparse(ustats(e)))
     if e.get('weaponDamage'): o['wd'] = e['weaponDamage']
     if T(e.get('enchantEffects')): o['fx'] = [effect(x) for x in e['enchantEffects']]
     enchants.append(o)
 
-suffixes = [OD(id=r.get('id'), n=r.get('name'), s=sparse(r.get('stats'))) for r in db['randomSuffixes']]
+suffixes = [OD(id=r.get('id'), n=r.get('name'), s=sparse(ustats(r))) for r in db['randomSuffixes']]
 
 consumables = []
 for c in db['consumables']:
-    o = OD(id=c.get('id'), n=c.get('name'), ty=c.get('type'), s=sparse(c.get('stats')))
+    o = OD(id=c.get('id'), n=c.get('name'), ty=c.get('type'), s=sparse(ustats(c)))
     te = c.get('temporaryEnchant')
     if T(te):
         if te.get('weaponDamage'): o['wd'] = te['weaponDamage']
-        ts = sparse(te.get('stats'))
+        ts = sparse(ustats(te))
         if len(ts) > 0: o['s'] = ts
     if T(c.get('itemEffects')): o['fx'] = [effect(x) for x in c['itemEffects']]
     consumables.append(o)
