@@ -101,7 +101,7 @@ export class HunterFight extends CasterFight {
     if (target && this.own(target).hmEnd > this.t) rap += ABILITIES.huntersMark.rap;
     const r = this.racialActive();
     if (r && r.apMult) rap *= r.apMult;
-    return rap;
+    return target ? rap + this.beastAp() : rap;
   }
 
   // Ranged haste: the quiver, Rapid Fire, Quick Shots, haste from items and the racial. Casts take it too.
@@ -119,8 +119,9 @@ export class HunterFight extends CasterFight {
   ap() {
     return this.ownAp() + this.beastAp();
   }
-  // Wildstalker Armor 4 pieces: melee attack power against Beasts (A_MOD_MELEE_ATTACK_POWER_VERSUS), on the attack tables:
-  // the pet does not inherit it.
+  // Wildstalker Armor 4 pieces: melee and ranged attack power against Beasts (1301078: A_MOD_MELEE_ATTACK_POWER_VERSUS, and
+  // A_MOD_RANGED_ATTACK_POWER_VERSUS since build 71542, wowsims 0f81cfd), on the attack tables: the pet does not inherit it,
+  // so rap() adds it only against a target.
   beastAp() { return this.setCount('Wildstalker Armor') >= 4 && this.o.creature === 'beast' ? WILDSTALKER.beastAp : 0; }
   setCount(name) { return (this.c.sets || {})[name] || 0; }
   // Wildstalker Armor 2 pieces: +1% attack and casting speed (1300945).
