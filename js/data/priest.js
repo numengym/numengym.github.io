@@ -166,13 +166,19 @@ export const METER_NAMES = {};
 export const METER_ICONS = {};
 export const THREAT_NAMES = {};
 
-// The wowsims Shadow gear (ui/specs/priest/dps/gear_sets/default.gear.siml, PR 1224, b3bdadc): Spellweaver's Turban,
-// Robe of Winter Night, Headmaster's Charge, Weakness Analyzer and Eye of the Beast; no off-hand beside the staff.
+// The wowsims Phase 1 BiS Shadow gear (ui/specs/priest/dps/defaults.siml gear:, the default since wowsims 048dc29,
+// #1718, in place of the Spellweaver's Turban set, now its Pre-Raid BiS preset; the slugs resolved by
+// sim/siml/names.json): Crown of the Hollow Queen, Shockseed Amulet, Deepburn Mantle, Decayer's Drape, Robe of Withered
+// Boughs, Bracers of the Unmade King, Gloves of Distant Self, Belt of the Archmage, Leggings of Overwhelming Power,
+// Shriekstep Slippers, Warden's Signet of Brilliance (275982, 'brilliant_watchers_signet_ilvl65'), Signet of Darkhallow,
+// Weakness Analyzer, Prism of Duality, Soulrip Staff with Spellblasting (7662), Wand of Forgotten Wails; no off-hand
+// beside the staff. Enchanted as wowsims has them: Arcanum of Focus on head and legs, Spell Power on the neck, Mystic
+// Rugged Armor Kits on chest, hands and feet, Greater Spellpower bracers; the rest bare.
 export const GEAR = [
-  { id: 22267, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226955 }, { id: 272411 }, { id: 14136, enchant: 8492 },
-  { id: 13409, randomSuffix: 13062, enchant: 7665 }, { id: 14146, enchant: 8492 }, { id: 18405 },
-  { id: 10252, randomSuffix: 12761, enchant: 2544 }, { id: 10247, randomSuffix: 12761, enchant: 8492 }, { id: 12543 }, { id: 21563 },
-  { id: 272438 }, { id: 13968 }, { id: 13937, enchant: 7662 }, {}, { id: 13396 },
+  { id: 278615, enchant: 2544 }, { id: 278546, enchant: 8218 }, { id: 278946 }, { id: 278270 }, { id: 278236, enchant: 8492 },
+  { id: 280208, enchant: 7665 }, { id: 278971, enchant: 8492 }, { id: 18405 }, { id: 279495, enchant: 2544 },
+  { id: 278463, enchant: 8492 }, { id: 275982 }, { id: 278981 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 },
+  {}, { id: 278226 },
 ];
 
 // The build's consumables, raid buffs and debuffs.
