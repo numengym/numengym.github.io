@@ -483,12 +483,13 @@ export const SPECS = {
     classId: 'shaman',
     name: 'Enhancement', build: 'Enhancement',
     // A two-hander with Windfury Weapon: Stormstrike, Flame Shock kept up, Earth Shock, Lightning Bolt at five Maelstrom
-    // Weapon stacks, Fire Nova off Magma Totem, your own totems; the wowsims defaults (defaults.siml, 502b672), Dwarf:
-    // The Unstoppable Force in hand, the Manual Crowd Pummeler swapped in before the pull for its Haste, then the swap
-    // back to The Unstoppable Force for the rest of the fight (f4b05de).
+    // Weapon stacks, Fire Nova off Magma Totem, your own totems; the wowsims defaults (defaults.siml, 502b672), Dwarf,
+    // with Wyr'raendor, the Rotcleaver and five Spiritcaller pieces (1e89edc, #1701). The item swap set keeps the Manual
+    // Crowd Pummeler but is off, as wowsims' (1e89edc: 'MCP swap off'); turned on, the rotation swaps to it before the
+    // pull for its Haste and back after (f4b05de).
     loadout: {
       ...SHAMAN_LOADOUT, variant: 'enhancement', race: 'RaceDwarf', items: SHAMAN.ENH_GEAR, talentsString: SHAMAN.ENH_TALENTS,
-      enableItemSwap: true, itemSwap: SHAMAN.ENH_ITEM_SWAP,
+      enableItemSwap: false, itemSwap: SHAMAN.ENH_ITEM_SWAP,
       consumables: SHAMAN.ENH_CONSUMABLES, classOptions: { imbueMh: SHAMAN.ENH_IMBUE },
       buffs: SHAMAN.ENH_BUFFS, raidBuffs: SHAMAN.ENH_RAID_BUFFS, partyBuffs: {}, debuffs: SHAMAN.ENH_DEBUFFS,
     },
