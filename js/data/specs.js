@@ -501,7 +501,7 @@ export const SPECS = {
     name: 'Balance', build: 'Moonkin',
     // Moonkin: Moonfire and Insect Swarm kept up, Starfire on Eclipse charges, Wrath to build them, Innervate when low.
     // wowsims' defaults.siml (PR 1216, bb271a6): Windshaper Skyborne, Enchanting and Leatherworking, and a Major Mana
-    // Potion beside the Spellblasting Potion for the APL's potion choice; its Pre-BiS gear, enchanted (a6b8a65).
+    // Potion beside the Spellblasting Potion for the APL's potion choice; its Phase 1 BiS gear, enchanted (bdcd6ab, #1715).
     loadout: { ...DRUID_LOADOUT, race: 'RaceWindshaperSkyborne', items: DRUID.BALANCE_GEAR, consumables: { ...DRUID.CONSUMABLES, resourcePotId: 13444, extraIds: [8423] }, talentsString: DRUID.DEFAULT_TALENTS }, // Cerebral Cortex Compound since wowsims 4d00ca0
     apl: BALANCE_APL,
     bars: { main: ['wrath', 'starfire', 'moonfire', 'insectSwarm', 'hurricane'], stances: [], cds: ['innervate', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] },

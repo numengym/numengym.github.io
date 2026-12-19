@@ -159,17 +159,18 @@ export const GEAR = [
   { id: 21356 }, { id: 21355 }, { id: 21709 }, { id: 23031 }, { id: 19379 }, { id: 23046 }, { id: 21407 }, { id: 19366 }, { id: 23197 },
 ];
 
-// The wowsims Pre-BiS Balance gear (ui/specs/druid/balance/defaults.siml gear:, back as the default since wowsims a6b8a65,
-// #1251; the slugs resolved by sim/siml/names.json): six Feralheart pieces with the Sash, Orb of the Darkmoon, Arcanoweave
-// Cloak, Adventurer's Bracers of Magic (suffix 12734), Ironfeather Leggings, Channeler's Ring, Rune Band of Wizardry,
-// Weakness Analyzer, Eye of the Beast, Headmaster's Charge with Spellblasting (7662; wowsims 46c53a2, #1261, in place of
-// Tearfall Bracers of Magic, Hand of Edward the Odd and Therazane's Touch), Swarming Idol. Enchanted as wowsims has them: Arcanum of Focus on head and legs, Spell Power on the neck,
-// Mystic Rugged Armor Kits on chest and feet, Greater Spellpower bracers, Arcane Power gloves; shoulders, waist,
-// rings, trinkets and idol bare. (Restoration keeps GEAR.)
+// The wowsims Phase 1 BiS Balance gear (ui/specs/druid/balance/defaults.siml gear:, the default since wowsims bdcd6ab,
+// #1715, in place of the Pre-BiS Feralheart set, now its Pre-Raid BiS preset; the slugs resolved by
+// sim/siml/names.json): Starsong Circlet, King's Covenant, Deepburn Mantle, Decayer's Drape, Starshaper Vestments,
+// Bracers of the Unmade King, Songwood Grasps, Belt of the Archmage, Miststalker Leggings, Summitrider Footpads,
+// Warden's Signet of Brilliance (275982, 'brilliant_watchers_signet_ilvl65'), Signet of Darkhallow, Prism of Duality,
+// Weakness Analyzer, Soulrip Staff with Spellblasting (7662), Swarming Idol. Enchanted as wowsims has them: Arcanum of
+// Focus on head and legs, Spell Power on the neck, Mystic Rugged Armor Kits on chest and feet, Greater Spellpower
+// bracers, Arcane Power gloves; shoulders, back, waist, rings, trinkets and idol bare. (Restoration keeps GEAR.)
 export const BALANCE_GEAR = [
-  { id: 226773, enchant: 2544 }, { id: 19426, enchant: 8218 }, { id: 226778 }, { id: 272411 }, { id: 226776, enchant: 8492 },
-  { id: 10256, randomSuffix: 12734, enchant: 7665 }, { id: 226777, enchant: 7647 }, { id: 226772 }, { id: 252486, enchant: 2544 },
-  { id: 226774, enchant: 8492 }, { id: 272406 }, { id: 22339 }, { id: 272438 }, { id: 13968 }, { id: 13937, enchant: 7662 },
+  { id: 278457, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278270 }, { id: 278307, enchant: 8492 },
+  { id: 280208, enchant: 7665 }, { id: 278941, enchant: 7647 }, { id: 18405 }, { id: 278414, enchant: 2544 },
+  { id: 278274, enchant: 8492 }, { id: 275982 }, { id: 278981 }, { id: 278304 }, { id: 272438 }, { id: 278229, enchant: 7662 },
   {}, { id: 272430 },
 ];
 
