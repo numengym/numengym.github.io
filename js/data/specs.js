@@ -30,16 +30,16 @@ import * as FERAL from './feral.js';
 // (ui/specs/warrior/shared/presets.ts), which took Grace of Air Totem.
 const WARRIOR_LOADOUT = { ...DEFAULT_LOADOUT, raidBuffs: { ...DEFAULT_LOADOUT.raidBuffs, graceOfAirTotem: 1 } };
 
-// The wowsims Balanced Pre-BiS Protection set (ui/specs/warrior/protection/gear_sets/prebis_balanced.gear.json, wowsims
-// #1136, 0197c16): the Protection sim's default gear, built to take less damage at a small cost in threat, its defense
-// far below the 140 cap; dungeon, quest, crafted and vendor items, with Alterac Valley as the one PvP exception (The
-// Immovable Object, Don Julio's Band). Ironfoe and a shield, Royal Seal of Eldre'Thalas, Adaptive Combat Assistant. The
-// shield with Greater Stamina (1886) since wowsims cfb8408, for Excellent Stamina (7663), which phase 1 does not hold.
+// The wowsims BiS Balanced Protection set (ui/specs/warrior/protection/gear_sets/bis_balanced.gear.json, wowsims
+// 2ba0ebc, 9576f59): the Protection sim's default gear since then, all plate, from Hyjal Summit, the Barrow Deeps, Onyxia
+// and phase 1 PvP, ranked there on DPS against TMI on Onyxia; the Glory set, Shattering Star Girdle, Mortal King
+// Legguards, the Pre-BiS trinkets (Royal Seal of Eldre'Thalas, Adaptive Combat Assistant) and The Watchers' exalted ring.
+// Amalgamation Splitter with Crusader and the Premier High Warlord's Shield Wall with a Thorium Shield Spike.
 const PROT_GEAR = [
-  { id: 12640, enchant: 1503 }, { id: 275736, enchant: 904 }, { id: 226867 }, { id: 272415, enchant: 7667 },
-  { id: 226862, enchant: 1892 }, { id: 226865, enchant: 1886 }, { id: 226870, enchant: 8207 },
-  { id: 272403 }, { id: 13498, enchant: 1503 }, { id: 287033, enchant: 929 }, { id: 272408 }, { id: 19325 },
-  { id: 272437 }, { id: 18466 }, { id: 11684, enchant: 1900 }, { id: 19321, enchant: 1886 }, { id: 18323 },
+  { id: 280904, enchant: 1503 }, { id: 278475, enchant: 856 }, { id: 278297, enchant: 2486 }, { id: 278550, enchant: 7667 },
+  { id: 280902, enchant: 8719 }, { id: 278549, enchant: 1886 }, { id: 280899, enchant: 2563 },
+  { id: 278303 }, { id: 278486, enchant: 8719 }, { id: 280906, enchant: 8719 }, { id: 275981 }, { id: 278311 },
+  { id: 18466 }, { id: 272437 }, { id: 280207, enchant: 1900 }, { id: 272591, enchant: 1704 }, { id: 278666 },
 ];
 
 // The wowsims Pre-BiS Fury 2H set (no longer the preset since wowsims #1633; ui/specs/warrior/dps/gear_sets/prebis_fury_2h.gear.json, wowsims 6e1d3c6, f49c1c5,
@@ -292,19 +292,19 @@ export const SPECS = {
   prot: {
     classId: 'warrior',
     name: 'Protection', build: 'Protection',
-    // wowsims BalancedTalents (the Protection sim's default, #1136) and DefaultConsumables (ui/specs/warrior/protection/
-    // presets.ts; Dense Weightstone on the weapon as of wowsims 0197c16), with the trainer's
-    // potion slot on the Mighty Rage Potion. SAF-T Clever Dynamite (260814) as wowsims 55f90b9: it states no stun, so a
-    // level 63 boss does not shrug it off as it does the EZ-Thro Dark Bomb. The tank keeps Sunder Armor up itself, so
-    // no other warriors sunder.
+    // wowsims BalancedTalents and BiSConsumables (ui/specs/warrior/protection/presets.ts, the Protection sim's defaults
+    // since wowsims 2ba0ebc and 9576f59): Deflection 4, Vanguard and Improved Shield Wall in place of Deflection 5,
+    // Improved Bloodrage and Improved Thunder Clap. Flask of the Titans, Mongoose, Elixir of the Phalanx and Gift of
+    // Arthas, Rumsey Rum Black Label, the Jujus and R.O.I.D.S., an Elemental Sharpening Stone (it fits any melee weapon),
+    // with the trainer's potion slot on the Mighty Rage Potion. SAF-T Clever Dynamite (260814) as wowsims 55f90b9: it
+    // states no stun, so a level 63 boss does not shrug it off as it does the EZ-Thro Dark Bomb. Not modelled:
+    // Dragonbreath Chili, the healthstone and the defensive and offensive potions. The tank keeps Sunder Armor up itself,
+    // so no other warriors sunder.
     loadout: {
       ...WARRIOR_LOADOUT,
       items: PROT_GEAR,
-      talentsString: '05-05050005-150531120300001351',
-      // wowsims #1185 (8bae1a8): Mongoose, Gift of Arthas, Greater Fortitude and Greater Defense, Rumsey Rum, the Jujus, Bogling
-      // Root and R.O.I.D.S., on a Dense Weightstone (wowsims 69a2631). Not modelled: the Goblin Sapper Charge, Dragonbreath Chili (wowsims 5584c4b).
-      // Flask of Natural Precision since wowsims #1505 (e27a7c4).
-      consumables: { flaskId: 274275, foodId: 20452, elixirIds: [13452, 9088, 250335, 13445], extraIds: [17048, 12451, 12460, 5206, 8410], mhImbueId: 12643, ohImbueId: 0, resourcePotId: 13442, explosiveId: 260814 },
+      talentsString: '04-05050005-050530120301021351',
+      consumables: { flaskId: 13510, foodId: 20452, elixirIds: [13452, 250329, 9088], extraIds: [21151, 12451, 12460, 8410], mhImbueId: 18262, ohImbueId: 0, resourcePotId: 13442, explosiveId: 260814 },
       debuffs: { giftOfArthas: true, faerieFire: true, curseOfRecklessness: true },
       trainer: { sunderHelp: false, warriors: 1 },
     },
