@@ -67,6 +67,9 @@ const SELF_DAMAGE = new Set([16666, 27869]);
 // shared_utils.go procDamageSpell, OutcomeBaseSpellCrit, EV-0324: Holy Water 17291, Spore Burst 5100, Storm Shot
 // 1306765, Cloak of Fire's 18374, the Runes on the user). An on-use item's own spell (Linken's Boomerang, Shard of the
 // Fallen Star) keeps the table its school gives, which these item hits do not roll here.
+// The item proc damage over time with no defense type whose spell states Periodic Can Crit (Attr[8] 0x200, not Cannot
+// Crit; the db carries no attributes): Siphon Health 18652 (Barovian Family Sword). The others in the db never crit.
+const TICK_BASE_CRIT = new Set([18652]);
 const baseSpellCrit = (sp, key) => sp.dt == null && !/^(trinket\d|weapon)$/.test(key);
 const SCHOOL_OF_MASK = { 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane' }; // a spell's school (sc)
 // The target debuffs whose uptime the results show (trackDebuffs): the target field holding each one's end.
@@ -1143,13 +1146,16 @@ export class Unit {
           // A proc's damage over time on the target (Amalgamation Splitter's Split 1308463, 14 Shadow a second for 5 sec
           // at 2.25 ppm since wowsims #1641, c3941d0 / 29e0d94; Pyromancer's Baton's Ablaze 1320925): its duration over the effect's
           // period in ticks of the effect's damage (wowsims spelldata DotConfig). A new proc on a ticking one starts it
-          // over (Dot.Apply).
+          // over (Dot.Apply). One with no defense type lands with no hit roll, and its ticks crit at the class base
+          // spell crit alone, for 150%, only where the spell states Periodic Can Crit (TICK_BASE_CRIT; wowsims
+          // 284f7d3 / 7ae4b43, #1732, shared_utils.go NoDefenseTypeTickOutcome, OutcomeTickBaseSpellCrit, EV-0326).
           case 'A_PERIODIC_DAMAGE': {
             const target = this.target;
             if (!target || !(bp > 0) || !(durMs > 0)) break;
             const period = (e.p || 1000) / 1000;
             const ticks = Math.floor(durMs / 1000 / period + 1e-9);
             const front = FRONT_DAMAGE.has(fx.b) && this.geo.inFront[target.i] ? sp.fx[1].bp || 1 : 1;
+            const tickCrits = sp.dt == null && TICK_BASE_CRIT.has(fx.b);
             const own = this.own(target);
             const dots = own.procDots || (own.procDots = {});
             const id = {};
@@ -1157,8 +1163,9 @@ export class Unit {
             for (let i = 1; i <= ticks; i++) {
               this.schedule(this.t + i * period, () => {
                 if (dots[fx.b] !== id) return;
-                const dmg = bp * front * (sp.sc === 1 ? this.armorMult(target) * this.damageMult() : this.spellVulnMult(target));
-                this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
+                const crit = tickCrits && this.rng() < (this.cs.spellCrit || 0) / 100;
+                const dmg = (crit ? 1.5 : 1) * bp * front * (sp.sc === 1 ? this.armorMult(target) * this.damageMult() : this.spellVulnMult(target));
+                this.record('proc:' + fx.b, name, dmg, crit ? 'crit' : 'hit', target.i, icon);
               });
             }
             break;
