@@ -59,6 +59,15 @@ const GATHERING_FLAME = { id: 278970, still: 5, stats: { spellPower: 15, healing
 // whole, their damage included; dynamite and sapper charges hit it.
 const STUN_EXPLOSIVES = new Set([4064, 4065, 4066, 4067, 4068, 4069, 12421, 12543, 12562, 13808, 15239, 19769, 19784, 1269161,
   1269192, 1269216, 1269272, 1269278, 1269330, 1269334]);
+// The consumables whose damage lands on the user, beside the mana they give: Demonic Rune 16666 and Dark Rune 27869
+// (wowsims consumable_potion.go registerSpellDataConsumable, selfDamage).
+const SELF_DAMAGE = new Set([16666, 27869]);
+// A direct hit with no defense type (a db spell with no dt) rolls no hit table and crits at the class base spell crit
+// alone, for 200%: no gear, buff, talent or Intellect raises it (wowsims be6b284 / 875b7d8 / 6e927cc, #1728,
+// shared_utils.go procDamageSpell, OutcomeBaseSpellCrit, EV-0324: Holy Water 17291, Spore Burst 5100, Storm Shot
+// 1306765, Cloak of Fire's 18374, the Runes on the user). An on-use item's own spell (Linken's Boomerang, Shard of the
+// Fallen Star) keeps the table its school gives, which these item hits do not roll here.
+const baseSpellCrit = (sp, key) => sp.dt == null && !/^(trinket\d|weapon)$/.test(key);
 const SCHOOL_OF_MASK = { 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane' }; // a spell's school (sc)
 // The target debuffs whose uptime the results show (trackDebuffs): the target field holding each one's end.
 const TRACKED_DEBUFFS = [
@@ -1180,15 +1189,22 @@ export class Unit {
         const amount = bp * (1 + (this.rng() - 0.5) * (e.v || 0)) + (e.spc ? e.spc * this.procSpellPower(SCHOOL_OF_MASK[sp.sc]) * this.bonusRoll(e.v || 0) : 0);
         // An explosive is thrown at the target: it hits it, and the others within 10 yards of you (a caster stands
         // further off than the blast).
+        const crits = baseSpellCrit(sp, key);
+        const critRoll = () => crits && this.rng() < (this.cs.spellCrit || 0) / 100;
+        if (SELF_DAMAGE.has(fx.b)) {
+          this.takeDamage(critRoll() ? amount * 2 : amount, { school: SCHOOL_OF_MASK[sp.sc] || 'physical', name });
+          continue;
+        }
         const targets = key === 'explosive' ? this.targets.filter((t) => t.i === this.primary || this.geo.dist[t.i] <= 10) : [this.target];
         for (const target of targets) {
           if (key === 'explosive' && STUN_EXPLOSIVES.has(fx.b)) { this.record('proc:' + fx.b, name, 0, 'miss', target.i, icon); continue; }
-          let dmg = sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target);
+          const crit = critRoll();
+          let dmg = (crit ? 2 : 1) * (sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target));
           if (FATAL_WOUNDS.has(fx.b) && (this.o.execute || 'last20') !== 'never' && this.started
             && this.healthPct(target.i) <= (sp.fx[2].bp || 0) / 100) dmg *= 1 + (sp.fx[1].bp || 0) / 100;
           if (VERSUS_DAMAGE[fx.b] && VERSUS_DAMAGE[fx.b].includes(this.o.creature)) dmg *= sp.fx[1].bp || 1;
           if (FRONT_DAMAGE.has(fx.b) && this.geo.inFront[target.i]) dmg *= sp.fx[1].bp || 1;
-          this.record('proc:' + fx.b, name, dmg, 'hit', target.i, icon);
+          this.record('proc:' + fx.b, name, dmg, crit ? 'crit' : 'hit', target.i, icon);
         }
       } else if (e.t === 'E_ENERGIZE') {
         this.energize(e.m || 0, bp * (1 + (this.rng() - 0.5) * (e.v || 0)), name);
