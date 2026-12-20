@@ -34,8 +34,9 @@ const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
 // (Abysswalker Greathammer 280206, 1.5 procs per minute since wowsims 72f9978, EV-0286) 3 times against Undead and
 // Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead, its Plants having no creature
-// type here; Skyshatter 1307696 (Secare'alas 278461, 2.9 a minute since wowsims #1641) 3 times against Dragonkin, as
-// wowsims counts no Winged. Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
+// type here; Skyshatter 1307696 (Secare'alas 278461, 2.9 a minute since wowsims #1641) 3 times against Dragonkin and the
+// Winged family (wowsims 68c379a / 93fef72, EV-0323: Winged gives no mob type, and no encounter here is Winged, so
+// Dragonkin alone). Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
 // Dark in game (EV-0286, wowsims a84328d). The creature is opts.creature.
 const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
 // Proc damage that deals its second effect's factor when you stand in front of the target (wowsims
