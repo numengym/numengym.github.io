@@ -250,6 +250,7 @@ export const RAID_FROST_GEAR = [
 // Tide Totem. No Innervate either, as wowsims since d05f049.
 export const CONSUMABLES = {
   flaskId: 13512, elixirIds: [13454, 250348, 250341, 250329], foodId: 13933, mhImbueId: 20750, resourcePotId: 13444, // Greater Mageblood, Elixir of the Phalanx, Lobster Stew and Wizard Oil since wowsims 57873e2
+  extraIds: [277493], // Scroll of Cat Familiar (+12 Intellect) since wowsims #1739 (9617514)
 };
 // The Frost builds take Scroll of Imbue Greater Frost (277501) on their staff (wowsims cba3250: Frost Incin and Frost
 // Med, mhWeaponImbueId ScrollOfImbueGreaterFrost).

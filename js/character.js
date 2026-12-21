@@ -73,6 +73,10 @@ function addStats(acc, sparse, scale = 1) {
 const ELIXIR_TYPE = 11;
 const SCROLL_TYPE = 4;
 const COUNTS_WITH_ELIXIRS = new Set([5206, 12451, 12460]);
+// Scrolls whose stats count outside the elixirs' and the raid buffs that overwrite those: Scroll of Cat Familiar 277493,
+// whose Intellect stacks with Elixir of Intellect and Arcane Intellect (wowsims #1739 9617514/842c2c9, EV-0329:
+// overrides.go ScrollsStackWithElixirs, db.json stacks_with_elixirs, consumable_stats.go countsWithElixirs).
+const STACKS_WITH_ELIXIRS = new Set([277493]);
 
 // Percentage effects a consumable's spell grants that the wowsims stats list does not carry.
 function spellPercentExtras(spellId, out) {
@@ -288,7 +292,7 @@ export function computeSheet(loadout, opts = {}) {
   for (const id of consIds) {
     const c = consumablesById.get(id);
     if (!c) { notes.push(`Consumable ${id} is not in the database.`); continue; }
-    if (c.ty === ELIXIR_TYPE || c.ty === SCROLL_TYPE || COUNTS_WITH_ELIXIRS.has(id)) bestOf(elixirBest, c.s);
+    if (c.ty === ELIXIR_TYPE || (c.ty === SCROLL_TYPE && !STACKS_WITH_ELIXIRS.has(id)) || COUNTS_WITH_ELIXIRS.has(id)) bestOf(elixirBest, c.s);
     else addStats(s, c.s);
     if (NATURAL_FLASKS.has(id)) {
       naturalFlaskBonus(c, pct, zone.flaskBonus);
