@@ -225,7 +225,9 @@ export const FROST_GEAR = [
 // wowsims f0e2e50 (#1689): every set takes Signet of Darkhallow (278981) for ring 272406; Fire takes Arcane's 278270,
 // 278520 and Soulrip Staff (278229) with Warden's Signet of Brilliance (275982); Frost takes Shockseed Amulet (278546),
 // Cloak of Wild Majesty (280205), Arcane's bracers 280208, Belt of the Archmage (18405), both rings 275982 and 278981,
-// and Key to the Kingdom (228166, Enchant Staff 7662).
+// and Key to the Kingdom (228166, Enchant Staff 7662). Fire since wowsims 88ddeb4 (#1756): Deepburn Mantle (278946),
+// Robe of the Archmage (14152), Gloves of Distant Self (278971), Wildweave Pants (278389) and Band of the Bound Wyrm
+// (278395) for the Manaflare shoulders, robe, gloves and pants and Warden's Signet of Brilliance.
 export const RAID_GEAR = [
   { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 1893 },
   { id: 280208, enchant: 7665 }, { id: 280451, enchant: 7647 }, { id: 18405 }, { id: 278520, enchant: 2544 },
@@ -233,9 +235,9 @@ export const RAID_GEAR = [
   { id: 278226 },
 ];
 export const RAID_FIRE_GEAR = [
-  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 8492 },
-  { id: 279047, enchant: 7665 }, { id: 280451, enchant: 8492 }, { id: 18405 }, { id: 278520, enchant: 2544 },
-  { id: 280452, enchant: 8492 }, { id: 278981 }, { id: 275982 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
+  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278270 }, { id: 14152, enchant: 8492 },
+  { id: 279047, enchant: 7665 }, { id: 278971, enchant: 8492 }, { id: 18405 }, { id: 278389, enchant: 2544 },
+  { id: 280452, enchant: 8492 }, { id: 278981 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
   { id: 278226 },
 ];
 export const RAID_FROST_GEAR = [
