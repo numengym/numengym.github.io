@@ -133,6 +133,7 @@ export const ABILITIES = {
   potion: { name: 'Resource Potion', icon: 'inv_potion_76', key: '9', cost: 0, item: 'potion' },
   offensivePotion: { name: 'Offensive Potion', icon: 'inv_potion_41', key: '', cost: 0, item: 'offensivePotion' },
   defensivePotion: { name: 'Defensive Potion', icon: 'inv_potion_69', key: '', cost: 0, item: 'defensivePotion' },
+  explosive: { name: 'Explosive', icon: 'spell_fire_selfdestruct', key: '', cost: 0, item: 'explosive' },
   racial: { name: 'Racial', icon: 'inv_misc_questionmark', key: 'B', cost: 0, racial: true },
   // 5019: the wand's Shoot (classes/caster.js), off the global cooldown. APPROX: in Arcane; wowsims takes the wand's own school.
   wand: { name: 'Shoot', spellId: 5019, icon: 'ability_shootwand', key: '', cost: 0, school: 'arcane', range: 30, speed: 20, wand: true },
@@ -161,7 +162,7 @@ export const REVELATION = {
 
 export const ACTION_BAR = [
   ['frostbolt', 'fireball', 'frostfireBolt', 'arcaneBlast', 'arcaneMissiles', 'arcaneWrath', 'scorch', 'fireBlast', 'pyroblast', 'coneOfCold', 'iceLance', 'arcaneExplosion', 'blastWave', 'blizzard', 'flamestrike', 'frostNova'],
-  ['arcanePower', 'presenceOfMind', 'combustion', 'coldSnap', 'iceBarrier', 'evocation', 'mageArmor', 'manaGem', 'blink', 'iceBlock', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'wand'],
+  ['arcanePower', 'presenceOfMind', 'combustion', 'coldSnap', 'iceBarrier', 'evocation', 'mageArmor', 'manaGem', 'blink', 'iceBlock', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'explosive', 'wand'],
 ];
 export const ALL_ACTIONS = ACTION_BAR.flat();
 
@@ -253,6 +254,7 @@ export const RAID_FROST_GEAR = [
 export const CONSUMABLES = {
   flaskId: 13512, elixirIds: [13454, 250348, 250341, 250329], foodId: 13933, mhImbueId: 20750, resourcePotId: 13444, // Greater Mageblood, Elixir of the Phalanx, Lobster Stew and Wizard Oil since wowsims 57873e2
   extraIds: [277493], // Scroll of Cat Familiar (+12 Intellect) since wowsims #1739 (9617514)
+  explosiveId: 277499, // Scroll of Greater Cryoblast (1302309: 400 Frost damage ±15%, 1 min) since wowsims 53fcc26 (#1758)
 };
 // The Frost builds take Scroll of Imbue Greater Frost (277501) on their staff (wowsims cba3250: Frost Incin and Frost
 // Med, mhWeaponImbueId ScrollOfImbueGreaterFrost).
@@ -277,9 +279,9 @@ export const BUILT_IN_BUILDS = [
   // both on the Fire APL.
   { id: 'fire-skyborne-lt180', name: 'Fire Skyborne LT 180 (wowsims preset)', talents: '0502052011001-54500001230133031-003', playable: true, spec: 'fire', allSpecs: true },
   { id: 'fire-skyborne-gt180', name: 'Fire Skyborne GT 180 (wowsims preset)', talents: '0502052001002-54500001230133031-003', playable: true, spec: 'fire', allSpecs: true },
-  // Frost's two presets of 31 October (wowsims 859cc0a): Frost Incin (5 in Fire's Incineration) and Frost Med (Arcane
-  // Meditation), both on the Frost APL.
-  { id: 'frost-incin', name: 'Frost Incin (wowsims preset)', talents: '203205-5-053500011121331251', playable: true, spec: 'frost', allSpecs: true },
+  // Frost's two presets of 31 October (wowsims 859cc0a): Frost Incin (Fire's Incineration; 3 points with 3 in Frost
+  // Channeling since wowsims 53fcc26, #1758) and Frost Med (Arcane Meditation), both on the Frost APL.
+  { id: 'frost-incin', name: 'Frost Incin (wowsims preset)', talents: '203205-3-053500031121331251', playable: true, spec: 'frost', allSpecs: true },
   { id: 'frost-med', name: 'Frost Med (wowsims preset)', talents: '2032250100003--053500001121331251', playable: true, spec: 'frost', allSpecs: true },
 ];
 
@@ -340,7 +342,7 @@ export const SPELLBOOK_TABS = [
   { name: 'General', spells: [
     { id: 'racial', name: 'Racial', icon: 'inv_misc_questionmark' }, { id: 'trinket1', name: 'Trinket 1', icon: 'inv_misc_questionmark' },
     { id: 'trinket2', name: 'Trinket 2', icon: 'inv_misc_questionmark' }, { id: 'weapon', name: 'Weapon', icon: 'inv_misc_questionmark' }, { id: 'swapWeapons', name: 'Swap Weapons', icon: 'inv_sword_27' }, { id: 'potion', name: 'Resource Potion', icon: 'inv_potion_76' }, { id: 'offensivePotion', name: 'Offensive Potion', icon: 'inv_potion_41' },
-    { id: 'defensivePotion', name: 'Defensive Potion', icon: 'inv_potion_69' },
+    { id: 'defensivePotion', name: 'Defensive Potion', icon: 'inv_potion_69' }, { id: 'explosive', name: 'Explosive', icon: 'spell_fire_selfdestruct' },
     { id: 'manaGem', name: 'Mana Ruby', icon: 'inv_misc_gem_ruby_01' }, { id: 'wand', name: 'Shoot', spellId: 5019, icon: 'ability_shootwand' },
   ] },
   { name: 'Arcane', spells: [

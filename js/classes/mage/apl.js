@@ -59,11 +59,11 @@ export const MAGE_APL_HOOKS = {
     }
     return null;
   },
-  // wowsims' mage major cooldowns: the damage ones when ready, the mana gem and potion when they fit under your
-  // maximum mana, Evocation below 10% mana.
+  // wowsims' mage major cooldowns: the damage ones and the explosive (Scroll of Greater Cryoblast since wowsims 53fcc26)
+  // when ready, the mana gem and potion when they fit under your maximum mana, Evocation below 10% mana.
   autocast(ev) {
     const f = ev.f;
-    const out = ['arcanePower', 'combustion', 'presenceOfMind', 'racial'];
+    const out = ['arcanePower', 'combustion', 'presenceOfMind', 'racial', 'explosive'];
     if (ev.st.mana + 1200 <= f.maxMana) out.push('manaGem');
     if (ev.st.mana + 2250 <= f.maxMana) out.push('potion');
     if (ev.st.mana < 0.1 * f.maxMana) out.push('evocation');

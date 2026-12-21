@@ -145,7 +145,7 @@ const PALADIN_LOADOUT = {
   trainer: { sunderHelp: false, warriors: 2 },
 };
 const PALADIN_BARS = (main, cds) => ({ main, stances: [], cds: [...cds, 'racial', 'trinket1', 'trinket2', 'weapon', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'], auras: [...PALADIN.PALADIN_AURAS] });
-const MAGE_BARS = (main) => ({ main, stances: [], cds: ['arcanePower', 'presenceOfMind', 'combustion', 'coldSnap', 'iceBarrier', 'evocation', 'mageArmor', 'manaGem', 'blink', 'iceBlock', 'frostNova', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion'] });
+const MAGE_BARS = (main) => ({ main, stances: [], cds: ['arcanePower', 'presenceOfMind', 'combustion', 'coldSnap', 'iceBarrier', 'evocation', 'mageArmor', 'manaGem', 'blink', 'iceBlock', 'frostNova', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'explosive'] });
 // The priest: wowsims' Shadow defaults (ui/specs/priest/dps/defaults.siml, PR 1224), Human as there; its Phase 1 BiS
 // gear since 048dc29 (#1718).
 const PRIEST_LOADOUT = {
@@ -370,7 +370,7 @@ export const SPECS = {
     // Frost (the wowsims Frost Incin preset): Frostbolt, Cone of Cold on five Winter's Chill with Cold Snap, Ice Lance
     // after a Frostbolt on the last Fingers of Frost charge, Ice Barrier before Frigid Power drops.
     // The wowsims Frost builds' own gear (a staff, Minor Haste gloves) since wowsims 96b6a47: the Raid Frost set since f098315.
-    loadout: { ...MAGE_LOADOUT, items: MAGE.RAID_FROST_GEAR, consumables: MAGE.FROST_CONSUMABLES, talentsString: '203205-5-053500011121331251' },
+    loadout: { ...MAGE_LOADOUT, items: MAGE.RAID_FROST_GEAR, consumables: MAGE.FROST_CONSUMABLES, talentsString: '203205-3-053500031121331251' },
     apl: FROST_APL,
     bars: MAGE_BARS(['frostbolt', 'iceLance', 'coneOfCold', 'arcaneBlast', 'arcaneMissiles', 'fireBlast', 'scorch', 'blizzard']),
   },
