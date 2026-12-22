@@ -12,6 +12,7 @@
 // the class's apl hooks (js/classes/<class>/apl.js).
 import { DB } from './data/db.js';
 import { classOf } from './classes/index.js';
+import { inAreaNamed } from './conditions.js';
 
 // Use effects that buff no stat, so castAllStatBuffCooldowns leaves them (wowsims 8d89991: Blackhand's Breadth's
 // A_MOD_CRIT_CHANCE_FOR_CASTER mark, a DPS cooldown only autocastOtherCooldowns casts; Smolderweb's Eye's dispel).
@@ -306,6 +307,8 @@ class Evaluation {
       case 'spellIsHitCapped': { const id = this.resolve(a.spellId); const ab = id && this.A[id]; return ab && f.hitChance && f.hitChance(ab.school, ab) >= 1 - 1e-9 ? 1 : 0; }
       // The boss's creature type (js/data/creatures.js); a training dummy has none. Fury's and Arms' Spearing Strike lines read it.
       case 'targetIsMobType': return f.o.creature && String(a.mobType).replace('MobType', '').toLowerCase() === f.o.creature ? 1 : 0;
+      // The fight's areas, the time of day, the season and the water among them (js/conditions.js).
+      case 'encounterInArea': return f.cond && inAreaNamed(f.cond, a.areaType) ? 1 : 0;
       case 'auraDuration': return 0;
       // wowsims looks again the instant a cast completes, while the spell still counts as being cast; the bots look a step
       // later, so a cast that just ended (within that step) still counts.
@@ -654,8 +657,16 @@ function prepullSpell(ev, a, channel) {
 export function runPrepull(f, apl, opts = {}) {
   apl = apl || hooksOf(f).defaultApl;
   const at = (p) => constValue(p.doAtValue && p.doAtValue.const ? p.doAtValue.const.val : 0);
+  // The fight's clock stands still before the pull, so the shared 1 s stance cooldown is counted on the actions' own
+  // times: Protection's Battle Stance at -4 s and Defensive Stance at -1 s are both cast, as in wowsims.
+  let clock = null;
+  const passTo = (time) => {
+    if (clock != null && f.cds && f.cds.stance) f.cds.stance -= Math.max(0, time - clock);
+    clock = time;
+  };
   for (const p of [...(apl.prepullActions || [])].sort((a, b) => at(a) - at(b))) {
     if (f.started) break;
+    passTo(at(p));
     const ev = new Evaluation(f, apl, opts); // fresh, so conditions see the stance after an earlier swap
     const a = p.action || {};
     if (a.condition && !ev.truthy(a.condition)) continue; // (Searing Totem on one target, Magma Totem on more)
@@ -677,6 +688,7 @@ export function runPrepull(f, apl, opts = {}) {
     if (f.resolvePrepull) f.resolvePrepull(id);
     else f.press(id);
   }
+  if (!f.started && clock != null && clock < 0) passTo(0);
 }
 
 // Returns { next, now, why, at }: why maps an action id to the APL trail that picked it; at is when the next

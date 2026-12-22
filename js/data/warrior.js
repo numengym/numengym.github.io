@@ -47,7 +47,8 @@ export const BASE = { str: 120, agi: 80, sta: 110, ap: 160, health: 1689 };
 // Racials (sim/core/racials.go). `active` is the racial on the action bar; the rest are passives.
 export const RACIALS = {
   RaceOrc: { active: { name: 'Blood Fury', spellId: 20572, icon: 'racial_orc_berserkerstrength', cd: 120, duration: 15, apMult: 1.1 } },
-  RaceTroll: { active: { name: 'Berserking', spellId: 20554, icon: 'racial_troll_berserk', cd: 180, duration: 15, hasteMult: 1.1 } },
+  // versus: 5% more damage to a creature type (Beast Slaying 20557; wowsims racials.go applyDamageVersus).
+  RaceTroll: { versus: { creature: 'beast', damageMult: 1.05 }, active: { name: 'Berserking', spellId: 20554, icon: 'racial_troll_berserk', cd: 180, duration: 15, hasteMult: 1.1 } },
   RaceNightElf: { active: { name: "Elune's Light", spellId: 1259799, icon: 'spell_nature_moonglow', cd: 180, duration: 15, critPct: 10 } },
   // Eureka! 1259813: the warrior row's class masks reach these abilities' cost and direct damage.
   RaceGnome: {
@@ -56,14 +57,14 @@ export const RACIALS = {
     maxRageMult: 1.05, // Expansive Mind
   },
   RaceHuman: { critPct: 1, spiMult: 0.1 },  // Ruthless; The Human Spirit (+10% Spirit)
-  RaceDwarf: { hitPct: 1 },   // Artisan's Precision
+  RaceDwarf: { hitPct: 1, versus: { creature: 'beast', damageMult: 1.05 } },   // Artisan's Precision, Big Game Hunter
   // Will of the Forsaken (7744, classic: not in wowsims): 5 sec immune to fear, usable while feared to break it; 2 min.
   RaceUndead: {
     touchOfTheGrave: { chance: 0.2, casterChance: 0.3, icd: 15, healthPct: 0.04 }, // 1260189 / 1260201 (0.3 for the casting classes) and 1260198: 4% of max health since build 71346 (5% before, wowsims 2fb1c66)
     active: { name: 'Will of the Forsaken', spellId: 7744, icon: 'spell_shadow_raisedead', cd: 120, duration: 5, fearImmune: true },
   },
-  RaceHighOrderSkyborne: { attackSpeedMult: 1.02 },  // Wind Blessed
-  RaceWindshaperSkyborne: { attackSpeedMult: 1.02 },
+  RaceHighOrderSkyborne: { attackSpeedMult: 1.02, versus: { creature: 'elemental', damageMult: 1.05 } },  // Wind Blessed, Elemental Insight
+  RaceWindshaperSkyborne: { attackSpeedMult: 1.02, versus: { creature: 'elemental', damageMult: 1.05 } },
 };
 
 // Distances in yards (sim/core MaxMeleeRange; Whirlwind 1680 RadiusMax 8).
@@ -174,9 +175,10 @@ export const TALENT = {
   twohandedWeaponSpecialization: { dmgPerRank: 0.02 }, // 2/4/6% (Wowhead's talent calculator)
   weaponmaster: { critPerRank: 1, armorIgnorePerRank: 0.03, extraAttackPerRank: 0.01 }, // 1290261: 5% / 15% / 5% at 5/5
   bloodthrill: { chancePerRank: 0.1 },                // 10/20% (Wowhead's talent calculator); swings on a target with Rend open Overpower
-  // 12834 / bleed 412609 (12 s, 3 s ticks). APPROX share: 20% of the average main-hand hit per crit at 3/3,
-  // worked back from the wowsims sim's Deep Wounds damage per crit (the rank curve is in wowsims spelldata).
-  deepWounds: { sharePerRank: 0.2 / 3, duration: 12, tick: 3 },
+  // 12834 / bleed 412609 (12 s, 3 s ticks).
+  // 12834: 20/40/60% of the critting weapon's average damage over the whole bleed (wowsims spells_auto_gen.go talent curve;
+  // logs: 17 a tick from an average of 114.5 at 3/3, EV-0139).
+  deepWounds: { sharePerRank: 0.2, duration: 12, tick: 3 },
   impale: { critBonusPerRank: 0.1 },                 // 16493
   angerManagement: { rage: 1, every: 3 },            // 12296
   boomingVoice: { shoutCostPerRank: 0.05 },          // 12321: -25% shout cost at 5/5

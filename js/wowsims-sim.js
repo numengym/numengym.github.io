@@ -5,6 +5,7 @@
 // wowsims db.json, as the wowsims site does.
 import { toWowsimsExport } from './wowsims.js';
 import { classOf } from './classes/index.js';
+import { simConditions } from './conditions.js';
 
 const WS = 'https://www.wowsims.com/forever/';
 
@@ -161,7 +162,10 @@ function healingModel(db, fight) {
 function requestOf(db, root, player, fight, zoneId, iterations, seed, skipped) {
   // The wowsims "Raid Target" (level 63 boss, 3731 armor), once per target; in a tank fight they attack player 0.
   const preset = (db.encounters.find((e) => e.path === 'Default/Raid Target') || db.encounters[0]).targets[0].target;
-  const targets = Array.from({ length: fight.targets || 1 }, (_, i) => ({ ...preset, name: i ? `${preset.name} ${i + 1}` : preset.name, ...(fight.tank ? { tankIndex: 0 } : {}) }));
+  // Where the fight is and what the targets are (js/conditions.js): its zone, areas, time, season and water, and each
+  // target's creature type and family. Without them, the zone alone.
+  const conditions = fight.conditions ? simConditions(fight.conditions) : { encounter: { zoneId: zoneId || 0 }, target: {} };
+  const targets = Array.from({ length: fight.targets || 1 }, (_, i) => ({ ...preset, name: i ? `${preset.name} ${i + 1}` : preset.name, ...conditions.target, ...(fight.tank ? { tankIndex: 0 } : {}) }));
   // wowsims' raid Sunder Armor is up all fight. When other warriors only help stack it at the pull, you keep it
   // up yourself in the trainer, so the sim does its own Sunders too (its APL stacks and refreshes them).
   const debuffs = { ...(root.debuffs || {}) };
@@ -182,7 +186,7 @@ function requestOf(db, root, player, fight, zoneId, iterations, seed, skipped) {
         ...(fight.tank ? { tanks: [{ type: 'Player', index: 0 }] } : {}),
       },
       encounter: {
-        duration: fight.duration, durationVariation: 0, zoneId: zoneId || 0, targets,
+        duration: fight.duration, durationVariation: 0, ...conditions.encounter, targets,
         executeProportion20: fight.execute === 'always' ? 1 : fight.execute === 'never' ? 0 : 0.2,
         // The 35% phase (a warlock's Decimation) on the same clock as the trainer's health.
         executeProportion35: fight.execute === 'always' ? 1 : fight.execute === 'never' ? 0 : 0.35,

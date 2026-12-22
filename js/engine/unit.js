@@ -12,6 +12,7 @@ import { CLASS_STATS } from '../data/class-stats.js';
 import { POTION_ACTIONS } from '../data/potion-classes.js';
 import { THREAT_TALENTS } from '../data/threat-talents.js';
 import { Encounter, SUNDER, raidOf } from './target.js';
+import { areaMult, maskMatches, versusMult, worksOnTarget } from '../conditions.js';
 
 // A party item's buff spell and the party buff (js/data/buffs.js) of its wowsims category (items_party.go).
 const PARTY_BUFF_OF_SPELL = { 18264: 'headmastersCharge' };
@@ -31,14 +32,12 @@ const PROC_DURATION_EXTRA = { 16551: 0.01 };
 // since 6278f41).
 const FATAL_WOUNDS = new Set([10373, 18206, 16549, 1300185, 1305394, 18107]);
 // Proc damage spells that deal their second effect's factor against the creature types their tooltip names (wowsims
-// tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against): Light in the Dark
+// tools/database/overrides/spell_overrides.go VersusBonuses, core/versus.go VersusBonus.Against), every one of them in
+// js/data/conditions-data.js SPELL_VERSUS against the fight's creature (js/conditions.js versusMult): Light in the Dark
 // (Abysswalker Greathammer 280206, 1.5 procs per minute since wowsims 72f9978, EV-0286) 3 times against Undead and
-// Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead, its Plants having no creature
-// type here; Skyshatter 1307696 (Secare'alas 278461, 2.9 a minute since wowsims #1641) 3 times against Dragonkin and the
-// Winged family (wowsims 68c379a / 93fef72, EV-0323: Winged gives no mob type, and no encounter here is Winged, so
-// Dragonkin alone). Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
-// Dark in game (EV-0286, wowsims a84328d). The creature is opts.creature.
-const VERSUS_DAMAGE = { 1307940: ['undead', 'demon'], 1306622: ['undead'], 1307696: ['dragonkin'] };
+// Demons; Rotcleaver 1306622 (Wyr'raendor 278217, 2 a minute) 3 times against Undead and Plants; Skyshatter 1307696 (Secare'alas 278461, 2.9 a minute since wowsims #1641) 3 times against Dragonkin and the
+// Winged family (wowsims 68c379a / 93fef72, EV-0323: Winged gives no mob type). Those two proc since wowsims 72f9978 (weapon_procs.go, EV-0293). Logs confirm the threefold Light in the
+// Dark in game (EV-0286, wowsims a84328d).
 // Proc damage that deals its second effect's factor when you stand in front of the target (wowsims
 // items_weapons.go fromTheFront, DamageProcExtras, by the player's InFrontOfTarget): Toofbreaker 286430's Toofbreak
 // 1320269 twice, Amalgamation Splitter 280207's Split 1308463 3 times (EV-0299, 29e0d94).
@@ -120,6 +119,9 @@ export function attackTable(skillBonus) {
   };
 }
 
+// The auras that give a stat against one creature type (their misc value: conditions.js maskMatches).
+const VERSUS_AURAS = { A_MOD_MELEE_ATTACK_POWER_VERSUS: 'ap', A_MOD_RANGED_ATTACK_POWER_VERSUS: 'rap', A_MOD_FLAT_SPELL_DAMAGE_VERSUS: 'spellPower' };
+
 // Stats an item effect states (wowsims Stat enum) as the engine's temporary stat names.
 function statsFromEnum(sparse) {
   const out = {};
@@ -165,6 +167,8 @@ export class Unit {
     this.cause = null;
     this.via = null;
     this.o = opts;
+    // Where the fight is and what the target is (js/conditions.js); a fight started without them has a creature at most.
+    this.cond = opts.conditions || { areas: [], creature: opts.creature || null, family: null };
     this.rng = rng;
     this.uid = nextUid++;
     this.enc = encounter || new Encounter({ targets: opts.targets, raid: raidOf(sheet), rng });
@@ -405,7 +409,7 @@ export class Unit {
   }
 
   damageMult() {
-    let m = 1 + this.tempStats().dmgPct / 100;
+    let m = (1 + this.tempStats().dmgPct / 100) * (this.c.versusDamageMult || 1);
     return this.applyDamageBonus(m);
   }
 
@@ -1080,7 +1084,16 @@ export class Unit {
     const sp = DB.spells[fx.b];
     const name = label || (sp && sp.n);
     const durMs = fx.d > 0 ? fx.d : sp && sp.d > 0 ? sp.d : 0;
-    const duration = parentEnd != null ? parentEnd - this.t : durMs / 1000 + (PROC_DURATION_EXTRA[fx.b] || 0);
+    // Some effects are stronger, or last longer, in an area (Second Wind twice in Mountainous ones: conditions.js).
+    const area = areaMult(this.cond, fx.b);
+    const duration = parentEnd != null ? parentEnd - this.t : (durMs / 1000 + (PROC_DURATION_EXTRA[fx.b] || 0)) * area.duration;
+    // Attack power and spell damage a buff gives against one creature type, which its row states in auras of their own
+    // (Potion of Beast Slaying, Argent Avenger, Draconic Infused Emblem's other half).
+    const versusStats = {};
+    for (const e of (sp && sp.fx) || []) {
+      const stat = VERSUS_AURAS[e.a];
+      if (stat && maskMatches(this.cond, e.m)) versusStats[stat] = (versusStats[stat] || 0) + (e.bp || 0);
+    }
 
     if (fx.s && Object.keys(fx.s).length) {
       const stats = statsFromEnum(fx.s);
@@ -1100,12 +1113,14 @@ export class Unit {
           if (e.t === 'E_APPLY_AURA' && e.a === 'A_MOD_REGEN_DURING_COMBAT' && e.bp > 0) stats.regenInCombat = (stats.regenInCombat || 0) + e.bp / 100;
         }
       }
+      for (const [k, v] of Object.entries(versusStats)) stats[k] = (stats[k] || 0) + v;
+      if (area.amount !== 1) for (const k of Object.keys(stats)) stats[k] *= area.amount;
       this.setAura(key, duration, 0, { stats, name, icon, maxStacks: fx.max });
       return;
     }
     if (!sp) return;
 
-    const stats = {};
+    const stats = { ...versusStats };
     let damageDone = false;
     for (const e of sp.fx) {
       const bp = e.bp || 0;
@@ -1210,7 +1225,8 @@ export class Unit {
           let dmg = (crit ? 2 : 1) * (sp.sc === 1 ? amount * this.armorMult(target) * this.damageMult() : amount * this.spellVulnMult(target));
           if (FATAL_WOUNDS.has(fx.b) && (this.o.execute || 'last20') !== 'never' && this.started
             && this.healthPct(target.i) <= (sp.fx[2].bp || 0) / 100) dmg *= 1 + (sp.fx[1].bp || 0) / 100;
-          if (VERSUS_DAMAGE[fx.b] && VERSUS_DAMAGE[fx.b].includes(this.o.creature)) dmg *= sp.fx[1].bp || 1;
+          dmg *= versusMult(this.cond, fx.b);
+          if (sp.sc !== 1) dmg *= this.c.versusDamageMult || 1; // a physical hit has it in damageMult
           if (FRONT_DAMAGE.has(fx.b) && this.geo.inFront[target.i]) dmg *= sp.fx[1].bp || 1;
           this.record('proc:' + fx.b, name, dmg, crit ? 'crit' : 'hit', target.i, icon);
         }
@@ -1270,7 +1286,9 @@ export class Unit {
       if (p.spellHit) return; // a landed spell's, the caster fight's (caster.js rollSpellHitProcs)
       if (noWeaponProcs && p.weapon) return;
       if (strikeOnly && !p.weapon) return;
-      if (p.versus && this.o.creature !== p.versus) return; // Demonslaying: demons alone (character.js VERSUS)
+      // A spell that works on some creature types alone rolls on them alone (wowsims 6d68519 / e4b24c9 shared_utils.go
+      // TargetCreatureTypes): Demonslaying's Smite Demon 13907 on demons (EV-0277). A training dummy is none of them.
+      if (!worksOnTarget(this.cond, p.fx.b)) return;
       if (p.icd && (this.procIcd[i] || 0) > this.t) return;
       const sp = DB.spells[p.fx.b];
       if (extra && sp && sp.fx.some((e) => e.t === 'E_ADD_EXTRA_ATTACKS')) return;

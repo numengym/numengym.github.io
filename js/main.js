@@ -21,7 +21,9 @@ import { MoveDrill } from './drills.js';
 import { GroupPlay, unitOf } from './group-play.js';
 import { RAID_COOLDOWNS } from './data/raid-cooldowns.js';
 import { TANK_SPECS, TankBot } from './tank-bot.js';
-import { CREATURE_TYPES } from './data/creatures.js';
+import { CREATURE_NAMES } from './data/creatures.js';
+import { CONDITION_DEFAULTS, conditionsOfExport, DAY_TIMES, FAMILIES, fightConditions, MOB_TYPES, SEASONS, TERRAINS } from './conditions.js';
+import { GAME_ZONES } from './data/conditions-data.js';
 import { lightenModel } from './world/lighten.js';
 import { disposeCharacter, makeCharacter } from './world/characters.js';
 import { HealerBot, healersFor, raiderRoster } from './raid-bots.js';
@@ -364,6 +366,9 @@ function handsLook(look, cls = CLASS_ID, spec = SPEC) {
   return { ...look, caster };
 }
 
+// The fight's zone, areas, time, season and creature for the settings.
+const conditionsOf = (s) => fightConditions(s, !!(ENCOUNTERS[s.encounter] || {}).boss);
+
 function fightOpts(s, targets) {
   const g = state.group;
   // A classic boss at its real health: the fight lasts until it dies or you do (in a group its health is shared, and a
@@ -388,8 +393,9 @@ function fightOpts(s, targets) {
     raidHealers: raidHealers(s, botTank),
     firstAggro: !botTank && !!(g && g.active && g.puller() === g.group.myId), // the tank (or the host) pulls
     botTank,
-    // The boss's creature type, which a hunter tracks (Improved Tracking); none for the training dummies.
-    creature: enc.boss ? CREATURE_TYPES[s.encounter] || null : null,
+    // Where and against what the fight is (js/conditions.js). creature: the target's type, the boss's own unless you
+    // picked one, which a hunter tracks (Improved Tracking); none for the training dummies.
+    conditions: conditionsOf(s), creature: conditionsOf(s).creature,
   };
 }
 // Keybinds: the active preset per spec and the binds in use ("binds.v3"), plus the player's own presets
@@ -547,7 +553,7 @@ function rebuild({ keepMsg = false } = {}) {
   state.loadout.form = SPECS[SPEC].loadout.form || null;
   // Blessing of Salvation is no longer in the game: a saved or imported character drops it.
   if (state.loadout.buffs) delete state.loadout.buffs.greaterBlessingOfSalvation;
-  const { sheet, notes, gear } = computeSheet(fightLoadout(), { zone: state.settings.zone, classId: CLASS_ID });
+  const { sheet, notes, gear } = computeSheet(fightLoadout(), { zone: state.settings.zone, conditions: conditionsOf(state.settings), classId: CLASS_ID });
   state.sheet = sheet;
   state.gear = gear;
   state.notes = notes;
@@ -800,7 +806,7 @@ function wsFight(o, sheet) {
     raidSunder: npcSunders(),
     // The boss hits the sim's player only when you would hold it yourself: never while the NPC tank holds it (being
     // hit cost a Demonology warlock's sim about 13% of its DPS).
-    startStance: o.startStance, prot: SPEC === 'prot', tank: !!o.tank && !o.botTank, hps: o.hps, metric: METRIC, classId: CLASS_ID, spec: SPEC,
+    startStance: o.startStance, prot: SPEC === 'prot', conditions: o.conditions, tank: !!o.tank && !o.botTank, hps: o.hps, metric: METRIC, classId: CLASS_ID, spec: SPEC,
   };
 }
 
@@ -810,7 +816,7 @@ function buildKey(talents) {
   const lo = state.loadout;
   const s = state.settings;
   return setupKey({ spec: SPEC, race: lo.race, professions: lo.professions, items: lo.items, itemSwap: lo.enableItemSwap ? lo.itemSwap : undefined, consumables: lo.consumables, buffs: lo.buffs, raidBuffs: lo.raidBuffs, partyBuffs: lo.partyBuffs, debuffs: lo.debuffs, trainer: lo.trainer, talents },
-    { zone: s.zone, duration: s.duration, targets: s.targets, startRage: s.startRage, ...(npcSunders() ? { raidSunder: true } : {}) }, currentApl().apl);
+    { zone: s.zone, conditions: conditionsOf(s), duration: s.duration, targets: s.targets, startRage: s.startRage, ...(npcSunders() ? { raidSunder: true } : {}) }, currentApl().apl);
 }
 
 function drawBuilds() {
@@ -1111,7 +1117,16 @@ function doImport() {
     const loadout = parseWowsimsExport($('#import-text').value);
     loadout.adjust = {};
     state.loadout = loadout;
+    // The export's fight conditions come along (in a group they are the leader's). Its zone as the top bar's stays automatic.
+    const cond = leaderOnly() ? null : conditionsOfExport(loadout.source && loadout.source.encounter);
+    if (cond) {
+      const arena = ZONES[state.settings.zone];
+      if (arena && arena.gameId === cond.zoneId) cond.zoneId = null;
+      state.settings.conditions = cond;
+      store.set('settings', state.settings);
+    }
     rebuild({ keepMsg: true });
+    drawConditions();
     buildRaidSetup();
     const n = state.notes;
     setMsg(`Imported ${state.gear.length} items${loadout.name ? ' for ' + loadout.name : ''}.` + (n.length ? '\n' + n.join('\n') : ''), n.length ? 'error' : 'ok');
@@ -1365,7 +1380,7 @@ function newFight() {
   if (state.tankBot) state.tankBot.id = 'bot:tank';
   // NPC raiders filling a boss's raid out to its size: DPS specs on their wowsims presets playing their APLs.
   state.raidBots = npcRaiders(s, state.tankBot && state.tankBot.spec).map((r, i) => Object.assign(r.healer
-    ? new HealerBot(r.spec, s.zone, { name: r.name })
+    ? new HealerBot(r.spec, s.zone, { name: r.name, conditions: opts.conditions })
     : new TankBot(r.spec, { ...opts, targets: targets + adds }, s.zone, { tank: false, name: r.name }), { id: `bot:${i}` }));
   showNpcSunderNote();
   // Your pet keeps the mode you last set it to (the sim's assists, as wowsims).
@@ -2188,7 +2203,7 @@ function removeFromBars(id) {
 // ---- group play ----------------------------------------------------------------------------------------
 
 // The fight settings the host decides for everyone (the rest of Settings stays each player's own).
-const HOST_FIGHT_KEYS = ['duration', 'targets', 'endMode', 'dummyHealth', 'moveEvery', 'moveFor', 'hitEvery', 'encounter', 'zone', 'targetHits', 'healing', 'realBoss', 'npcTank', 'bossHpPct', 'npcRaid'];
+const HOST_FIGHT_KEYS = ['duration', 'targets', 'endMode', 'dummyHealth', 'moveEvery', 'moveFor', 'hitEvery', 'encounter', 'zone', 'conditions', 'targetHits', 'healing', 'realBoss', 'npcTank', 'bossHpPct', 'npcRaid'];
 // The raid's buffs and debuffs the host decides for everyone (each player's consumables stay their own).
 const HOST_RAID_KEYS = ['raidBuffs', 'partyBuffs', 'debuffs', 'trainer'];
 
@@ -3124,7 +3139,7 @@ function drawReadyRoom() {
 // A guest takes the host's fight settings and raid buffs (for this session; their own saved settings stay).
 function applyHostSettings(settings) {
   const fight = settings.fight || {};
-  const changed = HOST_FIGHT_KEYS.some((k) => fight[k] !== undefined && fight[k] !== state.settings[k]) ||
+  const changed = HOST_FIGHT_KEYS.some((k) => fight[k] !== undefined && JSON.stringify(fight[k]) !== JSON.stringify(state.settings[k])) ||
     JSON.stringify(settings.raid) !== JSON.stringify(state.groupRaid);
   if (!changed) return;
   // The arena changes with the zone, and with a boss that has a room of its own (Onyxia's lair, the classic raids).
@@ -3135,6 +3150,7 @@ function applyHostSettings(settings) {
     if ($(sel)) $(sel).value = state.settings[k];
   }
   setDurationSelect(state.settings.duration); // the leader's own length shows too
+  drawConditions();
   if (lookKey() !== lookBefore) state.arena.setGraphics({ quality: state.settings.quality, time: lookKey(), gfx: gfxOf() });
   rebuild({ keepMsg: true });
   raidWarning(`The ${leader()} set the fight`);
@@ -3203,6 +3219,7 @@ function lockLeaderControls() {
     el.disabled = locked || (sel === '#opt-targets' && !!(ENCOUNTERS[state.settings.encounter] || {}).boss);
     el.title = locked ? `The ${leader()} sets this` : '';
   }
+  $('#fight-conditions').disabled = locked;
 }
 
 function drawGroupPanel() {
@@ -5049,12 +5066,8 @@ const SCORE_RUNS = 16;
 const SCORE_CACHE = 'scoreRefs.v7'; // v7: a paladin's judgements in the sim's casts (castsOf)
 
 // The game zone wowsims gets (encounter.zoneId): its sim grants the Natural flasks' zone bonus only there (wowsims
-// #1505). The Training Grounds is no game zone: 0, no bonus, as the trainer.
-function simZoneId() {
-  const z = ZONES[state.settings.zone];
-  if (!z) return 0;
-  return z.gameId || (z.flaskBonus ? ZONES.mountHyjal.gameId : 0);
-}
+// #1505). The Training Grounds is no game zone: 0, no bonus, as the trainer. A zone picked in the fight's conditions wins.
+const simZoneId = () => conditionsOf(state.settings).zoneId;
 
 // The sim's casts a fight, per ability of the trainer's (results.js rotationHtml compares yours with them): wowsims'
 // actions by spell, item or other id, through the class's APL ids (and your trinkets'); a pet's and the auto attacks'
@@ -5573,6 +5586,54 @@ function bindAplSettings() {
   showAplStatus();
 }
 
+// Settings → Fight, "Where, when and against what": the wowsims encounter's zone, areas, time of day, season, water,
+// creature type and family (js/conditions.js). They live in settings.conditions; on automatic they follow the top bar's
+// zone and the encounter's creature.
+function drawConditions() {
+  const s = state.settings;
+  const c = { ...CONDITION_DEFAULTS, ...(s.conditions || {}) };
+  const auto = fightConditions({ ...s, conditions: null }, !!(ENCOUNTERS[s.encounter] || {}).boss);
+  const now = conditionsOf(s);
+  $('#cond-zone').options[0].text = `As the top bar: ${(ZONES[s.zone] || ZONES[DEFAULT_ZONE]).name}`;
+  $('#cond-zone').value = c.zoneId == null ? '' : String(c.zoneId);
+  $('#cond-mob').options[0].text = `As the encounter: ${CREATURE_NAMES[auto.creature] || 'none'}`;
+  $('#cond-mob').value = c.mob || '';
+  $('#cond-family').value = c.family || '';
+  $('#cond-time').value = c.time || '';
+  $('#cond-season').value = c.season || '';
+  $('#cond-water').checked = !!c.water;
+  for (const box of $('#cond-areas').querySelectorAll('input')) box.checked = now.terrain.includes(Number(box.value));
+  $('#cond-areas-reset').classList.toggle('hidden', !Array.isArray(c.areas));
+}
+function setConditions(change) {
+  const s = state.settings;
+  s.conditions = { ...CONDITION_DEFAULTS, ...(s.conditions || {}), ...change };
+  store.set('settings', s);
+  rebuild({ keepMsg: true }); // gear, procs and the fight all read them
+  drawConditions();
+}
+function bindConditions() {
+  const fill = (sel, first, options) => {
+    $(sel).add(new Option(first, ''));
+    for (const [value, name] of options) $(sel).add(new Option(name, value));
+  };
+  fill('#cond-zone', '', [[0, 'No zone'], ...GAME_ZONES.map(([id, name]) => [id, name])]);
+  fill('#cond-mob', '', [...Object.keys(MOB_TYPES), 'none'].map((k) => [k, k === 'none' ? 'None' : CREATURE_NAMES[k]]));
+  fill('#cond-family', 'Not set', Object.entries(FAMILIES).map(([k, f]) => [k, f[1]]));
+  fill('#cond-time', 'Not set', Object.entries(DAY_TIMES));
+  fill('#cond-season', 'Not set', Object.entries(SEASONS));
+  $('#cond-areas').innerHTML = Object.entries(TERRAINS).map(([n, name]) => `<label class="inline"><input type="checkbox" value="${n}"> ${name}</label>`).join('');
+  // Another zone brings its own areas.
+  $('#cond-zone').addEventListener('change', (e) => setConditions({ zoneId: e.target.value === '' ? null : Number(e.target.value), areas: null }));
+  for (const [sel, key] of [['#cond-mob', 'mob'], ['#cond-family', 'family'], ['#cond-time', 'time'], ['#cond-season', 'season']]) {
+    $(sel).addEventListener('change', (e) => setConditions({ [key]: e.target.value }));
+  }
+  $('#cond-water').addEventListener('change', (e) => setConditions({ water: e.target.checked }));
+  $('#cond-areas').addEventListener('change', () => setConditions({ areas: [...$('#cond-areas').querySelectorAll('input:checked')].map((b) => Number(b.value)) }));
+  $('#cond-areas-reset').addEventListener('click', () => setConditions({ areas: null }));
+  drawConditions();
+}
+
 function bindSettings() {
   const s = state.settings;
   const encSel = $('#opt-encounter');
@@ -5583,7 +5644,8 @@ function bindSettings() {
     store.set('settings', s);
     encSel.blur();
     state.arena.setGraphics({ quality: s.quality, time: lookKey(), gfx: gfxOf() }); // Onyxia's Lair, or back to the zone
-    newFight();
+    rebuild({ keepMsg: true }); // a new fight, and what your gear does against this creature
+    drawConditions();
     // Its abilities are in the journal (no tactics thrown on the screen); an open journal turns to it.
     if (!$('#tab-journal').classList.contains('hidden')) { $('#journal-enc').value = s.encounter; drawJournal(); }
   });
@@ -5642,7 +5704,9 @@ function bindSettings() {
     rebuild(); // the Natural flasks' bonus depends on the zone
     state.arena.setGraphics({ quality: s.quality, time: lookKey(), gfx: gfxOf() });
     raidWarning(ZONES[s.zone].name);
+    drawConditions(); // on automatic they follow it
   });
+  bindConditions();
   $('#opt-helper').checked = s.rotationHelper;
   $('#opt-helper').addEventListener('change', () => { s.rotationHelper = $('#opt-helper').checked; store.set('settings', s); });
   bindAplSettings();
@@ -6150,7 +6214,7 @@ function bindMainMenu() {
     if (!gearOf.has(spec)) {
       let look = null;
       try {
-        const { gear } = computeSheet(store.get(loadoutKeyOf(spec), SPECS[spec].loadout), { zone: s.zone, classId: SPECS[spec].classId });
+        const { gear } = computeSheet(store.get(loadoutKeyOf(spec), SPECS[spec].loadout), { zone: s.zone, conditions: conditionsOf(s), classId: SPECS[spec].classId });
         look = handsLook(gearLook(gear), SPECS[spec].classId, spec);
       } catch { /* a character that does not build: its class outfit */ }
       gearOf.set(spec, look);

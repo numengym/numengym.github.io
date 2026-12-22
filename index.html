@@ -339,6 +339,17 @@
           <button type="button" data-preset="moving">2 dummies, 3 minutes, moving</button>
           <button type="button" data-preset="three-dummies">3 dummies, 3 minutes</button>
         </div>
+        <h2>Where, when and against what</h2>
+        <fieldset id="fight-conditions" class="conditions">
+          <label title="The game zone the fight is in: its areas, and whether the Natural flasks give their bonus. The arena looks as the top bar's zone does.">Zone <select id="cond-zone"></select></label>
+          <label title="The target's creature type: tracking, slaying effects, racials, Exorcism">Creature type <select id="cond-mob"></select></label>
+          <label title="Some items do more to one family. It gives the target its type too, when you pick none.">Creature family <select id="cond-family"></select></label>
+          <label title="A few items are stronger by day or by night">Time of day <select id="cond-time"></select></label>
+          <label title="A few items change with the season">Season <select id="cond-season"></select></label>
+          <label class="inline" title="A few items are stronger in or on water"><input id="cond-water" type="checkbox"> In water</label>
+          <div class="wide cond-areas"><span>Area</span><div id="cond-areas"></div><button id="cond-areas-reset" type="button" class="ghost">Use the zone's areas</button></div>
+        </fieldset>
+        <p class="hint">As the wowsims encounter settings: they count for your gear, your procs and the sim's score alike, and go with an export.</p>
         <div class="stats-grid">
           <label class="inline wide"><input id="opt-helper" type="checkbox"> Rotation helper: borders on what the wowsims APL would press. Green: next ability on the GCD. Blue: press now (off the GCD).</label>
         </div>

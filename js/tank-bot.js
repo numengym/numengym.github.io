@@ -33,7 +33,7 @@ export class TankBot {
     const debuffs = { ...(base.debuffs || {}) };
     delete debuffs.sunderArmor;
     const loadout = { ...base, debuffs, trainer: { ...(base.trainer || {}), sunderHelp: false } };
-    const { sheet, gear } = computeSheet(loadout, { zone, classId: this.classId });
+    const { sheet, gear } = computeSheet(loadout, { zone, conditions: opts.conditions, classId: this.classId });
     this.sheet = sheet;
     this.gear = gear;
     // Its trinkets for its APL, as aplItems() gives yours.

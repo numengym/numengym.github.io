@@ -57,7 +57,7 @@ const SPELLS = { priest: ['greaterHeal', 'flashHeal'], paladin: ['holyLight', 'f
 const CAST_TALENTS = 0.85; // the healing talents' shorter casts (Divine Fury, Naturalist, Improved Healing Wave), about
 
 export class HealerBot {
-  constructor(spec, zone, { name }) {
+  constructor(spec, zone, { name, conditions }) {
     const def = SPECS[spec];
     this.spec = spec;
     this.healer = true;
@@ -68,7 +68,7 @@ export class HealerBot {
     this.label = `${def.name} ${def.classId[0].toUpperCase()}${def.classId.slice(1)}`;
     this.skill = 0.6 + Math.random() * 0.35; // how quickly it reacts, and gets out of mechanics
     this.fearedUntil = 0;
-    const { sheet, gear } = computeSheet({ ...def.loadout }, { zone, classId: this.classId });
+    const { sheet, gear } = computeSheet({ ...def.loadout }, { zone, conditions, classId: this.classId });
     this.sheet = sheet;
     this.gear = gear;
     this.f = new NpcBody(sheet.health);

@@ -132,6 +132,8 @@ visitors on and hands their saved settings and reports to the new address (`js/m
 | `js/world/majordomo.js` | Molten Core's Flamewaker packs: Majordomo Executus (his eight guards as targets, his shields and Teleport, the raid walking up his ramp) and Sulfuron Harbinger's priests; their terrace room is `DOMO` in `js/world/raid-rooms.js` |
 | `tools/build-db.ps1` | Regenerates `js/data/db.js` from the latest wowsims database |
 | `tools/build-db.py` | The same as `build-db.ps1` for a machine without PowerShell, byte for byte; it takes local copies of wowsims' `db.json` and `spells_auto_gen.go` |
+| `js/conditions.js`, `js/data/conditions-data.js` | Where, when and against what a fight is: zone, areas, time of day, season, creature type and family, and what items and spells gain from them |
+| `tools/build-conditions.py` | Regenerates `js/data/conditions-data.js` from the same two wowsims files as `build-db.py` |
 
 Refresh the item database after a wowsims update:
 
@@ -139,6 +141,7 @@ Refresh the item database after a wowsims update:
 powershell -ExecutionPolicy Bypass -File tools/build-db.ps1
 # or, from a wowsims/forever checkout:
 python3 tools/build-db.py ../forever/assets/database/db.json ../forever/sim/core/spelldata/spells_auto_gen.go
+python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/sim/core/spelldata/spells_auto_gen.go
 ```
 
 ## What is modelled

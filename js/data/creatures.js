@@ -18,4 +18,4 @@ export const CREATURE_TYPES = {
   kurinnaxx: 'none', rajaxx: 'humanoid', moam: 'none', buru: 'none', ayamiss: 'beast', ossirian: 'giant',
 };
 
-export const CREATURE_NAMES = { beast: 'Beast', humanoid: 'Humanoid', undead: 'Undead', elemental: 'Elemental', demon: 'Demon', giant: 'Giant', dragonkin: 'Dragonkin', none: 'Not specified' };
+export const CREATURE_NAMES = { beast: 'Beast', humanoid: 'Humanoid', undead: 'Undead', elemental: 'Elemental', demon: 'Demon', giant: 'Giant', dragonkin: 'Dragonkin', mechanical: 'Mechanical', none: 'Not specified' };

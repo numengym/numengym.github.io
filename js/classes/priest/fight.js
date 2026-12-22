@@ -169,7 +169,7 @@ export class PriestFight extends CasterFight {
     if ((id === 'shadowform' || id === 'innerFocus') && this.aura(id)) return 'Already active';
     const ab = ABILITIES[id];
     if (ab && ab.race && this.c.race !== ab.race) return `${ab.name} is a ${RACES[ab.race].name} priest's spell`;
-    if (ab && ab.humanoidOnly) return `${ab.name} works only on humanoids`;
+    if (ab && ab.humanoidOnly && this.cond.creature !== 'humanoid') return `${ab.name} works only on humanoids`;
     return null;
   }
   // Inner Focus: its cooldown starts once it is spent.
@@ -250,7 +250,7 @@ export class PriestFight extends CasterFight {
       case 'shadowguard': this.setAura('shadowguard', ab.duration, ab.charges); return;
       case 'touchOfWeakness': this.setAura('touchOfWeakness', ab.duration, 1); return;
       case 'darkSacrifice': this.darkSacrifice(ab); return;
-      case 'desperatePrayer': this.selfHeal((ab.heal * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower('holy') * ab.coef * this.bonusRoll(ab.variance)) * this.damageMult()); return;
+      case 'desperatePrayer': this.selfHeal((ab.heal * (1 + (this.rng() - 0.5) * ab.variance) + this.spellPower('holy') * ab.coef * this.bonusRoll(ab.variance)) * this.damageMult() / (this.c.versusDamageMult || 1)); return; // a heal has no creature type to hit
       case 'vampiricEmbrace':
         if (this.rng() >= this.hitChance(ab.school, ab)) { this.record(id, ab.name, 0, 'miss', this.target.i); return; }
         this.own(this.target).veEnd = this.t + ab.duration;

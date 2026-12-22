@@ -508,8 +508,9 @@ export class PaladinFight extends Unit {
       if (!this.geo.facing) return 'You are facing the wrong way!';
     }
     if (ab.execute && !this.executePhase()) return "Target's health is above 20%";
-    // Exorcism and Holy Wrath (TargetCreatureType 36): undead and demons only, which the dummies and the bosses are not.
-    if (ab.undeadOnly) return `${ab.name} works only on undead and demons`;
+    // Exorcism and Holy Wrath (TargetCreatureType 36): undead and demons only, by the encounter's creature or the one
+    // picked in the fight's conditions. The training dummies are neither.
+    if (ab.undeadOnly && !['undead', 'demon'].includes(this.cond.creature)) return `${ab.name} works only on undead and demons`;
     if (ab.paladinAura && this.aura(id)) return 'Already active';
     if (this.castTime(id) > 0 && this.geo.moving) return "Can't do that while moving";
     if (this.casting) return 'Ability is not ready yet';
@@ -604,6 +605,11 @@ export class PaladinFight extends Unit {
       }
       case 'consecration': this.consecrate(); break;
       case 'holyShock': case 'exorcism': case 'hammerOfWrath': this.holySpell(id, target); break;
+      // Every undead and demon within 20 yards, each its own hit and crit (wowsims holy_wrath.go; the blocker lets it out
+      // only against those).
+      case 'holyWrath':
+        for (const t of this.targets) if (!t.dead && this.geo.dist[t.i] <= ab.radius) this.holySpell(id, t);
+        break;
       case 'holyShield': this.setAura('holyShield', ab.duration, ab.charges); break;
       case 'righteousFury': this.setAura('righteousFury', ab.duration); break;
       case 'retributionAura': case 'devotionAura': case 'concentrationAura':

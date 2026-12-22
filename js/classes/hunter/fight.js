@@ -96,7 +96,8 @@ export class HunterFight extends CasterFight {
 
   // Ranged attack power against a target: yours, Aspect of the Hawk, Hunter's Mark on it, temporary Agility, the racial.
   rap(target = this.target) {
-    let rap = this.rapBase + this.tempStats().agi * this.cs.rangedApPerAgi * (this.c.statMult || 1);
+    const tmp = this.tempStats(); // rap: a buff's ranged attack power against this creature type (a slaying potion)
+    let rap = this.rapBase + tmp.agi * this.cs.rangedApPerAgi * (this.c.statMult || 1) + (tmp.rap || 0);
     if (this.aspect === 'aspectOfTheHawk') rap += HAWK.rap;
     if (target && this.own(target).hmEnd > this.t) rap += ABILITIES.huntersMark.rap;
     const r = this.racialActive();

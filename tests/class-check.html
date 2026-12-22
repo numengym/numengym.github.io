@@ -17,6 +17,7 @@ import { SPECS } from '../js/data/specs.js';
 import { createFight } from '../js/engine/fight.js';
 import { botAct, suggest } from '../js/apl.js';
 import { metricOf, prepullAndPull } from '../js/score.js';
+import { fightConditions } from '../js/conditions.js';
 import { wowsimsReference, wowsimsStats } from '../js/wowsims-sim.js';
 
 const FIGHT = { duration: 120, targets: 1, startRage: 0, execute: 'last20', metric: 'dps' };
@@ -24,10 +25,12 @@ const FIGHT = { duration: 120, targets: 1, startRage: 0, execute: 'last20', metr
 // The bot's average over seeded fights: the spec's metric (threat per second for a tank spec, as sim() reports it,
 // otherwise DPS), per meter key DPS / hits / crit (and threat per second for a tank), and casts per fight. A tank's
 // DPS is in damageDps, and the threat that comes from no damage (rage gained, Demoralizing Roar) in threatRows.
+window.conditions = (c, zone = 'hyjalSummit') => fightConditions({ zone, conditions: c });
 window.bot = (spec, runs = 20, extra = {}) => {
   const sp = SPECS[spec];
-  const { sheet } = computeSheet(sp.loadout, { classId: sp.classId });
-  const opts = { ...FIGHT, queueWindow: 0.4, end: 'time', ...(sp.tank ? { tank: true, hps: 2200, metric: 'tps' } : {}), ...extra };
+  // extra.conditions (js/conditions.js fightConditions): where and against what, on both sides.
+  const { sheet } = computeSheet(sp.loadout, { classId: sp.classId, conditions: extra.conditions });
+  const opts = { ...FIGHT, queueWindow: 0.4, end: 'time', startStance: sp.startStance, ...(sp.tank ? { tank: true, hps: 2200, metric: 'tps' } : {}), ...(extra.conditions ? { creature: extra.conditions.creature } : {}), ...extra };
   const tank = opts.metric === 'tps';
   const acc = {};
   const threat = {};
@@ -65,7 +68,9 @@ window.bot = (spec, runs = 20, extra = {}) => {
 
 window.sim = async (spec, extra = {}) => {
   const sp = SPECS[spec];
-  const fight = { ...FIGHT, classId: sp.classId, spec, ...(sp.tank ? { tank: true, hps: 2200, metric: 'tps' } : {}), ...extra };
+  // Who keeps Sunder Armor up, as main.js wsFight tells the sim: with other warriors only helping at the pull, you do.
+  const { sheet } = computeSheet(sp.loadout, { classId: sp.classId });
+  const fight = { ...FIGHT, classId: sp.classId, spec, startStance: sp.startStance, sunderMode: sheet.sunder && sheet.sunder.mode, prot: spec === 'prot', ...(sp.tank ? { tank: true, hps: 2200, metric: 'tps' } : {}), ...extra };
   const ref = await wowsimsReference({ loadout: sp.loadout, fight, apl: sp.apl, zoneId: 0 });
   const tpsOf = (a) => (fight.metric === 'tps' ? `, ${a.tps.toFixed(0)} tps` : '');
   return { dps: Math.round(ref.avg), ...(fight.metric === 'tps' ? { damageDps: Math.round(ref.other.dps) } : {}), skipped: ref.skipped, rows: ref.actions.map((a) => `${a.id}: ${a.dps.toFixed(0)} dps${tpsOf(a)}, ${a.casts.toFixed(1)} casts, ${a.hits.toFixed(1)} hits, ${a.crits.toFixed(1)} crits${a.ticks ? `, ${a.ticks.toFixed(1)} ticks, ${a.critTicks.toFixed(1)} crit ticks` : ''}`) };

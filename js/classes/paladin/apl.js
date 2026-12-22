@@ -50,8 +50,6 @@ export const PALADIN_APL_HOOKS = {
   value(ev, kind) {
     if (kind === 'currentManaPercent') return ev.f.maxMana ? ev.st.mana / ev.f.maxMana : 0;
     if (kind === 'currentMana') return ev.st.mana;
-    // No target is undead or a demon for the paladin (Exorcism's rule in fight.js), so the Holy Shock APL never waits on Exorcism.
-    if (kind === 'targetIsMobType') return 0;
     return undefined;
   },
   aura(ev, sid) { return NO_ECHO.has(sid) ? NONE : undefined; },

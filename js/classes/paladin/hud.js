@@ -97,5 +97,5 @@ export const PALADIN_HUD = {
     return { popups, debuffs, reminders, proc: 0 };
   },
 
-  unusable: (reason) => /^(You have no seal|Target's health is above|Exorcism works only)/.test(reason),
+  unusable: (reason) => /^(You have no seal|Target's health is above|(Exorcism|Holy Wrath) works only)/.test(reason),
 };

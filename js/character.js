@@ -6,6 +6,8 @@ import { BLOCK_VALUE_PER_STR, DEFAULT_GEAR, DEFAULT_TALENTS, RACES, RACIALS, RAT
 import { CLASS_STATS, MANA } from './data/class-stats.js';
 import { BUFF_GROUPS, EXPOSE_ARMOR, IMBUE_EXTRAS, IMBUE_PROCS, WEAPON_IMBUE_EXTRAS, armorDebuffOf, effectLevel } from './data/buffs.js';
 import { DEFAULT_ZONE, NATURAL_FLASKS, ZONES } from './data/zones.js';
+import { fightConditions, gameZone, inArea, isAgainst } from './conditions.js';
+import { ITEM_AREA_STATS, ITEM_MOB_STATS } from './data/conditions-data.js';
 import { CONSUMABLE_ICONS } from './data/consumable-icons.js';
 import { POTION_ACTIONS, POTION_CLASSES } from './data/potion-classes.js';
 
@@ -111,10 +113,24 @@ function naturalFlaskBonus(c, pct, inZone) {
 
 // Extra attack procs whose row states the chance against one creature family (its ProcChance column) and, on its
 // second effect, how many times likelier a hit on that family is: a hit on any other target rolls the column divided
-// by that factor (wowsims items_weapons.go registerLikelierExtraAttack, 8402907 / c119e09). Our targets are never
-// Dwarves or Orcs, so the item always rolls the lower chance: Hand of Justice 1% (15600: 3%, 3 times as likely
-// against Dwarves; measured 0.97% on other targets), Ironfoe 3% (1301046: 6%, 2 times as likely against Orcs).
+// by that factor (wowsims items_weapons.go registerLikelierExtraAttack, 8402907 / c119e09). The family is the one
+// picked in the fight's conditions: Hand of Justice 1% (15600: 3%, 3 times as likely against Dwarves; measured 0.97%
+// on other targets), Ironfoe 3% (1301046: 6%, 2 times as likely against Orcs).
 const LIKELIER_AGAINST = { 11815: { family: 'dwarf', factor: 3 }, 11684: { family: 'orc', factor: 2 } };
+
+// Darkmoon Card: Heroism's proc heals twice as often in Strongholds and Cities (AreaType 10; wowsims items_trinkets.go
+// newEntryRateItemEffect 19287).
+const OFTENER_IN = { 19287: { area: 10, factor: 2 } };
+
+// The Tier 1 sets' 4-piece bonus against one creature type (hotfix push 114916's other spell is flat: computeSheet):
+// attack power 36 (1301095, 1301088, 1301075, 1301084, 1301090) or spell damage 21 (1301079, 1301087, 1301094,
+// 1301092). The hunter's Wildstalker Armor (1301078, Beasts) is the hunter fight's own beastAp.
+const SET_VERSUS = {
+  'Battlegear of Glory': ['humanoid', 'ap', 36], 'Grimstitch Armor': ['humanoid', 'ap', 36], 'Grovekeeper Ferocity': ['demon', 'ap', 36],
+  'Justice Battlegear': ['undead', 'ap', 36], "The Spiritcaller's Rage": ['elemental', 'ap', 36],
+  'Manaflare Regalia': ['elemental', 'spellPower', 21], 'Raiments of Conviction': ['undead', 'spellPower', 21],
+  'Demonheart Raiment': ['demon', 'spellPower', 21], "The Spiritcaller's Storm": ['elemental', 'spellPower', 21],
+};
 
 // Equip procs on a landed harmful spell hit, which the caster fight rolls (caster.js rollSpellHitProcs) and a melee hit
 // never does: their trigger row is not in our database, so the chance is wowsims'. Draconic Infused Emblem (22268,
@@ -148,12 +164,6 @@ const ENCHANT_SPEED = { 2543: 0.01 };
 // 1db374c items_weapons.go, NewSpellDataAuraProc TriggerSpellID 17500 BuffSpellID 17499).
 const PROC_BUFF = { 13393: { name: 'Surge of Strength', fx: { b: 17499, d: 20000, s: { 0: 53 } } } };
 
-// Procs whose damage spell names the creature types it hits, which roll only on hits against them (wowsims 6d68519 /
-// e4b24c9 shared_utils.go, TargetCreatureTypes): Demonslaying (912) procs Smite Demon (13907: 100 Holy, a stun) at
-// 1.2 procs per minute on demons alone (EV-0277). The encounter's creature type is opts.creature (js/data/creatures.js);
-// a training dummy has none, as wowsims' default target is no demon, so the proc never rolls there.
-const VERSUS = { 13907: 'demon' };
-
 // A proc from an item or enchant, or null if the trigger rate cannot be worked out.
 function makeProc(fx, name, icon, hand, kind = 'item') {
   const sp = DB.spells[fx.b];
@@ -184,16 +194,18 @@ function makeProc(fx, name, icon, hand, kind = 'item') {
     && !row.fx.some((e) => e.a === 'A_PERIODIC_TRIGGER_SPELL' || e.t === 'E_TRIGGER_SPELL' || e.t === 'E_ADD_EXTRA_ATTACKS');
   if (strike && !icd && row.cd) icd = row.cd / 1000;
   const debuffStrike = strike && !row.fx.some((e) => e.t === 'E_SCHOOL_DAMAGE');
-  return { name: (row && row.n) || name, source: name, icon, hand, ppm, chance, icd, weapon, strike, debuffStrike, versus: VERSUS[buff] || null, fx: { ...fx, b: buff } };
+  return { name: (row && row.n) || name, source: name, icon, hand, ppm, chance, icd, weapon, strike, debuffStrike, fx: { ...fx, b: buff } };
 }
 
 // Builds the sheet from a wowsims-shaped loadout. Returns { sheet, notes, gear }.
-// opts.zone: a ZONES key; it decides whether the Natural flasks give their zone bonus.
+// opts.zone: a ZONES key. opts.conditions: where and against what the fight is (js/conditions.js fightConditions); left
+// out, the zone's own. They decide the Natural flasks' zone bonus and what the gear adds in an area or against a creature.
 export function computeSheet(loadout, opts = {}) {
   const notes = [];
   const race = RACES[loadout.race] || RACES.RaceOrc;
   if (!RACES[loadout.race]) notes.push(`Unknown race "${loadout.race}", using Orc.`);
-  const zone = ZONES[opts.zone] || ZONES[DEFAULT_ZONE];
+  const cond = opts.conditions || fightConditions({ zone: ZONES[opts.zone] ? opts.zone : DEFAULT_ZONE });
+  const zoneName = (gameZone(cond.zoneId) || ZONES.trainingGrounds).name;
 
   const s = {}; // sparse stat totals from gear, enchants and consumables
   const pct = { critPct: 0, hitPct: 0, hastePct: 0, expertisePct: 0, consumableCrit: 0, imbueCrit: 0, spellCrit: 0, castSpeed: 0 };
@@ -207,6 +219,7 @@ export function computeSheet(loadout, opts = {}) {
   let bsT2Pieces = 0;
   let enchantSpeedMult = 1; // melee, ranged and casting speed from enchants (ENCHANT_SPEED)
   const sets = {}; // set name -> pieces worn
+  const against = {}; // stats that count against this fight's creature type alone (stat numbers, as s)
   const itemSkill = {}; // wowsims WeaponSkill -> weapon skill the worn items add (every copy counts)
 
   (loadout.items || []).forEach((spec, slot) => {
@@ -219,6 +232,16 @@ export function computeSheet(loadout, opts = {}) {
     }
     addStats(s, item.s);
     for (const [k, v] of Object.entries(item.ws || {})) itemSkill[k] = (itemSkill[k] || 0) + v;
+    // What it adds in the fight's areas, and against its target's creature type (every copy counts; wowsims database.go
+    // areaStats, attack_table_helpers.go addItemMobTypeStats). A p number is a crit percent (PseudoStat 14 melee, 15 spell).
+    for (const [area, stats] of ITEM_AREA_STATS[item.id] || []) {
+      if (!cond.areas.includes(area)) continue;
+      const { p14 = 0, p15 = 0, p25, ...plain } = stats;
+      addStats(s, plain);
+      pct.critPct += p14;
+      pct.spellCrit += p15;
+    }
+    for (const [mobs, stats] of ITEM_MOB_STATS[item.id] || []) if (isAgainst(cond, mobs)) addStats(against, stats);
     let suffixName = '';
     if (spec.randomSuffix) {
       const suf = suffixesById.get(spec.randomSuffix);
@@ -251,7 +274,8 @@ export function computeSheet(loadout, opts = {}) {
         procs.push({ name: (DB.spells[fx.b] && DB.spells[fx.b].n) || item.n, source: item.n, icon: item.ic, hand: 'any', ppm: 0, chance: SPELL_HIT_PROCS[item.id], icd: 0, weapon: false, spellHit: true, fx });
       } else if (fx.proc) {
         const p = makeProc(PROC_PPM[item.id] ? { ...fx, proc: { ...fx.proc, ppm: PROC_PPM[item.id] } } : fx, item.n, item.ic, hand, hand !== 'any' && item.sp ? 'weapon' : 'item');
-        if (p && LIKELIER_AGAINST[item.id]) p.chance /= LIKELIER_AGAINST[item.id].factor;
+        if (p && LIKELIER_AGAINST[item.id] && cond.family !== LIKELIER_AGAINST[item.id].family) p.chance /= LIKELIER_AGAINST[item.id].factor;
+        if (p && OFTENER_IN[item.id] && inArea(cond, OFTENER_IN[item.id].area)) p.ppm *= OFTENER_IN[item.id].factor;
         if (p && PROC_BUFF[item.id]) Object.assign(p, { name: PROC_BUFF[item.id].name, fx: { ...p.fx, ...PROC_BUFF[item.id].fx } });
         if (p) procs.push(p); else notes.push(`${item.n}: its proc is not modelled.`);
       } else if (fx.use && (TRINKET_SLOTS[slot] || slot === MH_SLOT)) {
@@ -306,8 +330,8 @@ export function computeSheet(loadout, opts = {}) {
     if (c.ty === ELIXIR_TYPE || (c.ty === SCROLL_TYPE && !STACKS_WITH_ELIXIRS.has(id)) || COUNTS_WITH_ELIXIRS.has(id)) bestOf(elixirBest, c.s);
     else addStats(s, c.s);
     if (NATURAL_FLASKS.has(id)) {
-      naturalFlaskBonus(c, pct, zone.flaskBonus);
-      if (!zone.flaskBonus) notes.push(`${c.n} gives its bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps; in ${zone.name} it gives Stamina only.`);
+      naturalFlaskBonus(c, pct, cond.flaskBonus);
+      if (!cond.flaskBonus) notes.push(`${c.n} gives its bonus only in Mount Hyjal, Hyjal Summit and the Barrow Deeps; in ${zoneName} it gives Stamina only.`);
       continue;
     }
     for (const fx of c.fx || []) spellPercentExtras(fx.b, pct);
@@ -426,6 +450,14 @@ export function computeSheet(loadout, opts = {}) {
   for (const set of ['Manaflare Regalia', 'Raiments of Conviction', 'Demonheart Raiment', 'Grovekeeper Eclipse', "The Spiritcaller's Storm"]) {
     if ((sets[set] || 0) >= 4) b.spellPower += 14;
   }
+  // The Tier 1 sets' other 4-piece spell, and Scale of the Gods' 2 pieces (1308237: 53 spell damage to Dragonkin).
+  let versusAp = against[STAT.ap] || 0;
+  let versusSpell = against[STAT.spellDmg] || 0;
+  for (const [set, [creature, stat, amount]] of Object.entries(SET_VERSUS)) {
+    if ((sets[set] || 0) < 4 || cond.creature !== creature) continue;
+    if (stat === 'ap') versusAp += amount; else versusSpell += amount;
+  }
+  if ((sets['Scale of the Gods'] || 0) >= 2 && cond.creature === 'dragonkin') versusSpell += 53;
   const classId = opts.classId || loadout.classId || 'warrior';
   const cs = CLASS_STATS[classId] || CLASS_STATS.warrior;
   const base = cs.base;
@@ -454,16 +486,16 @@ export function computeSheet(loadout, opts = {}) {
     int: Math.round(int),
     spi: Math.round(spi),
     statMult: mult,
-    ap: Math.round(base.ap + str * cs.apPerStr + agi * cs.apPerAgi + (s[STAT.ap] || 0) + b.ap + (adj.ap || 0)),
+    ap: Math.round(base.ap + str * cs.apPerStr + agi * cs.apPerAgi + (s[STAT.ap] || 0) + b.ap + versusAp + (adj.ap || 0)),
     // A hunter's ranged attack power: 2 per Agility, the ranged attack power on gear; and the bow, gun or crossbow.
     imbueCritPct: pct.imbueCrit, // a stone's crit, on the weapon it sharpens (not a hunter's shots)
-    rap: Math.round((base.rap || 0) + agi * (cs.rangedApPerAgi || 0) + (s[RANGED_AP] || 0) + setRap),
+    rap: Math.round((base.rap || 0) + agi * (cs.rangedApPerAgi || 0) + (s[RANGED_AP] || 0) + setRap + (against[RANGED_AP] || 0)),
     ranged,
     critPct: round2(cs.physCrit + agi * cs.critPerAgi + (s[STAT.crit] || 0) / RATING.crit + b.critPct + b.raidCritPct + pct.critPct + pct.consumableCrit + (racial.critPct || 0) + (adj.critPct || 0)),
     hitPct: round2((s[STAT.hit] || 0) / RATING.hit + pct.hitPct + (racial.hitPct || 0) + (adj.hitPct || 0)),
     // Casters: spell power (all schools, and each school's own), spell crit from Intellect and crit rating, spell hit
     // from hit rating, mana (the first 20 Intellect give 1 each, the rest 15) and mana per 5 seconds.
-    spellPower: Math.round((s[STAT.spellDmg] || 0) + b.spellPower + (adj.spellPower || 0)),
+    spellPower: Math.round((s[STAT.spellDmg] || 0) + b.spellPower + versusSpell + (adj.spellPower || 0)),
     // Healers: +healing gear on top of spell damage (which heals too).
     healingPower: Math.round((s[STAT.healing] || 0) + (s[STAT.spellDmg] || 0) + b.spellPower + (adj.spellPower || 0)),
     schoolPower: { arcane: s[STAT.arcaneDmg] || 0, fire: s[STAT.fireDmg] || 0, frost: s[STAT.frostDmg] || 0, holy: s[STAT.holyDmg] || 0, nature: s[STAT.natureDmg] || 0, shadow: s[STAT.shadowDmg] || 0 },
@@ -500,6 +532,9 @@ export function computeSheet(loadout, opts = {}) {
     itemArmor: (s[STAT.armor] || 0) + (s[STAT.bonusArmor] || 0), // the items' armor, which Dire Bear Form scales
     // Melee and casting speed (unit.js hasteMult, which casters' spells take too): the racial's and the enchants'.
     attackSpeedMult: (racial.attackSpeedMult || 1) * enchantSpeedMult,
+    // Damage to the target's creature type: Beast Slaying (Troll) and Big Game Hunter (Dwarf) against Beasts, Elemental
+    // Insight (both Skyborne) against Elementals, 5% (wowsims sim/core/racials.go applyDamageVersus). unit.js damageMult.
+    versusDamageMult: racial.versus && racial.versus.creature === cond.creature ? racial.versus.damageMult : 1,
     enchantSpeedMult, // the enchants' alone, for a hunter's ranged haste
     hastePct: round2((s[STAT.haste] || 0) / RATING.haste + pct.hastePct + (adj.hastePct || 0)),
     expertisePct: round2((s[STAT.expertise] || 0) / RATING.expertise + pct.expertisePct + (adj.expertisePct || 0)),
