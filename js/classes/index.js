@@ -221,13 +221,15 @@ export const CLASSES = {
       spellbook: book(hunterData.SPELLBOOK_TABS).spellbook,
     },
     // The wowsims turret presets: 12 yards away, Thorium Headed Arrows in the Ancient Sinew Wrapped Lamina; no pet (Lone
-    // Wolf), or Beast Mastery's Raptor as presets.ts PetOptions has it.
+    // Wolf), or the pet you picked, with the attack speed the wowsims builds give theirs (Faster Attack II).
     wowsims: {
       cls: 'ClassHunter',
       distance: 12,
       spec: (fight, loadout) => {
-        const raptor = ((loadout && loadout.classOptions) || {}).pet === 'raptor';
-        const pet = raptor ? { petType: 'Raptor', petAttackSpeed: 'FasterAttackII' } : { petType: 'PetNone' };
+        // The pet's family under its wowsims PetType name: 'bird-of-prey' is BirdOfPrey, 'crocolisk' their Crocilisk.
+        const family = ((loadout && loadout.classOptions) || {}).pet;
+        const petType = family === 'crocolisk' ? 'Crocilisk' : (family || '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+        const pet = hunterData.PET_FAMILIES[family] ? { petType, petAttackSpeed: 'FasterAttackII' } : { petType: 'PetNone' };
         return { hunter: { options: { classOptions: { ammo: 'ThoriumHeadedArrow', quiverBonus: 'AncientSinewWrappedLamina', petUptime: 1, missedWeaves: 0.1, ...pet } } } }; // missedWeaves: Weaves Made 90%, wowsims f4f2be0
       },
     },
