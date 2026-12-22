@@ -79,7 +79,7 @@ export class WarriorFight extends Unit {
 
   // ---- casts (Slam) --------------------------------------------------------------------------
 
-  gcdBonus(id) { return id === 'slam' ? this.tal.improvedSlam * TALENT.improvedSlam.gcdPerRank : id === 'recklessSwings' ? 0.5 : 0; }
+  gcdBonus(id) { return id === 'slam' ? this.tal.improvedSlam * TALENT.improvedSlam.gcdPerRank : 0; } // Reckless Swings' 1 s GCD is 1.5 s since hotfix 2026-12-22 (wowsims fc562e6)
   castTimeBonus(id) { return id === 'slam' ? this.tal.improvedSlam * TALENT.improvedSlam.castPerRank : 0; }
   cooldownBonus(id, cd) {
     if (id === 'intercept') cd -= this.tal.improvedIntercept * TALENT.improvedIntercept.cdPerRank;

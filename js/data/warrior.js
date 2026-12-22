@@ -426,7 +426,7 @@ export const ABILITIES = {
     name: 'Slam', spellId: 11605, icon: 'ability_warrior_decisivestrike', key: '',
     cost: 15, cd: 15, gcd: true, castTime: 1.5, bonus: 87,
   },
-  // 1329555 (talent): 25% of base health, 1 s GCD, 15 s cooldown: for 8 s your next 4 melee swings each give 5 rage (1329554).
+  // 1329555 (talent): 25% of base health, 1.5 s GCD (hotfix 2026-12-22, wowsims fc562e6; was 1 s), 15 s cooldown: for 8 s your next 4 melee swings each give 5 rage (1329554).
   recklessSwings: {
     name: 'Reckless Swings', spellId: 1329555, icon: 'ability_warrior_bloodfrenzy', key: '',
     cost: 0, cd: 15, gcd: true, duration: 8, charges: 4, rage: 5, healthCost: 0.25, talent: 'recklessSwings',
