@@ -64,9 +64,10 @@ const STUN_EXPLOSIVES = new Set([4064, 4065, 4066, 4067, 4068, 4069, 12421, 1254
 const SELF_DAMAGE = new Set([16666, 27869]);
 // A direct hit with no defense type (a db spell with no dt) rolls no hit table and crits at the class base spell crit
 // alone, for 200%: no gear, buff, talent or Intellect raises it (wowsims be6b284 / 875b7d8 / 6e927cc, #1728,
-// shared_utils.go procDamageSpell, OutcomeBaseSpellCrit, EV-0324: Holy Water 17291, Spore Burst 5100, Storm Shot
-// 1306765, Cloak of Fire's 18374, the Runes on the user). An on-use item's own spell (Linken's Boomerang, Shard of the
-// Fallen Star) keeps the table its school gives, which these item hits do not roll here.
+// shared_utils.go procDamageSpell, OutcomeBaseSpellCrit, EV-0324: Holy Water 17291, Spore Burst 5100, Cloak of
+// Fire's 18374, the Runes on the user). An on-use item's own spell (Linken's Boomerang, Shard of the Fallen Star) keeps
+// the table its school gives, which these item hits do not roll here. Storm Shot 1306765 (Featherstorm Longbow) has a
+// magic defense type since build 71542 (wowsims 5605556 / 28332f2) and rolls the magic hit table like any other.
 // The item proc damage over time with no defense type whose spell states Periodic Can Crit (Attr[8] 0x200, not Cannot
 // Crit; the db carries no attributes): Siphon Health 18652 (Barovian Family Sword). The others in the db never crit.
 const TICK_BASE_CRIT = new Set([18652]);
