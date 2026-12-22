@@ -221,7 +221,7 @@ export const THREAT_NAMES = {};
 // One wowsims gear set per build (ui/specs/warlock/dps/gear_sets/<build>.gear.json), the P1 set each build equips since
 // wowsims #1746 (3f2f5c7 Aff, 3c0b832 Demo Fire, 23e9b32 Destro; their Pre-raid sets beside them stay in wowsims' gear
 // picker), the Demo (Fire Brand) set the default (wowsims' default gear, as its default rotation). Demo (Shadow Brand)
-// wears its P1 set from its build export (wowsims-builds.js, e306e10).
+// wears its P1 set from its build export (wowsims-builds.js, e306e10; the Soulrip Staff with Spellblasting since 98d9333).
 export const GEAR_SETS = {
   aff: [
     { id: 278280, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278539 }, { id: 14153, enchant: 8492 },
