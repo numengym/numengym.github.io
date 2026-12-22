@@ -122,6 +122,15 @@ const LIKELIER_AGAINST = { 11815: { family: 'dwarf', factor: 3 }, 11684: { famil
 // newEntryRateItemEffect 19287).
 const OFTENER_IN = { 19287: { area: 10, factor: 2 } };
 
+// Stormshroud Armor's procs by set pieces, from the game data (spells_auto_gen.go): 18979, 10%: 20 Nature damage (18980);
+// 23863, 3% (4% and 30 energy before the 20 November hotfix): 18 energy (23864), which only an energy user gains.
+DB.spells[18980] ||= { id: 18980, n: 'Lightning', sc: 8, dt: 1, fx: [{ t: 'E_SCHOOL_DAMAGE', bp: 20, v: 0.5 }] };
+DB.spells[23864] ||= { id: 23864, n: 'Revitalize', sc: 8, fx: [{ t: 'E_ENERGIZE', bp: 18, m: 3 }] };
+const STORMSHROUD = [
+  [2, { name: 'Lightning', source: 'Stormshroud Armor', icon: 'spell_nature_lightning', hand: 'any', ppm: 0, chance: 0.1, icd: 0, weapon: false, fx: { b: 18980 } }],
+  [3, { name: 'Revitalize', source: 'Stormshroud Armor', icon: 'spell_nature_lightningoverload', hand: 'any', ppm: 0, chance: 0.03, icd: 0, weapon: false, fx: { b: 23864 } }],
+];
+
 // The Tier 1 sets' 4-piece bonus against one creature type (hotfix push 114916's other spell is flat: computeSheet):
 // attack power 36 (1301095, 1301088, 1301075, 1301084, 1301090) or spell damage 21 (1301079, 1301087, 1301094,
 // 1301092). The hunter's Wildstalker Armor (1301078, Beasts) is the hunter fight's own beastAp.
@@ -432,6 +441,10 @@ export function computeSheet(loadout, opts = {}) {
   // (wowsims 9f85eb3), its 2-piece resistances and 5-piece disarm on being struck are not modelled.
   if ((sets['The Five Thunders'] || 0) >= 3) b.mp5 += 8;
   if ((sets['The Five Thunders'] || 0) >= 6) b.spellPower += 23;
+  // Stormshroud Armor (item set 142, item_sets_auto_gen.go): procs on a landed melee attack from 2 and 3 pieces, 4 pieces
+  // +14 attack power (9142).
+  for (const [pieces, proc] of STORMSHROUD) if ((sets['Stormshroud Armor'] || 0) >= pieces) procs.push({ ...proc });
+  if ((sets['Stormshroud Armor'] || 0) >= 4) b.ap += 14;
   // Beaststalker Armor: 3 pieces +30 attack power and ranged attack power, 6 pieces 8 mana per 5 sec (its 5-piece mana
   // proc is the hunter fight's).
   // Devilsaur Armor (item set 143, sim/common/forever/item_sets_auto_gen.go): 2 pieces Increased Hit Chance 02 (460230),
