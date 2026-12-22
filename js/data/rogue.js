@@ -256,6 +256,7 @@ export const THREAT_NAMES = { feint: 'Feint' };
 // hand (Felstriker, Distracting Dagger); backstab moved to the post-hotfix pieces (60a4baa) while muti keeps the
 // older ones; sinister is backstab's items with a slow main hand and an axe off hand, and hemo (worn by Subtlety Death Mark
 // and Hemo Seal Fate) is now the same as sinister (8bf5bd4 swapped its daggers for Persuader and Flurry Axe).
+// These are the Pre-raid sets, kept beside the BiS sets the builds wear.
 const DAGGERS = [
   { id: 226829, enchant: 1508 }, { id: 15411, enchant: 904 }, { id: 226826 }, { id: 272414, enchant: 7667 }, { id: 252483, enchant: 1891 },
   { id: 226830, enchant: 7656 }, { id: 15063, enchant: 8206 }, { id: 272395 }, { id: 15062, enchant: 1508 }, { id: 226831, enchant: 8737 },
@@ -265,13 +266,45 @@ const DAGGERS = [
 // Darkmantle Tunic and Stormshroud Pants for those) where backstab now wears Darkmantle Spaulders, Dawn Armor and
 // Devilsaur Gauntlets and Leggings.
 const MUTI = DAGGERS.map((it, i) => ({ 2: { id: 15058 }, 4: { id: 15056, enchant: 1891 }, 6: { id: 21278, enchant: 8206 }, 8: { id: 226827, enchant: 1508 } })[i] || it);
-export const GEAR = {
+export const PRE_RAID_GEAR = {
   backstab: DAGGERS,
   muti: MUTI,
   // sinister: Persuader (Teebu's Blazing Longsword until wowsims b265302) and Flurry Axe, for Sinister Strike.
   sinister: [...DAGGERS.slice(0, 14), { id: 22384, enchant: 1900 }, { id: 871, enchant: 1900 }, { id: 18323 }],
 };
-GEAR.hemo = GEAR.sinister;
+PRE_RAID_GEAR.hemo = PRE_RAID_GEAR.sinister;
+
+// The wowsims BiS sets (gear_sets/*/muti|backstab|sinister_ar|hemo.gear.json, wowsims 221ef25 / 93d9ebf), which its "BiS"
+// builds wear with the Pre-raid builds' talents, rotation and poisons: five Grimstitch pieces with Thaloruun, Eskhandar's
+// Pelt and Moonsplitter Cord. Mutilate: Secare'alas and Felstriker. Combat BS: Premier High Warlord's Razor and Rumination.
+// Combat SS and Venom: Deathbringer and Rumination, with Darkmoon Card: Maelstrom. Subtlety Death Mark and Hemo Seal
+// Fate: Deathbringer and Eskhandar's Left Claw, with Eskhandar's Collar for the set.
+export const GEAR = {
+  muti: [
+    { id: 278488, enchant: 1508 }, { id: 279498, enchant: 904 }, { id: 280876 }, { id: 18204, enchant: 7667 }, { id: 280879, enchant: 1891 },
+    { id: 278977, enchant: 7656 }, { id: 280875, enchant: 8206 }, { id: 278308 }, { id: 280872, enchant: 1508 }, { id: 280878, enchant: 8737 },
+    { id: 280212 }, { id: 278945 }, { id: 22321 }, { id: 19120 }, { id: 278461, enchant: 1900 },
+    { id: 12590, enchant: 2564 }, { id: 278260 },
+  ],
+  backstab: [
+    { id: 278488, enchant: 1508 }, { id: 279498, enchant: 904 }, { id: 280876 }, { id: 18204, enchant: 7667 }, { id: 280879, enchant: 1891 },
+    { id: 278977, enchant: 7656 }, { id: 280875, enchant: 8206 }, { id: 278308 }, { id: 280872, enchant: 1508 }, { id: 280878, enchant: 8737 },
+    { id: 280212 }, { id: 278945 }, { id: 22321 }, { id: 19120 }, { id: 272596, enchant: 1900 },
+    { id: 278218, enchant: 1900 }, { id: 278260 },
+  ],
+  sinister: [
+    { id: 278488, enchant: 1508 }, { id: 279498, enchant: 904 }, { id: 280876 }, { id: 18204, enchant: 7667 }, { id: 280879, enchant: 1891 },
+    { id: 278977, enchant: 7656 }, { id: 280875, enchant: 8206 }, { id: 278308 }, { id: 280872, enchant: 1508 }, { id: 280878, enchant: 8737 },
+    { id: 278945 }, { id: 280212 }, { id: 22321 }, { id: 19289 }, { id: 17068, enchant: 1900 },
+    { id: 278218, enchant: 1900 }, { id: 278260 },
+  ],
+  hemo: [
+    { id: 278488, enchant: 1508 }, { id: 18205, enchant: 904 }, { id: 280876 }, { id: 18204, enchant: 7667 }, { id: 280879, enchant: 1891 },
+    { id: 278977, enchant: 7656 }, { id: 280875, enchant: 8206 }, { id: 278308 }, { id: 280872, enchant: 1508 }, { id: 280878, enchant: 8737 },
+    { id: 280212 }, { id: 278945 }, { id: 22321 }, { id: 19120 }, { id: 17068, enchant: 1900 },
+    { id: 18202, enchant: 2564 }, { id: 278260 },
+  ],
+};
 
 // The wowsims DefaultConsumables: Mongoose, Greater Fortitude, Elixir of Minor Force (Greater Strength until wowsims #1659,
 // Ferocity until b265302), Juju Might (an extra since #1185), Juju Power (since #1659) and Ground Scorpok Assay, Swiftstrike

@@ -255,21 +255,28 @@ export const METER_ICONS = {
 };
 export const THREAT_NAMES = { judgementOfTheCrusader: 'Judgement of the Crusader' };
 
-// The wowsims gear sets (ui/specs/paladin/*/gear_sets): Retribution Default, Holy Shock, Protection Balanced BiS.
+// The wowsims gear sets (ui/specs/paladin/*/gear_sets): Retribution P1 Unsealed Wrath, Holy Shock, Protection Balanced BiS.
 // Protection wears the Balanced BiS set since wowsims 7ffe5bc (#1455): its Soulforge tanking pieces, Sageblade and The
 // Immovable Object (before, its level 60 non-set swaps of 322214c); Greater Agility gloves (8206) since 74521d0, for the
 // Ahn'Qiraj Superior Agility (2564).
-// Retribution and Holy Shock wear wowsims' pre-raid sets since cecb84a (#1203): the Soulforge set (its ilvl 55-65 rows),
+// Holy Shock wears wowsims' pre-raid set, as Retribution did (retPreRaid) before its P1 BiS set, since cecb84a (#1203): the Soulforge set (its ilvl 55-65 rows),
 // Pristine Scorpid Leggings and Destiny, Unsealed Wrath on Heart of Wyrmthalak and Adaptive Combat Assistant with Crusader
-// and Arcanum of Rapidity, Holy Shock on Smolderweb's Eye and Heart of Wyrmthalak with Spellblasting and Arcanum of Focus.
+// and Arcanum of Rapidity, Holy Shock on Smolderweb's Eye and Heart of Wyrmthalak with Spellblasting and Arcanum of Rapidity
+// (Focus until 7fa8182, #1779).
 // Holy Shock keeps the Manual Crowd Pummeler (9449, with Spellblasting since cecb84a), wowsims' item swap set since
 // 94726ad0 (main set: Destiny since cecb84a), on all fight.
 export const GEAR = {
-  ret: [{ id: 12640, enchant: 2543 }, { id: 15411, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
+  // Unsealed Wrath's P1 BiS set (gear_sets/p1_unsealed_wrath.gear.siml, wowsims eab1ea1 / 6641550): five Justice pieces
+  // and Wyr'raendor. wowsims' build still loads its pre-raid set (retPreRaid).
+  ret: [{ id: 278488, enchant: 2543 }, { id: 278475, enchant: 8218 }, { id: 280929 }, { id: 278446, enchant: 7667 }, { id: 280928, enchant: 1891 },
+    { id: 280211, enchant: 7665 }, { id: 280925, enchant: 2563 }, { id: 278308 }, { id: 280927, enchant: 2543 }, { id: 280926, enchant: 1887 },
+    { id: 278311 }, { id: 278921 }, { id: 22321 }, { id: 270275 }, { id: 278217, enchant: 1900 },
+    {}, { id: 23203 }],
+  retPreRaid: [{ id: 12640, enchant: 2543 }, { id: 15411, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
     { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2543 }, { id: 226974, enchant: 1887 },
     { id: 19325 }, { id: 272406 }, { id: 22321 }, { id: 272437 }, { id: 647, enchant: 1900 }, {}, { id: 23203 }],
-  holyShock: [{ id: 250599, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
-    { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2544 }, { id: 226974, enchant: 8492 },
+  holyShock: [{ id: 250599, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
+    { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2543 }, { id: 226974, enchant: 8492 },
     { id: 272406 }, { id: 19325 }, { id: 13213 }, { id: 22321 }, { id: 9449, enchant: 7662 }, {}, { id: 23203 }],
   // Protection: the Balanced BiS set, wowsims' default since 7ffe5bc (#1455, gear_sets/balanced_bis.gear.siml).
   prot: [{ id: 250599, enchant: 1503 }, { id: 19426, enchant: 8218 }, { id: 226969, enchant: 2488 }, { id: 272411, enchant: 7667 },

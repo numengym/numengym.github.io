@@ -193,8 +193,8 @@ export const THREAT_NAMES = {};
 // Therazane's Touch (19315) in place of the two-hander 19102; since fe03f11 (PR #1466) the off hand enchanted, with Wisdom
 // (7661) since cfb8408 (Superior Intellect, 7659, is not to be had in phase 1).
 export const GEAR = [
-  { id: 226935, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 1893 },
-  { id: 226929, enchant: 7665 }, { id: 226930, enchant: 7647 }, { id: 18405 }, { id: 226933, enchant: 2544 },
+  { id: 226935, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 1893 },
+  { id: 226929, enchant: 7665 }, { id: 226930, enchant: 7647 }, { id: 18405 }, { id: 226933, enchant: 2543 },
   { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 12543 }, { id: 22268 }, { id: 13968 }, { id: 22383, enchant: 8217 }, { id: 19315, enchant: 7661 },
   { id: 13938 },
 ];
@@ -212,7 +212,7 @@ export const FIRE_GEAR = [
 // wowsims cfb8408, as phase 1 does not hold it) on the hands and the Wand of Biting Cold (19108) in place of the
 // Bonecreeper Stylus.
 export const FROST_GEAR = [
-  { id: 226935, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 8492 },
+  { id: 226935, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 226936 }, { id: 272411 }, { id: 14152, enchant: 8492 },
   { id: 226929, enchant: 7665 }, { id: 226930, enchant: 931 }, { id: 18405 }, { id: 226933, enchant: 2544 },
   { id: 226931, enchant: 8492 }, { id: 272406 }, { id: 22339 }, { id: 272438 }, { id: 13968 }, { id: 944, enchant: 7662 }, {},
   { id: 19108 },
@@ -228,10 +228,12 @@ export const FROST_GEAR = [
 // Cloak of Wild Majesty (280205), Arcane's bracers 280208, Belt of the Archmage (18405), both rings 275982 and 278981,
 // and Key to the Kingdom (228166, Enchant Staff 7662). Fire since wowsims 88ddeb4 (#1756): Deepburn Mantle (278946),
 // Robe of the Archmage (14152), Gloves of Distant Self (278971), Wildweave Pants (278389) and Band of the Bound Wyrm
-// (278395) for the Manaflare shoulders, robe, gloves and pants and Warden's Signet of Brilliance.
+// (278395) for the Manaflare shoulders, robe, gloves and pants and Warden's Signet of Brilliance. Since wowsims 7fa8182
+// (#1779) Arcane wears Arcanum of Rapidity (2543) on head and legs, Frost on the head, in the Preraid sets too; Fire keeps
+// Arcanum of Focus (2544).
 export const RAID_GEAR = [
-  { id: 280455, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 1893 },
-  { id: 280208, enchant: 7665 }, { id: 280451, enchant: 7647 }, { id: 18405 }, { id: 278520, enchant: 2544 },
+  { id: 280455, enchant: 2543 }, { id: 278495, enchant: 8218 }, { id: 280454 }, { id: 278270 }, { id: 280450, enchant: 1893 },
+  { id: 280208, enchant: 7665 }, { id: 280451, enchant: 7647 }, { id: 18405 }, { id: 278520, enchant: 2543 },
   { id: 280452, enchant: 8492 }, { id: 278981 }, { id: 278395 }, { id: 272438 }, { id: 278304 }, { id: 278229, enchant: 7662 }, {},
   { id: 278226 },
 ];
@@ -242,7 +244,7 @@ export const RAID_FIRE_GEAR = [
   { id: 278226 },
 ];
 export const RAID_FROST_GEAR = [
-  { id: 280455, enchant: 2544 }, { id: 278546, enchant: 8218 }, { id: 280454 }, { id: 280205 }, { id: 14152, enchant: 8492 },
+  { id: 280455, enchant: 2543 }, { id: 278546, enchant: 8218 }, { id: 280454 }, { id: 280205 }, { id: 14152, enchant: 8492 },
   { id: 280208, enchant: 7665 }, { id: 280451, enchant: 931 }, { id: 18405 }, { id: 280453, enchant: 2544 },
   { id: 280452, enchant: 8492 }, { id: 275982 }, { id: 278981 }, { id: 272438 }, { id: 278304 }, { id: 228166, enchant: 7662 }, {},
   { id: 278226 },

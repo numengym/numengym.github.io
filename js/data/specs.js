@@ -219,7 +219,7 @@ const WARLOCK_LOADOUT = {
 const PET_BAR = (spells) => ['petAttack', 'petFollow', 'petStay', ...spells, 'petAssist', 'petDefensive', 'petPassive'];
 const WARLOCK_BARS = (main, cds) => ({ main: [...main, 'drainLife', 'drainSoul', 'hellfire', 'rainOfFire'], stances: [], pet: PET_BAR(['firebolt', 'lashOfPain']), cds: [...cds, 'curseOfRecklessness', 'curseOfWeakness', 'lifeTap', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive'] });
 
-// The hunter: the wowsims presets on their playstyle's Pre-BiS set (the weave set here), Orc, no pet (Lone Wolf; MM
+// The hunter: the wowsims presets on their playstyle's BiS set (the weave set here), Orc, no pet (Lone Wolf; MM
 // and BM bring theirs).
 const HUNTER_LOADOUT = {
   ...DEFAULT_LOADOUT,
@@ -339,7 +339,7 @@ export const SPECS = {
   subtlety: {
     classId: 'rogue',
     name: 'Subtlety', build: 'Subtlety Death Mark',
-    // Subtlety Death Mark (wowsims 8bf5bd4, was Subtlety Hemo): Persuader and Flurry Axe, Hemorrhage, Ghostly Strike,
+    // Subtlety Death Mark (wowsims 8bf5bd4, was Subtlety Hemo): Deathbringer and Eskhandar's Left Claw, Hemorrhage, Ghostly Strike,
     // Premeditation, Preparation, Boot Knife and Death Mark; since wowsims #1659 (9b825ea) on the "Death Mark no Slice"
     // talents again (no Improved Slice and Dice, so the APL leaves Slice and Dice out) and Deadly Poison in the main hand.
     loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, consumables: ROGUE_DEADLY_MH, talentsString: '005320012-320002-025210231321101151' },
@@ -379,7 +379,7 @@ export const SPECS = {
     name: 'Retribution', build: 'Unsealed Wrath',
     // Two-hander, Seal of Command and Seal of Righteousness swapped for Unsealed Wrath's Echoes (the wowsims Unsealed Wrath
     // preset of hotfix 113554), Judgement of the Crusader from the opening Judgement. Precision 3/3 for Reverence since
-    // wowsims cecb84a, so the gear reaches the 8% melee hit cap without Smolderweb's Eye.
+    // wowsims cecb84a. The P1 BiS set (js/data/paladin.js).
     loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.ret, talentsString: '050050002-503-05233011201301351', consumables: PALADIN.CONSUMABLES.ret },
     apl: RET_APL,
     bars: PALADIN_BARS(['judgement', 'holyStrike', 'sealOfCommand', 'sealOfTheCrusader', 'hammerOfWrath', 'exorcism', 'consecration'], ['sealOfRighteousness']),
@@ -567,7 +567,7 @@ Object.assign(SPECS, {
   hemoSf: {
     classId: 'rogue', name: 'Subtlety', build: 'Hemo Seal Fate', base: 'subtlety',
     // wowsims 7121fc7: Hemorrhage and Ghostly Strike from the Subtlety tree with Seal Fate, Cold Blood and Venom from
-    // Assassination (no Death Mark, Boot Knife or Preparation), on the hemo gear (Persuader and Flurry Axe since 8bf5bd4).
+    // Assassination (no Death Mark, Boot Knife or Preparation), on the hemo gear.
     loadout: { ...ROGUE_LOADOUT, items: ROGUE_GEAR.hemo, talentsString: '0053031121135102-02-0052030313210001' },
     apl: ROGUE_SPEC_APL,
     bars: ROGUE_BARS(['hemorrhage', 'sliceAndDice', 'eviscerate', 'shank', 'rupture', 'ghostlyStrike', 'garrote', 'ambush', 'sinisterStrike', 'backstab']),
@@ -620,7 +620,7 @@ Object.assign(SPECS, {
   svMelee: {
     classId: 'hunter', name: 'Survival', build: 'SV Melee', base: 'survival',
     loadout: {
-      // sv_melee.siml (wowsims dc5234c): Careful Aim 5 from Lacerating Strikes and Lethal Attacks, the Pre-BiS melee set;
+      // sv_melee.siml (wowsims dc5234c): Careful Aim 5 from Lacerating Strikes and Lethal Attacks, the BiS melee set;
       // Dense Sharpening Stones on both hands (the main hand's since wowsims 3b33428). wowsims db62027: Survivalist 3 (the guide's) for Deflection 3.
       ...HUNTER_LOADOUT, talentsString: '53200005001-005005-5002302300500221', classOptions: { pet: 'raptor' },
       items: HUNTER.MELEE_GEAR,

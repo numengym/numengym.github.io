@@ -165,11 +165,11 @@ export const GEAR = [
 // Bracers of the Unmade King, Songwood Grasps, Belt of the Archmage, Miststalker Leggings, Summitrider Footpads,
 // Warden's Signet of Brilliance (275982, 'brilliant_watchers_signet_ilvl65'), Signet of Darkhallow, Prism of Duality,
 // Weakness Analyzer, Soulrip Staff with Spellblasting (7662), Swarming Idol. Enchanted as wowsims has them: Arcanum of
-// Focus on head and legs, Spell Power on the neck, Mystic Rugged Armor Kits on chest and feet, Greater Spellpower
-// bracers, Arcane Power gloves; shoulders, back, waist, rings, trinkets and idol bare. (Restoration keeps GEAR.)
+// Rapidity on head and legs (Focus until wowsims 7fa8182, #1779), Spell Power on the neck, Mystic Rugged Armor Kits on
+// chest and feet, Greater Spellpower bracers, Arcane Power gloves; shoulders, back, waist, rings, trinkets and idol bare. (Restoration keeps GEAR.)
 export const BALANCE_GEAR = [
-  { id: 278457, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278270 }, { id: 278307, enchant: 8492 },
-  { id: 280208, enchant: 7665 }, { id: 278941, enchant: 7647 }, { id: 18405 }, { id: 278414, enchant: 2544 },
+  { id: 278457, enchant: 2543 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278270 }, { id: 278307, enchant: 8492 },
+  { id: 280208, enchant: 7665 }, { id: 278941, enchant: 7647 }, { id: 18405 }, { id: 278414, enchant: 2543 },
   { id: 278274, enchant: 8492 }, { id: 275982 }, { id: 278981 }, { id: 278304 }, { id: 272438 }, { id: 278229, enchant: 7662 },
   {}, { id: 272430 },
 ];

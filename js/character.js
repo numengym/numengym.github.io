@@ -130,8 +130,10 @@ const SPELL_HIT_PROCS = { 22268: 0.08 };
 // per minute on landed damaging hits, a weapon hit (Auto Shot and ranged specials on the ranged weapon) on its weapon's
 // speed, for Ancient Power (1265634: 69 to 81 Arcane, a magic hit and crit; doubled against Naga and Satyrs, which our
 // targets never are) (wowsims items_trinkets.go, spells_auto_gen.go override). Its rolls on spell hits, priced on their
-// cast time, are left out: no spec that wears it casts spells.
-const PROC_PPM = { 22321: 1.95, 260205: 2.95 };
+// cast time, are left out: no spec that wears it casts spells. Darkmoon Card: Maelstrom (19289): 23686 at 1 proc per
+// minute on landed melee hits, for Lightning Strike (23687: 250 Nature; doubled against Aquatic enemies, which our targets
+// never are) (wowsims stat_bonus_procs_auto_gen.go, spells_auto_gen.go override).
+const PROC_PPM = { 19289: 1, 22321: 1.95, 260205: 2.95 };
 
 // Enchants whose speed the wowsims stats list carries as pseudo stats (db.json unitStats.pseudoStats 20/21/22: melee,
 // ranged and spell haste percent), which our enchant entries leave out. Arcanum of Rapidity (2543, 22841): 1% attack

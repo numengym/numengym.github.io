@@ -362,26 +362,49 @@ export const THREAT_NAMES = {};
 
 // The wowsims Pre-BiS sets (ui/specs/hunter/dps/gear_sets/prebis_*.gear.siml, the hunter guide's 2026-11-26 Max sets,
 // wowsims db62027 / 85c8858): the best Phase 1 gear outside raids for each playstyle; every set takes Don Julio's Band
-// (Exalted with Alterac Valley), Minor Speed on the boots and Sniper Scope on the ranged weapon. GEAR is the weave set
-// (the spec default, and the weave builds'): Arcanite Reaper and Deep Jungle Rifle, Premier Chain Shoulders and Boots,
-// Devilsaur Gauntlets and Leggings; TURRET_GEAR the turret builds' (Legionite Glaive and Bloodseeker, Pendant of
-// Celerity, Bone Golem Shoulders, Ranger's Belt); MELEE_GEAR SV Melee's (Teebu's Blazing Longsword with Crusader and
+// (Exalted with Alterac Valley), Minor Speed on the boots and Sniper Scope on the ranged weapon. These sets are kept beside
+// the BiS sets below. The weave set: Arcanite Reaper and Deep Jungle Rifle, Premier Chain Shoulders and Boots,
+// Devilsaur Gauntlets and Leggings; the turret builds' (Legionite Glaive and Bloodseeker, Pendant of
+// Celerity, Bone Golem Shoulders, Ranger's Belt); SV Melee's (Teebu's Blazing Longsword with Crusader and
 // Distracting Dagger, Satyr's Bow, Highborne Research Tablet, Arcanum of Rapidity on head and legs, Minor Haste on the
 // gloves). The other sets' gloves take Greater Agility (8206).
-export const GEAR = [
+export const PRE_BIS_WEAVE_GEAR = [
   { id: 252605, enchant: 1508 }, { id: 15411, enchant: 904 }, { id: 272640 }, { id: 13340, enchant: 7667 }, { id: 252483, enchant: 1891 },
   { id: 18375, enchant: 7656 }, { id: 15063, enchant: 8206 }, { id: 272397 }, { id: 15062, enchant: 1508 }, { id: 272496, enchant: 911 },
   { id: 272408 }, { id: 19325 }, { id: 22321 }, { id: 13965 }, { id: 12784, enchant: 2646 }, {}, { id: 280020, enchant: 664 },
 ];
-export const TURRET_GEAR = [
+export const PRE_BIS_TURRET_GEAR = [
   { id: 252605, enchant: 1508 }, { id: 22340, enchant: 904 }, { id: 18686 }, { id: 13340, enchant: 7667 }, { id: 252483, enchant: 1891 },
   { id: 226885, enchant: 7656 }, { id: 15063, enchant: 8206 }, { id: 272397 }, { id: 15062, enchant: 1508 }, { id: 13967, enchant: 911 },
   { id: 272408 }, { id: 19325 }, { id: 13965 }, { id: 22321 }, { id: 250619, enchant: 2646 }, {}, { id: 19107, enchant: 664 },
 ];
-export const MELEE_GEAR = [
+export const PRE_BIS_MELEE_GEAR = [
   { id: 252605, enchant: 2543 }, { id: 15411, enchant: 904 }, { id: 18686 }, { id: 13340, enchant: 7667 }, { id: 252483, enchant: 1891 },
   { id: 18375, enchant: 7656 }, { id: 15063, enchant: 931 }, { id: 272397 }, { id: 15062, enchant: 2543 }, { id: 226881, enchant: 911 },
   { id: 272408 }, { id: 19325 }, { id: 22321 }, { id: 260205 }, { id: 1728, enchant: 1900 }, { id: 18392, enchant: 2564 }, { id: 18323, enchant: 664 },
+];
+
+// The wowsims BiS sets (ui/specs/hunter/dps/gear_sets/bis_*.gear.siml, wowsims 74f0619 / 221b27e): the best gear from Hyjal
+// Summit, the Barrow Deeps, Onyxia and the rank 14 rewards for each playstyle. wowsims' builds still load the Pre-BiS sets;
+// the trainer's wear these. GEAR is the weave set (Strataspike and Crystalstring Hornbow), TURRET_GEAR the turret builds'
+// (Blackmaw Chopper and Featherstorm Longbow), MELEE_GEAR SV Melee's (Deathbringer and Eskhandar's Left Claw).
+export const GEAR = [
+  { id: 252605, enchant: 1508 }, { id: 278271, enchant: 904 }, { id: 280897 }, { id: 278259, enchant: 7667 }, { id: 280896, enchant: 1891 },
+  { id: 278499, enchant: 7656 }, { id: 278205, enchant: 8206 }, { id: 278308 }, { id: 278436, enchant: 1508 }, { id: 280894, enchant: 8737 },
+  { id: 278433 }, { id: 19325 }, { id: 22321 }, { id: 13965 }, { id: 278614, enchant: 2646 },
+  {}, { id: 278666, enchant: 8720 },
+];
+export const TURRET_GEAR = [
+  { id: 252605, enchant: 1508 }, { id: 278271, enchant: 904 }, { id: 280897 }, { id: 278962, enchant: 7667 }, { id: 252483, enchant: 1891 },
+  { id: 278499, enchant: 7656 }, { id: 278205, enchant: 8206 }, { id: 278308 }, { id: 278436, enchant: 1508 }, { id: 280894, enchant: 8737 },
+  { id: 278433 }, { id: 19325 }, { id: 13965 }, { id: 22321 }, { id: 278669, enchant: 2646 },
+  {}, { id: 278219, enchant: 8720 },
+];
+export const MELEE_GEAR = [
+  { id: 278488, enchant: 2543 }, { id: 18205, enchant: 904 }, { id: 280897 }, { id: 18204, enchant: 7667 }, { id: 278935, enchant: 1891 },
+  { id: 278499, enchant: 7656 }, { id: 278205, enchant: 931 }, { id: 278308 }, { id: 278436, enchant: 2543 }, { id: 280894, enchant: 8737 },
+  { id: 278433 }, { id: 19325 }, { id: 22321 }, { id: 19289 }, { id: 17068, enchant: 803 },
+  { id: 18202, enchant: 2564 }, { id: 278666, enchant: 8720 },
 ];
 
 // The presets' consumables, raid buffs and debuffs (ui/specs/hunter/dps/defaults.siml). Not modelled: Dragonbreath

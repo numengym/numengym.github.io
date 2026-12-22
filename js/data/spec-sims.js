@@ -1,13 +1,13 @@
 // Each spec's wowsims number on its default character, rotation and settings: a 3:00 fight on one target (DPS, or
-// { tps } for a tank). Made by tools/spec-sims.html on 2026-11-04, on wowsims 92c4c35; shown in the main menu's spec tooltips.
+// { tps } for a tank). Made by tools/spec-sims.html on 2026-12-22, on wowsims 461de2d; shown in the main menu's spec tooltips.
 export const SPEC_SIMS = {
-  fury: 796, arms: 735, prot: { tps: 859 },
-  assassination: 821, combat: 796, subtlety: 810, combatBs: 774, combatVenom: 747,
-  arcane: 793, fire: 881, frost: 772, arcaneFire: 872, ffb: 816,
-  shadow: 806, smite: 465,
-  elemental: 770, enhancement: 934,
-  marksmanship: 936, survival: 820, beastMastery: 858, svWeave: 1027, svMelee: 769,
-  affliction: 798, demonology: 787, destruction: 782, demoShadowBrand: 765,
-  balance: 953, feralCat: 943, feralBear: { tps: 995 }, catHybrid: 874, bearHybrid: { tps: 902 },
-  retribution: 845, holyShock: 742, protPaladin: { tps: 1148 },
+  fury: 1052, arms: 1006, prot: { tps: 2108 },
+  assassination: 1121, combat: 1124, subtlety: 1238, combatBs: 1039, combatVenom: 1140, hemoSf: 1170,
+  arcane: 907, fire: 1020, frost: 930, arcaneFire: 1011, ffb: 913,
+  shadow: 995, smite: 385,
+  elemental: 958, enhancement: 1062,
+  marksmanship: 1002, survival: 836, beastMastery: 1022, svWeave: 1089, svMelee: 1053,
+  affliction: 978, demonology: 994, destruction: 948, demoShadowBrand: 1012,
+  balance: 919, feralCat: 955, feralBear: { tps: 1743 }, catHybrid: 808, bearHybrid: { tps: 1971 },
+  retribution: 983, holyShock: 720, protPaladin: { tps: 1568 },
 };

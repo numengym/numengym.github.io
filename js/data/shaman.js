@@ -245,16 +245,17 @@ export const THREAT_NAMES = {};
 // Darkhallow, Band of the Bound Wyrm, Weakness Analyzer, Prism of Duality, Bandalar's Grasp with Revelation and
 // Crystalline Rampart with Critical Strike, Totem of the Storm (1b3a233, #1666: Starshaper Vestments, Legionmaster's
 // Handgrips and Signet of Darkhallow for Robe of Withered Boughs, Grips of Influence and Brilliant Watcher's Signet).
+// Both sets wear Arcanum of Rapidity on head and legs since 7fa8182 (#1779), in place of Focus.
 export const GEAR = [
-  { id: 278457, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278959 }, { id: 278270 },
+  { id: 278457, enchant: 2543 }, { id: 278495, enchant: 8218 }, { id: 278959 }, { id: 278270 },
   { id: 278307, enchant: 8492 }, { id: 279494, enchant: 7665 }, { id: 278988, enchant: 8213 }, { id: 279489 },
-  { id: 278414, enchant: 2544 }, { id: 278301, enchant: 8492 }, { id: 278981 }, { id: 278395 },
+  { id: 278414, enchant: 2543 }, { id: 278301, enchant: 8492 }, { id: 278981 }, { id: 278395 },
   { id: 272438 }, { id: 278304 }, { id: 278209, enchant: 8217 }, { id: 278658, enchant: 7664 }, { id: 23199 },
 ];
 export const PRE_RAID_GEAR = [
-  { id: 227002, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 227003 }, { id: 272411 },
+  { id: 227002, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 227003 }, { id: 272411 },
   { id: 280057, enchant: 8492 }, { id: 227001, enchant: 7665 }, { id: 227006, enchant: 8213 }, { id: 227008 },
-  { id: 252486, enchant: 2544 }, { id: 227007, enchant: 8492 }, { id: 272406 }, { id: 22339 },
+  { id: 252486, enchant: 2543 }, { id: 227007, enchant: 8492 }, { id: 272406 }, { id: 22339 },
   { id: 272438 }, { id: 18471 }, { id: 13937, enchant: 7662 }, {}, { id: 23199 },
 ];
 
