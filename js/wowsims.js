@@ -23,7 +23,9 @@ const RAID_BUFF_KEYS = Object.fromEntries(Object.entries(RENAMED_RAID_BUFFS).map
 // bools until wowsims b6657d3), and one value of the wrong type makes wowsims refuse the whole import.
 const NUMERIC_BUFFS = new Set(['strengthOfEarthTotem', 'graceOfAirTotem', 'battleShout', 'manaSpringTotem', 'manaTideTotems', 'retributionAuraSpellPower',
   'atieshMage', 'atieshWarlock', 'atieshDruid', 'atieshPriest', 'stoneskinTotem', 'darkInspiration', 'greaterBlessingOfMight', 'greaterBlessingOfWisdom',
-  'innervates', 'powerInfusions', 'thornsSpellPower']);
+  'innervates', 'powerInfusions', 'thornsSpellPower',
+  // Debuffs: Judgement of the Crusader is a TristateEffect since wowsims d09b431, Puncture Armor a count.
+  'judgementOfTheCrusader', 'punctureArmor']);
 function buffFields(obj) {
   if (!obj) return obj;
   const out = {};
