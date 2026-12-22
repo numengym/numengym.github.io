@@ -4,7 +4,7 @@
 A browser trainer for practising WoW Forever rotations on training dummies and a boss. Warrior (Fury, Arms and
 Protection), Rogue (Assassination, Combat, Subtlety), Mage (Arcane, Fire, Frost), Paladin (Retribution, Holy Shock,
 Protection), Priest (Shadow, Smite), Shaman (Elemental, Enhancement), Hunter (Beast Mastery, Marksmanship, Survival), Warlock (Affliction, Demonology, Destruction) and Druid (Balance, Feral Cat, Feral Bear), each with the wowsims preset
-builds it can play (Combat Muti, Combat BS, Subtlety BS, Arcane Fire, FFB, SM/Ruin, Demo Shadow Brand, the feral Hybrid, the hunter's SV Weave and SV Melee);
+builds it can play (Combat Muti, Combat BS, Subtlety BS, Arcane Fire, FFB, Demo Shadow Brand, the feral Hybrid, the hunter's SV Weave and SV Melee);
 keybind presets, the rotation helper and the HUD are set up per class and spec.
 Combat formulas and item data come from [wowsims/forever](https://github.com/wowsims/forever) (MIT).
 

@@ -4,8 +4,9 @@ import { DEFAULT_SPEC, SPECS } from './data/specs.js';
 import { classOf } from './classes/index.js';
 
 // Builds wowsims dropped, and the build a player saved on one plays instead: MM Weave had SV Weave's talents, and BM
-// Weave sims below the BM build (wowsims 5e115e6).
-const DROPPED_SPECS = { mmWeave: 'svWeave', bmWeave: 'beastMastery' };
+// Weave sims below the BM build (wowsims 5e115e6); SM/Ruin left the warlock builds, its saved settings running Aff
+// (Wrack) (wowsims d0cbc50).
+const DROPPED_SPECS = { mmWeave: 'svWeave', bmWeave: 'beastMastery', smRuin: 'affliction' };
 
 function storedSpec() {
   try {

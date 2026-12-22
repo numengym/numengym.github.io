@@ -1,5 +1,5 @@
 // The warlock's rotations, the single-target parts of the wowsims Forever builds (ui/specs/warlock/dps/builds:
-// aff_wrack, demo_fire_brand, demo_shadow_brand, destro, sm_ruin), with the assigned curse cast by name and without the
+// aff_wrack, demo_fire_brand, demo_shadow_brand, destro), with the assigned curse cast by name and without the
 // multi-target groups and the moving. The rotation helper and the sim both play them.
 const S = (id) => ({ spellId: { spellId: id } });
 const c = (v) => ({ const: { val: String(v) } });
@@ -167,29 +167,6 @@ export const DESTRUCTION_APL = {
     cast(LIFE_TAP, and(cmp({ currentManaPercent: {} }, 'OpLt', c('35%')), cmp(LEFT, 'OpGt', c('60s')))),
     cast(IMMOLATE, cmp({ dotRemainingTime: S(IMMOLATE) }, 'OpLt', { spellCastTime: S(INCINERATE) })),
     cast(INCINERATE),
-    cast(LIFE_TAP),
-  ],
-};
-
-// SM/Ruin (ui/specs/warlock/dps/builds/sm_ruin): the curse, Bane of Doom while a whole minute is left, Shadow Bolt on
-// Shadow Trance, else Amplify Curse and Bane of Agony, Corruption, Siphon Life and Immolate kept up, Shadow Bolt, Life
-// Tap. The sim weighs each damage over time against Shadow Bolt's damage per cast time; on one target with this gear
-// they all win, so they are cast whenever they are down and will tick out.
-export const SM_RUIN_APL = {
-  // wowsims b45e7bb: a pre-pull holding only the staff, at -1.5 s.
-  prepullActions: [{ action: { castSpell: { spellId: { itemId: STAFF } } }, doAtValue: c('-1.5s') }],
-  priorityList: [
-    { action: { autocastOtherCooldowns: {} } },
-    cast(ELEMENTS, not(onTarget(ELEMENTS))),
-    cast(DOOM, cmp(LEFT, 'OpGe', c('60s'))),
-    cast(SHADOW_BOLT, { auraIsActive: { auraId: { spellId: 17941 } } }),
-    cast(AMPLIFY, and(not(dotUp(DOOM)), not(dotUp(AGONY)), not({ auraIsActive: { auraId: { spellId: AMPLIFY } } }))),
-    cast(AGONY, and(not(dotUp(DOOM)), not(dotUp(AGONY)), cmp(LEFT, 'OpGt', c('12s')))),
-    cast(CORRUPTION, and(not(dotUp(CORRUPTION)), cmp(LEFT, 'OpGt', c('9s')))),
-    cast(SIPHON_LIFE, and(not(dotUp(SIPHON_LIFE)), cmp(LEFT, 'OpGt', c('15s')))),
-    cast(IMMOLATE, and(not(dotUp(IMMOLATE)), cmp(LEFT, 'OpGt', c('7.5s')))),
-    cast(LIFE_TAP, MANA_LOW),
-    cast(SHADOW_BOLT),
     cast(LIFE_TAP),
   ],
 };

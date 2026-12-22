@@ -49,7 +49,6 @@ export const SPEC_MACROS = {
   fire: [{ id: 'aplCombustion', name: 'Combustion Burst', replaces: 'combustion', text: BURST('Combustion', { potion: false }) }],
   affliction: [AMPLIFY('Bane of Agony', true)],
   destruction: [AMPLIFY('Curse of the Elements', false)],
-  smRuin: [AMPLIFY('Curse of the Elements', false)],
   assassination: [COLD_BLOOD], combat: [COLD_BLOOD], combatBs: [COLD_BLOOD], combatVenom: [COLD_BLOOD],
   subtlety: [COLD_BLOOD, PREMED], hemoSf: [COLD_BLOOD, PREMED],
   feralBear: BEAR, bearHybrid: BEAR,

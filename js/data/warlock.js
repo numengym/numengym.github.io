@@ -222,7 +222,7 @@ export const THREAT_NAMES = {};
 // Leggings of Torment, f7615a6; every set to its requested boundaries, Headmaster's Charge with Spellblasting on Aff,
 // Demo Fire and Destro, 337c1f1; DPS-only enchants, Arcanum of Focus on the legs, 4b90e05 and 1698a76;
 // the cloak bare since 32815b6, as phase 1 holds no Subtlety), the Demo (Fire Brand) set the default (wowsims' default gear, as its default
-// rotation). SM/Ruin and Demo (Shadow Brand) wear theirs from their build exports (wowsims-builds.js).
+// rotation). Demo (Shadow Brand) wears its from their build exports (wowsims-builds.js).
 export const GEAR_SETS = {
   aff: [
     { id: 22267, enchant: 2544 }, { id: 18691, enchant: 8218 }, { id: 18681 }, { id: 272411 }, { id: 14153, enchant: 8492 },

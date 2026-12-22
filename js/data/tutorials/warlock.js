@@ -11,15 +11,6 @@ export const TUTORIALS = {
     { title: 'Life Tap', abilities: ['lifeTap', 'conjured'], text: '<b>Life Tap</b> below 6% mana with more than 15 sec left, or when you cannot afford anything else. Take a Demonic Rune or mana potion once its mana fits under your maximum.' },
     { title: 'What to watch', text: 'Watch your damage over time on the target and Shadow Trance. The APL plays one target; Hellfire and Rain of Fire are on your bar for packs. With the <b>Rotation helper</b> on (Settings), a green border marks the next ability the APL would press.' },
   ],
-  smRuin: [
-    { title: 'SM/Ruin Warlock', text: 'Shadow Mastery and Ruin: a <b>Shadow Bolt</b> caster with big crits, keeping every affliction and Bane of Doom ticking on the target. Your Succubus fights beside you.' },
-    { title: 'Curse of the Elements and Bane of Doom', abilities: ['curseOfElements', 'baneOfDoom'], text: 'Keep <b>Curse of the Elements</b> on the target. Then cast <b>Bane of Doom</b> whenever at least 60 sec of the fight are left: it deals one big hit when it ends.' },
-    { title: 'Shadow Trance', abilities: ['shadowBolt'], text: 'When Corruption procs <b>Shadow Trance</b>, your next Shadow Bolt is instant: cast it before refreshing anything else.' },
-    { title: 'Bane of Agony', abilities: ['baneOfAgony', 'amplifyCurse'], text: 'With no Bane of Doom up (too little fight left for one), use <b>Amplify Curse</b> and then <b>Bane of Agony</b>, while more than 12 sec are left.' },
-    { title: 'Corruption, Siphon Life, Immolate', abilities: ['corruption', 'siphonLife', 'immolate'], text: 'Keep <b>Corruption</b>, <b>Siphon Life</b> and <b>Immolate</b> up, as long as there is time left for them to tick: more than 9, 15 and 7.5 sec.' },
-    { title: 'Shadow Bolt and Life Tap', abilities: ['shadowBolt', 'lifeTap'], text: 'Everything else is <b>Shadow Bolt</b>. <b>Life Tap</b> when you are below 30% mana with more than 60 sec left, or when you cannot afford a Shadow Bolt.' },
-    { title: 'What to watch', text: 'Watch Shadow Trance and your damage over time on the target. The APL plays one target. With the <b>Rotation helper</b> on (Settings), a green border marks the next ability the APL would press, a blue one a cooldown to press now.' },
-  ],
   demonology: [
     { title: 'Demonology Warlock', text: 'Fire Brand: your Imp is out and the Succubus given up, keeping her 15% more Fire damage. <b>Searing Pain</b> brands the target for the Imp and fills, <b>Bane of Doom</b> is the big hit. You open with Soul Fire and Immolate cast before the pull.' },
     { title: 'Curse of the Elements and Bane of Doom', abilities: ['curseOfElements', 'baneOfDoom'], text: 'Keep <b>Curse of the Elements</b> on the target. Cast <b>Bane of Doom</b> whenever more than 60 sec of the fight are left: one huge hit when its minute is up.' },

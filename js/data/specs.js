@@ -8,7 +8,7 @@ import { ROGUE_APL } from './rogue-apl.js';
 import { CONSUMABLES as ROGUE_CONSUMABLES, GEAR as ROGUE_GEAR } from './rogue.js';
 import { withVariables } from '../apl.js';
 import { ARCANE_APL, FIRE_APL, FROST_APL } from './mage-apl.js';
-import { ARCANE_FIRE_APL, DEMO_SHADOW_BRAND, FFB_APL, SM_RUIN, SMITE, SMITE_APL } from './wowsims-builds.js';
+import { ARCANE_FIRE_APL, DEMO_SHADOW_BRAND, FFB_APL, SMITE, SMITE_APL } from './wowsims-builds.js';
 import * as MAGE from './mage.js';
 import { HOLY_SHOCK_APL, PROT_PALADIN_APL, RET_APL } from './paladin-apl.js';
 import * as PALADIN from './paladin.js';
@@ -17,7 +17,7 @@ import * as PRIEST from './priest.js';
 import { ELEMENTAL_APL, ENHANCEMENT_APL } from './shaman-apl.js';
 import * as SHAMAN from './shaman.js';
 import { BALANCE_APL } from './druid-apl.js';
-import { AFFLICTION_APL, DEMONOLOGY_APL, DEMO_SHADOW_BRAND_APL, DESTRUCTION_APL, SM_RUIN_APL } from './warlock-apl.js';
+import { AFFLICTION_APL, DEMONOLOGY_APL, DEMO_SHADOW_BRAND_APL, DESTRUCTION_APL } from './warlock-apl.js';
 import { BEAST_MASTERY_APL, MARKSMANSHIP_APL, SURVIVAL_APL } from './hunter-apl.js';
 import { MELEE_APL, WEAVE_APL } from './hunter-weave-apl.js';
 import * as HUNTER from './hunter.js';
@@ -597,13 +597,6 @@ Object.assign(SPECS, {
     apl: SMITE_APL,
     bars: { main: ['smite', 'holyFire', 'penance', 'shadowWordPain', 'smiteR5', 'holyFireR5', 'holyNova'], stances: [], cds: ['powerInfusion', 'innerFocus', 'darkSacrifice', 'touchOfWeakness', 'racial', 'trinket1', 'trinket2', 'potion', 'offensivePotion', 'defensivePotion', 'conjured'] },
   },
-  smRuin: {
-    classId: 'warlock', name: 'Affliction', build: 'SM/Ruin', base: 'affliction',
-    // Shadow Mastery and Ruin: Shadow Bolt and every affliction, the Succubus out; Orc and its gear, as the build export.
-    loadout: exportLoadout(WARLOCK_LOADOUT, SM_RUIN, { summon: 'succubus' }),
-    apl: SM_RUIN_APL,
-    bars: SPECS.affliction.bars,
-  },
   demoShadowBrand: {
     classId: 'warlock', name: 'Demonology', build: 'Demo (Shadow Brand)', base: 'demonology',
     // The Succubus out and the Imp given up (Demonic Sacrifice), Shadow Bolt and Demonic Brand's Shadow.
@@ -741,7 +734,6 @@ const MAIN_BARS = {
   restoShaman: ['curePoison', 'lesserHealingWave', 'riptide', 'chainHeal', 'healingWave', 'cureDisease'],
   retribution: ['sealOfTheCrusader', 'hammerOfWrath', 'sealOfCommand', 'judgement', 'holyStrike', 'sealOfRighteousness', 'consecration', 'exorcism'],
   shadow: ['devouringPlague', 'shadowWordPain', 'mindBlast', 'mindFlay', 'shadowWordDeath'],
-  smRuin: ['hellfire', 'drainSoul', 'wrack', 'baneOfDoom', 'immolate', 'corruption', 'shadowBolt', 'baneOfAgony', 'siphonLife', 'curseOfElements', 'lifeTap', 'drainLife', 'rainOfFire'],
   smite: ['holyNova', 'shadowWordPain', 'holyFire', 'smite', 'penance', 'smiteR5', 'holyFireR5', 'wand'],
   subtlety: ['backstab', 'ghostlyStrike', 'sliceAndDice', 'shank', 'hemorrhage', 'deathMark', 'garrote', 'ambush', 'rupture', 'sinisterStrike'],
   survival: ['striderKick', 'wingClip', 'scorpidSting', 'volley', 'immolationTrap', 'huntersMark', 'multiShot', 'arcaneShot', 'serpentSting', 'aimedShot', 'explosiveTrap', 'sniperShot', 'aimedShotRank1', 'serpentStingRank4', 'raptorStrike', 'mongooseBite', 'counterattack'],
