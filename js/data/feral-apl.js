@@ -155,8 +155,9 @@ const AP_REDUCTION_COVERED = or(
 // Bear (one list for every target count since wowsims 513fc9b; retuned in #1256): Barkskin at 60% health or less, the
 // reactive defensive trinkets, the racial, the Goblin Sapper Charge, the defensive potion when ready (with none, the
 // offensive one below 20 rage), Frenzied Regeneration at 28% health or less, Demoralizing Roar kept up, Primal Bite on
-// cooldown, Lacerate as the filler (Swipe without it), and Maul while it leaves enough for a coming Primal Bite. No
-// Enrage row since #1256.
+// cooldown, on two or more targets five Lacerates kept on the main target and on three or more Swipe (wowsims #1773),
+// Lacerate as the filler (Swipe without it), and Maul while it leaves enough for a coming Primal Bite. No Enrage row
+// since #1256.
 const HEALTH_LE = (pct) => cmp({ currentHealthPercent: {} }, 'OpLe', c(`${pct}%`));
 const ITEM = (itemId) => ({ spellId: { itemId } });
 const BARKSKIN_UP = { auraIsActive: { auraId: { spellId: 22812 } } };
@@ -182,6 +183,17 @@ export const BEAR_APL = {
     cast(22842, HEALTH_LE(28)),
     cast(9898, not(AP_REDUCTION_COVERED)),
     cast(PRIMAL_BITE, known(PRIMAL_BITE)),
+    // On two or more targets, five Lacerates kept on the main target (refreshed under 7 s) before Swipe (wowsims
+    // 87a2622/c36977f, #1773). wowsims' next row, Lacerate kept the same way on the second target when there are
+    // exactly two, casts on next_target, which the trainer's helper cannot do yet (SPEC_NOTES); its bleed-immune
+    // checks are left out, as the trainer's targets all bleed.
+    cast(1235827, and(
+      cmp({ numberTargets: {} }, 'OpGe', c(2)),
+      known(1235827),
+      or(cmp({ auraNumStacks: onTarget(1235827) }, 'OpLt', c(5)), cmp({ auraRemainingTime: onTarget(1235827) }, 'OpLt', c('7s'))),
+    )),
+    // Swipe as the filler on three or more targets (wowsims 87a2622).
+    cast(9908, cmp({ numberTargets: {} }, 'OpGe', c(3))),
     cast(1235827, known(1235827)),
     cast(9908, not(known(1235827))),
     cast(9881, MAUL_LEAVES_PRIMAL_BITE),
