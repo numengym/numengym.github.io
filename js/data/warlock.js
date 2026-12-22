@@ -218,26 +218,25 @@ export const METER_NAMES = { petMelee: 'Melee (demon)', lashOfPain: 'Lash of Pai
 export const METER_ICONS = { petMelee: 'spell_shadow_summonsuccubus', lashOfPain: 'spell_shadow_curse', firebolt: 'spell_fire_firebolt', demonicBrand: 'spell_fire_soulburn' };
 export const THREAT_NAMES = {};
 
-// One wowsims gear set per build (ui/specs/warlock/dps/gear_sets/<build>.gear.json, wowsims 79d2236 and 62e05b2; Aff's
-// Leggings of Torment, f7615a6; every set to its requested boundaries, Headmaster's Charge with Spellblasting on Aff,
-// Demo Fire and Destro, 337c1f1; DPS-only enchants, Arcanum of Focus on the legs, 4b90e05 and 1698a76;
-// the cloak bare since 32815b6, as phase 1 holds no Subtlety), the Demo (Fire Brand) set the default (wowsims' default gear, as its default
-// rotation). Demo (Shadow Brand) wears its from their build exports (wowsims-builds.js).
+// One wowsims gear set per build (ui/specs/warlock/dps/gear_sets/<build>.gear.json), the P1 set each build equips since
+// wowsims #1746 (3f2f5c7 Aff, 3c0b832 Demo Fire, 23e9b32 Destro; their Pre-raid sets beside them stay in wowsims' gear
+// picker), the Demo (Fire Brand) set the default (wowsims' default gear, as its default rotation). Demo (Shadow Brand)
+// wears its P1 set from its build export (wowsims-builds.js, e306e10).
 export const GEAR_SETS = {
   aff: [
-    { id: 22267, enchant: 2544 }, { id: 18691, enchant: 8218 }, { id: 18681 }, { id: 272411 }, { id: 14153, enchant: 8492 },
-    { id: 18497, enchant: 7665 }, { id: 18407, enchant: 8492 }, { id: 18405 }, { id: 22342, enchant: 2544 }, { id: 11822, enchant: 8492 },
-    { id: 22433 }, { id: 12545 }, { id: 18467 }, { id: 272438 }, { id: 13937, enchant: 7662 }, {}, { id: 13396 },
+    { id: 278280, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278539 }, { id: 14153, enchant: 8492 },
+    { id: 19595, enchant: 7665 }, { id: 278971, enchant: 8492 }, { id: 18405 }, { id: 279495, enchant: 2544 }, { id: 278463, enchant: 8492 },
+    { id: 275982 }, { id: 278981 }, { id: 18467 }, { id: 272438 }, { id: 278229, enchant: 7662 }, {}, { id: 278226 },
   ],
   demo: [
-    { id: 22267, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 18681 }, { id: 272411 }, { id: 14153, enchant: 8492 },
-    { id: 18497, enchant: 7665 }, { id: 226911, enchant: 8492 }, { id: 18405 }, { id: 13170, enchant: 2544 }, { id: 11822, enchant: 8492 },
-    { id: 272406 }, { id: 22339 }, { id: 18467 }, { id: 13968 }, { id: 13937, enchant: 7662 }, {}, { id: 13938 },
+    { id: 278615, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278539 }, { id: 278236, enchant: 8492 },
+    { id: 279047, enchant: 7665 }, { id: 278971, enchant: 8492 }, { id: 18405 }, { id: 278389, enchant: 2544 }, { id: 278463, enchant: 8492 },
+    { id: 278981 }, { id: 278395 }, { id: 18467 }, { id: 272438 }, { id: 278229, enchant: 7662 }, {}, { id: 278226 },
   ],
   destro: [
-    { id: 22267, enchant: 2544 }, { id: 22403, enchant: 8218 }, { id: 18681 }, { id: 272411 }, { id: 14153, enchant: 8492 },
-    { id: 18497, enchant: 7665 }, { id: 14146, enchant: 8492 }, { id: 18405 }, { id: 13170, enchant: 2544 }, { id: 11822, enchant: 8492 },
-    { id: 272406 }, { id: 22339 }, { id: 13968 }, { id: 272438 }, { id: 13937, enchant: 7662 }, {}, { id: 13938 },
+    { id: 278615, enchant: 2544 }, { id: 278495, enchant: 8218 }, { id: 278946 }, { id: 278539 }, { id: 278236, enchant: 8492 },
+    { id: 279047, enchant: 7665 }, { id: 278971, enchant: 8492 }, { id: 18405 }, { id: 278389, enchant: 2544 }, { id: 278501, enchant: 8492 },
+    { id: 278395 }, { id: 278981 }, { id: 18467 }, { id: 272438 }, { id: 278229, enchant: 7662 }, {}, { id: 278226 },
   ],
 };
 export const GEAR = GEAR_SETS.demo;

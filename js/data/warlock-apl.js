@@ -21,7 +21,8 @@ const group = (name, condition) => ({ action: { groupReference: { groupName: nam
 const precast = (id) => ({ action: { castSpell: S(id) }, doAtValue: { math: { op: 'OpMul', lhs: { math: { op: 'OpAdd', lhs: { spellCastTime: S(id) }, rhs: { spellTravelTime: S(id) } } }, rhs: c('-0.9') } } });
 const at = (id, when) => ({ action: { castSpell: S(id) }, doAtValue: c(when) });
 // Headmaster's Charge (13937) used with the first pre-pull cast, listed before it (wowsims b45e7bb): no GCD, so the
-// opener keeps its timing and the staff's Intellect (18264) is up for the pre-pull cast.
+// opener keeps its timing and the staff's Intellect (18264) is up for the pre-pull cast. The P1 sets (wowsims #1746)
+// wear no staff, so it does nothing there, as in wowsims' unchanged rotations.
 const STAFF = 13937;
 const staffWith = (first) => ({ action: { castSpell: { spellId: { itemId: STAFF } } }, doAtValue: first.doAtValue });
 const withStaff = (...rows) => [staffWith(rows[0]), ...rows];
