@@ -18,11 +18,12 @@ export const PUNCTURE_PER_STACK = 100; // Puncture Armor 17315 (Bashguuder, Rive
 // rollWielderHits, a059fda, afc3b61, EV-0152): the target dodges 6.5% of them (wielderStrikeDodgeChance), and one that
 // lands off a swing (a swing's share of the wielder's hits) rolls the proc once more. Armor Shatter 16928 is on the
 // magic table and lands every roll.
-// { kind on the target, item, swing speed, procs per minute, duration, max stacks, strike } (db: 12798, 13204, 13286, 9485).
+// { kind on the target, item, swing speed, procs per minute, duration, max stacks, strike } (db: 12798, 13204, 13286, 9485;
+// the rates are the items' own in db.js: Bashguuder 3 and Rivenspike 1.95 by the wowsims log count of 21 December, EV-0147).
 export const RAID_WEAPON_DEBUFFS = {
   shatter: { kind: 'shatter', item: 12798, speed: 2.4, ppm: 1, duration: 45, max: 3 }, // Annihilator, 16928
-  1: { kind: 'puncture', item: 13204, speed: 1.8, ppm: 3.2, duration: 30, max: 3, strike: true }, // Bashguuder, 17315
-  2: { kind: 'puncture', item: 13286, speed: 2.9, ppm: 1.6, duration: 30, max: 3, strike: true }, // Rivenspike, 17315
+  1: { kind: 'puncture', item: 13204, speed: 1.8, ppm: 3, duration: 30, max: 3, strike: true }, // Bashguuder, 17315
+  2: { kind: 'puncture', item: 13286, speed: 2.9, ppm: 1.95, duration: 30, max: 3, strike: true }, // Rivenspike, 17315
   3: { kind: 'vibro', item: 9485, speed: 1.6, ppm: 1, duration: 30, max: 1, strike: true }, // Vibroblade, 1293005
 };
 const WIELDER_OTHER_HITS_PER_MINUTE = 48;
