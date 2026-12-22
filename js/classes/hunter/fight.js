@@ -104,9 +104,10 @@ export class HunterFight extends CasterFight {
     return target ? rap + this.beastAp() : rap;
   }
 
-  // Ranged haste: the quiver, Rapid Fire, Quick Shots, haste from items and the racial. Casts take it too.
+  // Ranged haste: the quiver, Rapid Fire, Quick Shots, haste from items and enchants (Arcanum of Rapidity) and the racial.
+  // Casts take it too.
   hasteMult() {
-    let h = (1 + QUIVER_HASTE) * this.tempStats().hasteMult * this.wildstalkerHaste();
+    let h = (1 + QUIVER_HASTE) * this.tempStats().hasteMult * this.wildstalkerHaste() * (this.c.enchantSpeedMult || 1);
     if (this.aura('rapidFire')) h *= 1 + ABILITIES.rapidFire.haste;
     if (this.aura('quickShots')) h *= 1 + HAWK.quickShots;
     const r = this.racialActive();

@@ -133,6 +133,13 @@ const SPELL_HIT_PROCS = { 22268: 0.08 };
 // cast time, are left out: no spec that wears it casts spells.
 const PROC_PPM = { 22321: 1.95, 260205: 2.95 };
 
+// Enchants whose speed the wowsims stats list carries as pseudo stats (db.json unitStats.pseudoStats 20/21/22: melee,
+// ranged and spell haste percent), which our enchant entries leave out. Arcanum of Rapidity (2543, 22841): 1% attack
+// speed and, since the 2026-12-22 evening hotfix, 1% casting speed (A_MOD_MELEE_RANGED_HASTE_2 and
+// A_MOD_CASTING_SPEED_NOT_STACK; wowsims 6ac17e1). Each enchanted item multiplies on its own: on head and legs it is
+// 1.01 * 1.01 (wowsims sim/core/enchant_speed_test.go TestEquipSpeedAppliesPerItem).
+const ENCHANT_SPEED = { 2543: 0.01 };
+
 // Weapon procs whose trigger is not what the wearer gains: Malown's Slam (13393): its chance on hit 17500 (2 procs per
 // minute, wowsims' override weapon_procs.go since 1380e5b, EV-0150) is the stun alone, which we leave out as wowsims does, and each
 // proc puts Surge of Strength (17499: 53 Strength for 20 sec) on the wearer, a spell no effect of 17500 casts (wowsims
@@ -196,6 +203,7 @@ export function computeSheet(loadout, opts = {}) {
   let ranged = null;
   let shield = false;
   let bsT2Pieces = 0;
+  let enchantSpeedMult = 1; // melee, ranged and casting speed from enchants (ENCHANT_SPEED)
   const sets = {}; // set name -> pieces worn
   const itemSkill = {}; // wowsims WeaponSkill -> weapon skill the worn items add (every copy counts)
 
@@ -224,6 +232,7 @@ export function computeSheet(loadout, opts = {}) {
       const ench = enchantsById.get(spec.enchant);
       if (ench) {
         addStats(s, ench.s);
+        enchantSpeedMult *= 1 + (ENCHANT_SPEED[ench.id] || 0);
         flat += ench.wd || 0;
         enchantName = ench.n;
         for (const fx of ench.fx || []) {
@@ -487,7 +496,9 @@ export function computeSheet(loadout, opts = {}) {
     // Protection preset imply about 20% more than this sum.
     armor: Math.round((s[STAT.armor] || 0) + (s[STAT.bonusArmor] || 0) + (s[STAT.armorNoMods] || 0) + b.playerArmor + agi * 2),
     itemArmor: (s[STAT.armor] || 0) + (s[STAT.bonusArmor] || 0), // the items' armor, which Dire Bear Form scales
-    attackSpeedMult: racial.attackSpeedMult || 1,
+    // Melee and casting speed (unit.js hasteMult, which casters' spells take too): the racial's and the enchants'.
+    attackSpeedMult: (racial.attackSpeedMult || 1) * enchantSpeedMult,
+    enchantSpeedMult, // the enchants' alone, for a hunter's ranged haste
     hastePct: round2((s[STAT.haste] || 0) / RATING.haste + pct.hastePct + (adj.hastePct || 0)),
     expertisePct: round2((s[STAT.expertise] || 0) / RATING.expertise + pct.expertisePct + (adj.expertisePct || 0)),
     mh: mh || { ...FALLBACK_WEAPON },
