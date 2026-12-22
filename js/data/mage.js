@@ -70,23 +70,23 @@ export const TALENT = {
 export const ABILITIES = {
   // 10181 (Rank 10, the last trainer rank): 3 s, 260 mana, 386 + 2.9 x 4 levels, 81.4% of spell power.
   frostbolt: { name: 'Frostbolt', spellId: 10181, icon: 'spell_frost_frostbolt02', key: '1', school: 'frost', binary: true, castTime: 3, cost: 260, base: 397.6, variance: 0.0762, coef: 0.814, speed: 28, chill: true, gcd: true, spell: true },
-  // 10151 (Rank 11): 3.5 s, 395 mana, 451, 100%; burns for 14 every 2 s for 8 s.
-  fireball: { name: 'Fireball', spellId: 10151, icon: 'spell_fire_flamebolt', key: '1', school: 'fire', castTime: 3.5, cost: 395, base: 451, variance: 0.2414, coef: 1, speed: 24, dot: { tick: 14, period: 2, ticks: 4 }, gcd: true, spell: true },
+  // 10151 (Rank 11): 3.5 s, 395 mana, 510 (hotfix 2026-12-22, wowsims fc562e6; was 451), 100%; burns for 14 every 2 s for 8 s.
+  fireball: { name: 'Fireball', spellId: 10151, icon: 'spell_fire_flamebolt', key: '1', school: 'fire', castTime: 3.5, cost: 395, base: 510, variance: 0.2414, coef: 1, speed: 24, dot: { tick: 14, period: 2, ticks: 4 }, gcd: true, spell: true },
   // 1237313 (Rank 3): Fire and Frost, 3 s, 370 mana: 292 (15% spread) + 81.4% of spell power, then 19 every 3 s for 9 s; a
   // Chill (Fingers of Frost), a Fire spell for Ignite, Heating Up and Fire Power (frostfire_bolt.go).
   frostfireBolt: { name: 'Frostfire Bolt', spellId: 1237313, icon: 'ability_mage_frostfirebolt', key: '', school: 'frostfire', binary: true, castTime: 3, cost: 370, base: 292, variance: 0.1534, coef: 0.814, speed: 24, dot: { tick: 19, period: 3, ticks: 3 }, chill: true, gcd: true, spell: true },
-  // 10207 (Rank 7): 1.5 s, 150 mana, 181, 42.9%.
-  scorch: { name: 'Scorch', spellId: 10207, icon: 'spell_fire_soulburn', key: '2', school: 'fire', castTime: 1.5, cost: 150, base: 181.4, variance: 0.1654, coef: 0.429, gcd: true, spell: true },
-  // 10199 (Rank 7): instant, 8 s cooldown, 340 mana, 453, 42.9%.
-  fireBlast: { name: 'Fire Blast', spellId: 10199, icon: 'spell_fire_fireball', key: '3', school: 'fire', cost: 340, cd: 8, base: 453, variance: 0.166, coef: 0.429, gcd: true, spell: true },
-  // 18809 (Rank 8, talent): 6 s, 440 mana, 583, 100%; 53 + 15% of spell power every 3 s for 12 s.
-  pyroblast: { name: 'Pyroblast', spellId: 18809, icon: 'spell_fire_fireball02', key: '4', school: 'fire', castTime: 6, cost: 440, base: 583, variance: 0.2167, coef: 1, speed: 24, dot: { tick: 53, coef: 0.15, period: 3, ticks: 4 }, talent: 'pyroblast', gcd: true, spell: true },
-  // 1239700 (Rank 5, talent): 1.5 s, 15% of base mana (+175% per Arcane Charge), 236, 42.9%; adds an Arcane Charge.
-  arcaneBlast: { name: 'Arcane Blast', spellId: 1239700, icon: 'spell_arcane_blast', key: '2', school: 'arcane', castTime: 1.5, costPct: 0.15, base: 236, variance: 0.151, coef: 0.429, talent: 'arcaneBlast', gcd: true, spell: true },
-  // 10212 (Rank 7): a 5 s channel, 595 mana, a missile every second of 175, 28.6% of spell power, flying at 20 yd/s.
-  arcaneMissiles: { name: 'Arcane Missiles', spellId: 10212, icon: 'spell_nature_starfall', key: '5', school: 'arcane', channel: 5, ticks: 5, cost: 595, base: 174.6, coef: 0.286, speed: 20, gcd: true, spell: true },
-  // 1326082 (Rank 4, talent): 3.5 s, 6 s cooldown, 395 mana, 451, 100%, plus 5% of your maximum mana as spell power.
-  arcaneWrath: { name: 'Arcane Wrath', spellId: 1326082, icon: 'ability_mage_netherwindpresence', key: '3', school: 'arcane', binary: true, castTime: 3.5, cd: 6, cost: 395, base: 451, variance: 0.201, coef: 1, manaShare: 0.05, speed: 24, talent: 'arcaneWrath', gcd: true, spell: true },
+  // 10207 (Rank 7): 1.5 s, 150 mana, 199 + 1.9 x 2 levels (hotfix 2026-12-22, wowsims fc562e6; was 181), 42.9%.
+  scorch: { name: 'Scorch', spellId: 10207, icon: 'spell_fire_soulburn', key: '2', school: 'fire', castTime: 1.5, cost: 150, base: 202.8, variance: 0.1654, coef: 0.429, gcd: true, spell: true },
+  // 10199 (Rank 7): instant, 8 s cooldown, 340 mana, 477 + 3.3 x 5 levels (hotfix 2026-12-22, wowsims fc562e6; was 453), 42.9%.
+  fireBlast: { name: 'Fire Blast', spellId: 10199, icon: 'spell_fire_fireball', key: '3', school: 'fire', cost: 340, cd: 8, base: 493.5, variance: 0.166, coef: 0.429, gcd: true, spell: true },
+  // 18809 (Rank 8, talent): 6 s, 440 mana, 647 (hotfix 2026-12-22, wowsims fc562e6; was 583), 100%; 53 + 15% of spell power every 3 s for 12 s.
+  pyroblast: { name: 'Pyroblast', spellId: 18809, icon: 'spell_fire_fireball02', key: '4', school: 'fire', castTime: 6, cost: 440, base: 647, variance: 0.2167, coef: 1, speed: 24, dot: { tick: 53, coef: 0.15, period: 3, ticks: 4 }, talent: 'pyroblast', gcd: true, spell: true },
+  // 1239700 (Rank 5, talent): 1.5 s, 15% of base mana (+175% per Arcane Charge), 269 (hotfix 2026-12-22, wowsims fc562e6; was 236), 42.9%; adds an Arcane Charge.
+  arcaneBlast: { name: 'Arcane Blast', spellId: 1239700, icon: 'spell_arcane_blast', key: '2', school: 'arcane', castTime: 1.5, costPct: 0.15, base: 269, variance: 0.151, coef: 0.429, talent: 'arcaneBlast', gcd: true, spell: true },
+  // 10212 (Rank 7): a 5 s channel, 595 mana, a missile (10274) every second of 193 + 4 levels (hotfix 2026-12-22, wowsims fc562e6; was 175), 28.6% of spell power, flying at 20 yd/s.
+  arcaneMissiles: { name: 'Arcane Missiles', spellId: 10212, icon: 'spell_nature_starfall', key: '5', school: 'arcane', channel: 5, ticks: 5, cost: 595, base: 197, coef: 0.286, speed: 20, gcd: true, spell: true },
+  // 1326082 (Rank 4, talent): 3.5 s, 6 s cooldown, 395 mana, 537 (hotfix 2026-12-22, wowsims fc562e6; was 451), 100%, plus 5% of your maximum mana as spell power.
+  arcaneWrath: { name: 'Arcane Wrath', spellId: 1326082, icon: 'ability_mage_netherwindpresence', key: '3', school: 'arcane', binary: true, castTime: 3.5, cd: 6, cost: 395, base: 537, variance: 0.201, coef: 1, manaShare: 0.05, speed: 24, talent: 'arcaneWrath', gcd: true, spell: true },
   // 10161 (Rank 5): instant, 10 s cooldown, 555 mana, 343, 12.9%, to every enemy within 10 yards in front.
   coneOfCold: { name: 'Cone of Cold', spellId: 10161, icon: 'spell_frost_glacier', key: 'Q', school: 'frost', binary: true, cost: 555, cd: 10, base: 343, variance: 0.0857, coef: 0.129, range: 10, chill: true, gcd: true, spell: true },
   // 1240047 (Rank 6, talent): instant, 160 mana, 149, 11.5% (measured in game, EV-0171, wowsims 543cc30, e017193; was TBC's 1/7);
@@ -298,7 +298,7 @@ export const TALENT_EFFECTS = {
   arcaneImpact: (p) => `+${T.arcaneImpact.critPct[p]}% crit with Arcane spells.`,
   arcaneBlast: () => 'Learn Arcane Blast: each cast adds an Arcane Charge (12% of your Intellect as spell power, Arcane Blast costs 100% more).',
   arcaneMeditation: (p) => `${pct(T.arcaneMeditation.casting[p])} of your mana regeneration continues while casting.`,
-  arcaneWrath: () => 'Learn Arcane Wrath: 451 Arcane damage plus spell power and 5% of your maximum mana.',
+  arcaneWrath: () => 'Learn Arcane Wrath: 537 Arcane damage plus spell power and 5% of your maximum mana.',
   presenceOfMind: () => 'Learn Presence of Mind: your next spell with a cast time is instant.',
   arcaneMind: (p) => `+${pct(T.arcaneMind.int[p])} Intellect; your Arcane crits deal ${pct(T.arcaneMind.critBonus[p])} more bonus damage.`,
   wandSpecialization: (p) => `Your wand deals ${pct(T.wandSpecialization.dmg[p])} more damage.`,
