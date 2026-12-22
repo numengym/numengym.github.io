@@ -5288,7 +5288,7 @@ const STAT_LABELS = {
 };
 const STAT_BY_ID = Object.fromEntries(Object.entries(STAT).map(([k, v]) => [v, k]));
 // "+25 Agility, +2% Crit" from a wowsims sparse stat list (stat id -> amount).
-const sparseStatText = (s) => Object.entries(s || {}).filter(([k]) => STAT_LABELS[STAT_BY_ID[k]]).map(([k, v]) => `+${v} ${STAT_LABELS[STAT_BY_ID[k]]}`);
+const sparseStatText = (s) => Object.entries(s || {}).filter(([k]) => STAT_LABELS[STAT_BY_ID[k]]).map(([k, v]) => `${v < 0 ? v : '+' + v} ${STAT_LABELS[STAT_BY_ID[k]]}`); // an item can take a stat away (wowsims dbec4e6/f948a10)
 // The same for an aura's stats as the engine keeps them (str, ap, critRating, hastePct...).
 const AURA_STAT_LABELS = { str: 'Strength', agi: 'Agility', ap: 'Attack Power', hitRating: 'Hit Rating', critRating: 'Crit Rating', hasteRating: 'Haste Rating', arpen: 'Armor Penetration' };
 const auraStatText = (stats) => Object.entries(stats || {}).map(([k, v]) => (k === 'critPct' ? `+${v}% crit` : k === 'dmgPct' ? `+${v}% damage` : k === 'hastePct' ? `+${v}% attack speed` : AURA_STAT_LABELS[k] ? `+${v} ${AURA_STAT_LABELS[k]}` : null)).filter(Boolean);
