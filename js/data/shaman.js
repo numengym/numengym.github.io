@@ -272,28 +272,29 @@ export const BUFFS = { greaterBlessingOfKings: true, greaterBlessingOfWisdom: 1 
 export const DEBUFFS = { curseOfElements: true, judgementOfWisdom: true };
 
 // The wowsims Enhancement defaults (ui/specs/shaman/enhancement/defaults.siml since wowsims 502b672 (#1457), was
-// builds/default.build.json of fd868ed): Dwarf, Totem of the Maelstrom, Windfury Weapon (ENH_IMBUE) and Shadow Oil;
-// since 1e89edc and 8042428 (#1701) five pieces of The Spiritcaller's Rage (Crown, Spaulders, Armor, Leggings and
-// Treads, the last three ilvl 65) with Locket of Forbidden Love, Astral Veil, Kindred Bands, Songwood Grasps,
-// Moonsplitter Cord, Ring of Violet Diamonds, Ring of Last Light, Heart of Wyrmthalak, Prism of Duality and Wyr'raendor,
-// the Rotcleaver (Spellblasting), same enchants (was six pieces of The Five Thunders with Black Dragonscale Helm,
-// Nacreous Shell Necklace, Ironfeather Leggings and The Unstoppable Force). Its item swap set still lists the Manual
-// Crowd Pummeler (Crusader) but is off by default (no enable_item_swap, swap_mh_imbue Frost Oil and imbue_mh_swap gone),
-// so '$Using MCP' is false and the rotation never swaps (f4b05de's swap to the Pummeler at -30s and back once its Haste
-// is over runs again if you turn the swap set on). Not modelled: Hunter's Mark, Dragonbreath Chili and the Goblin
-// Sapper Charge (extras).
+// builds/default.build.json of fd868ed): Dwarf, Totem of the Maelstrom, Windfury Weapon (ENH_IMBUE) and an Elemental
+// Sharpening Stone (5cfcade; was Shadow Oil); since 1e89edc and 8042428 (#1701) five pieces of The Spiritcaller's Rage
+// (Crown, Spaulders, Armor, Leggings and Treads, the last three ilvl 65) with Locket of Forbidden Love, Astral Veil,
+// Destructive Bindings, Songwood Grasps, Moonsplitter Cord, Ring of Violet Diamonds, Ring of Last Light, Heart of
+// Wyrmthalak, Darkmoon Card: Maelstrom and Wyr'raendor, the Rotcleaver (Spellblasting), same enchants (5cfcade: Destructive
+// Bindings and the Maelstrom card for Kindred Bands and Prism of Duality; was six pieces of The Five Thunders with Black
+// Dragonscale Helm, Nacreous Shell Necklace, Ironfeather Leggings and The Unstoppable Force). Its item swap set holds The
+// Unstoppable Force (Spellblasting; 5cfcade, was the Manual Crowd Pummeler with Crusader) but is off by default (no
+// enable_item_swap, swap_mh_imbue Frost Oil and imbue_mh_swap gone), so '$Using MCP' is false and the rotation never
+// swaps (f4b05de's swap at -30s and back once its Haste is over runs again if you turn the swap set on). Not modelled:
+// Hunter's Mark, Dragonbreath Chili and the Goblin Sapper Charge (extras).
 export const ENH_TALENTS = '053303102-055030110051212151-01'; // 502b672: Ancestral Knowledge 5, Elemental Weapons 1, Improved Ghost Wolf 2, Improved Stormstrike 1, Tidal Focus 1
-export const ENH_GEAR = [ // 1e89edc (#1701)
+export const ENH_GEAR = [ // 1e89edc (#1701), 5cfcade
   { id: 280957, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 280956 }, { id: 278539, enchant: 7667 }, { id: 280955, enchant: 1891 },
-  { id: 278499, enchant: 7665 }, { id: 278941, enchant: 2563 }, { id: 278308 }, { id: 280954, enchant: 2543 }, { id: 280953, enchant: 8737 },
-  { id: 278921 }, { id: 278311 }, { id: 22321 }, { id: 278304 }, { id: 278217, enchant: 7662 }, {}, { id: 272432 },
+  { id: 278948, enchant: 7665 }, { id: 278941, enchant: 2563 }, { id: 278308 }, { id: 280954, enchant: 2543 }, { id: 280953, enchant: 8737 },
+  { id: 278921 }, { id: 278311 }, { id: 22321 }, { id: 19289 }, { id: 278217, enchant: 7662 }, {}, { id: 272432 },
 ];
-export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 9449, enchant: 1900 }, {}, {}] }; // f4b05de: the Pummeler (off by default since 1e89edc)
+export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 19323, enchant: 7662 }, {}, {}] }; // 5cfcade: The Unstoppable Force (was f4b05de's Pummeler; off by default since 1e89edc)
 export const ENH_IMBUE = 'WindfuryWeapon'; // enhancementShaman.options.classOptions.imbueMh (fd868ed; was FlametongueWeapon)
 export const ENH_CONSUMABLES = {
-  flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 3824, // Shadow Oil (f4b05de); 1e89edc drops the Pummeler's Frost Oil (swap_mh_imbue)
+  flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 18262, // Elemental Sharpening Stone (5cfcade; was f4b05de's Shadow Oil); 1e89edc drops the Pummeler's Frost Oil (swap_mh_imbue)
   resourcePotId: 13444,
-  elixirIds: [250341, 250343, 13454, 9264, 13452, 9088, 250329, 6373], extraIds: [10646, 12217, 12460, 8410, 12451], // 502b672
+  elixirIds: [250341, 250343, 13454, 9264, 13452, 9088, 250329, 6373], extraIds: [10646, 12217, 12460, 8410, 12451, 21151], // 502b672; Rumsey Rum Black Label since 5cfcade
 };
 // 502b672 adds Strength of Earth and Windfury Totem to the raid buffs: the trainer's shaman drops its own (EnhancementFight).
 export const ENH_RAID_BUFFS = {
