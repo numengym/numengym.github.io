@@ -687,6 +687,7 @@ const round2 = (v) => Math.round(v * 100) / 100;
 
 const BLUNT = new Set([3, 4, 8]); // wowsims WeaponType: fist, mace, staff
 function stoneFits(c, weapon) {
+  if (c.id === 18262) return true; // the Elemental Sharpening Stone fits every melee weapon (its weaponSubclassMask, wowsims db.json)
   if (/weightstone/i.test(c.n)) return BLUNT.has(weapon.type);
   if (/sharpening stone/i.test(c.n)) return !BLUNT.has(weapon.type);
   return true;

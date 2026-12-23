@@ -42,7 +42,7 @@ import { HealingTargets } from './world/healing-targets.js';
 import { canAdd, canRemove, spentIn, spentTotal, talentOpen, talentRanks, talentString } from './talents.js';
 
 import { BIND_PRESETS, DEFAULT_LAYOUT, SWAP_KEY } from './data/keybinds.js';
-import { DEFAULT_SPEC, PRESET_ENCHANTS, SPECS, baseSpec, buildsOf, withPresetEnchants } from './data/specs.js';
+import { BIS_DEFAULT_ITEMS, DEFAULT_SPEC, PRESET_ENCHANTS, SPECS, baseSpec, buildsOf, withPresetEnchants } from './data/specs.js';
 import { OLD_PRESET_TALENTS as OLD_DRUID_PRESETS, druidTalents114344, oldDruidTalents } from './data/druid.js';
 import { oldWarriorTalents } from './data/warrior.js';
 import { talentsFit } from './data/warrior-talents.js';
@@ -82,6 +82,7 @@ document.body.classList.add(`cls-${CLASS_ID}`);
 const isMelee = (id) => MELEE_ACTIONS.has(id) || !!(ABILITIES[id] && ABILITIES[id].melee);
 import { ARMOR_DEBUFFS, BUFF_CATEGORIES, BUFF_GROUPS, CONSUMABLE_SLOTS, armorDebuffOf, effectLevel, levelValue } from './data/buffs.js';
 import { DEFAULT_LOADOUT, MH_SLOT, OH_SLOT, RANGED_SLOT, SLOT_NAMES, computeSheet, consumableIcon, consumableOptions, imbueFits, lookupConsumable, lookupItem, potionOptions, weaponOptions } from './character.js';
+import { PRESET_KINDS, presetsOf, withPreset } from './wowsims-presets.js';
 import { parseWowsimsExport, PROFESSIONS, toWowsimsExport } from './wowsims.js';
 import { importFromOldAddress } from './moved-import.js';
 
@@ -304,6 +305,16 @@ if (!store.get('presetEnchants1')) {
     }
   }
   store.set('presetEnchants1', true);
+}
+// The default gear is wowsims' Pre-BiS set since 22 December 2026 (data/specs.js PRE_BIS_SETS): a saved character still in
+// exactly the default it replaces (the BiS set, enchants included) moves along, once. Any other gear is yours and stays.
+if (!store.get('preBisGear1')) {
+  const same = (a, b) => a.length === b.length && a.every((it, i) => ['id', 'enchant', 'randomSuffix'].every((k) => ((it || {})[k] || 0) === ((b[i] || {})[k] || 0)));
+  for (const [spec, items] of Object.entries(BIS_DEFAULT_ITEMS)) {
+    const lo = store.get(loadoutKeyOf(spec), null);
+    if (lo && Array.isArray(lo.items) && same(lo.items, items)) store.set(loadoutKeyOf(spec), { ...lo, items: structuredClone(SPECS[spec].loadout.items) });
+  }
+  store.set('preBisGear1', true);
 }
 const APL_KEY = SPEC === 'fury' ? 'apl' : `apl.${SPEC}`;
 
@@ -1180,6 +1191,86 @@ function resetCharacter() {
   rebuild({ keepMsg: true });
   buildRaidSetup();
   setMsg(`Back to the wowsims Pre-BiS ${SPECS[SPEC].name} defaults.`, 'ok');
+}
+
+// ---- wowsims presets ----------------------------------------------------------------------------
+
+// Character → "wowsims presets": a list for each kind (js/wowsims-presets.js). Picking one applies it at once; Undo takes
+// back the last pick with everything it changed.
+let presetUndo = null;
+function bindWowsimsPresets() {
+  const presets = presetsOf(SPEC);
+  for (const [kind, label] of Object.entries(PRESET_KINDS)) {
+    const list = presets[kind];
+    if (!list.length) continue;
+    const row = document.createElement('label');
+    row.textContent = `${label} `;
+    const sel = document.createElement('select');
+    sel.dataset.kind = kind;
+    sel.add(new Option('Choose…', ''));
+    // Grouped as wowsims groups them (Fury, Fury 2H, Arms; Turret, Weave, Melee).
+    const groups = {};
+    list.forEach((p, i) => {
+      const into = p.group ? (groups[p.group] ||= sel.appendChild(Object.assign(document.createElement('optgroup'), { label: p.group }))) : sel;
+      into.appendChild(new Option(p.label, String(i)));
+    });
+    sel.addEventListener('change', async () => {
+      const preset = list[Number(sel.value)];
+      sel.value = ''; // a list to pick from: what you wear can change after it
+      sel.blur();
+      if (preset) await applyWowsimsPreset(preset, `${label}: ${preset.group ? `${preset.group}, ` : ''}${preset.label}`);
+    });
+    row.appendChild(sel);
+    $('#wowsims-presets').appendChild(row);
+  }
+  $('#preset-undo').addEventListener('click', () => {
+    if (!presetUndo) return;
+    const { loadout, apl, settings } = presetUndo;
+    presetUndo = null;
+    state.loadout = loadout;
+    setHelperApl(apl);
+    if (settings) setPresetFight(settings);
+    afterPreset('Taken back.');
+  });
+}
+// The rotation helper's APL: a pasted or preset one, or null for the spec's own.
+function setHelperApl(apl) {
+  state.pastedApl = apl;
+  store.set(APL_KEY, apl);
+}
+// The fight settings an encounter preset holds; a group's are its leader's.
+function setPresetFight(change) {
+  Object.assign(state.settings, change);
+  store.set('settings', state.settings);
+  setDurationSelect(state.settings.duration);
+  $('#opt-targets').value = state.settings.targets;
+  state.showFight();
+  $('#opt-encounter').value = state.settings.encounter;
+  $('#opt-encounter').dispatchEvent(new Event('change')); // the arena, your gear against its creature, and a new fight
+}
+function afterPreset(text) {
+  rebuild({ keepMsg: true });
+  buildRaidSetup();
+  drawConditions();
+  $('#preset-undo').classList.toggle('hidden', !presetUndo);
+  $('#preset-msg').textContent = text;
+}
+async function applyWowsimsPreset(preset, what) {
+  const s = state.settings;
+  let fight = preset.fight || null;
+  if (fight && leaderOnly()) { $('#preset-msg').textContent = `The ${leader()} sets the fight.`; return; }
+  const undo = { loadout: structuredClone(state.loadout), apl: state.pastedApl, settings: null };
+  if (fight) undo.settings = structuredClone(Object.fromEntries(Object.keys(fight).map((k) => [k, s[k]])));
+  try {
+    // rotation: a priority list by name, null the spec's own; undefined leaves yours.
+    const { loadout, apl } = await withPreset(state.loadout, preset);
+    state.loadout = loadout;
+    // The spec's own list also wins over the one an imported export brought along.
+    if (apl !== undefined) setHelperApl(apl || (aplFrom(loadout.source) ? SPECS[SPEC].apl : null));
+  } catch (e) { $('#preset-msg').textContent = `The preset could not be loaded: ${e.message || e}`; return; }
+  presetUndo = undo;
+  if (fight) setPresetFight(fight);
+  afterPreset(`${what}.${preset.note ? ` ${preset.note}` : ''}`);
 }
 
 // ---- raid setup -------------------------------------------------------------------------------
@@ -5518,7 +5609,7 @@ function setupTooltips() {
 
 function showAplStatus() {
   const { apl, from } = currentApl();
-  const where = { pasted: 'the APL you pasted here', imported: 'the APL of your imported wowsims export', default: `the default wowsims APL for ${SPECS[SPEC].name}` }[from];
+  const where = { pasted: 'the APL you picked or pasted', imported: 'the APL of your imported wowsims export', default: `the default wowsims APL for ${SPECS[SPEC].name}` }[from];
   $('#apl-status').textContent = `Following ${where} (${apl.priorityList.filter((e) => !e.hide).length} entries).`;
   $('#apl-reset').disabled = from !== 'pasted';
 }
@@ -5762,7 +5853,7 @@ function bindSettings() {
   });
   const num = (sel, lo, hi, def) => { const v = Number($(sel).value); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
   // How the fight ends, the dummies' health and the drills.
-  const showFight = () => {
+  const showFight = state.showFight = () => {
     $('#opt-end').value = s.endMode;
     $('#opt-health').value = s.dummyHealth;
     $('#opt-move-every').value = s.moveEvery;
@@ -6351,6 +6442,7 @@ function init() {
   $('#btn-copy-export').addEventListener('click', copyExport);
   $('#import-text').addEventListener('input', () => $('#btn-copy-export').classList.add('hidden')); // not the export any more
   $('#btn-default').addEventListener('click', resetCharacter);
+  bindWowsimsPresets();
   $('#char-form').addEventListener('change', () => {
     const form = $('#char-form');
     state.loadout.race = form.elements.race.value;

@@ -1,6 +1,7 @@
 // The warrior specs the trainer plays. Each has its own saved character (gear, talents, consumables), keybinds,
 // action bar layout and APL; switching the spec in the top bar swaps all of them.
 import { DEFAULT_LOADOUT } from '../character.js';
+import { WOWSIMS_PRESETS } from './wowsims-presets.js';
 import { DEFAULT_APL, FURY_2H_APL } from './fury-apl.js';
 import { ARMS_APL } from './arms-apl.js';
 import { PROT_APL } from './prot-apl.js';
@@ -668,6 +669,38 @@ Object.assign(SPECS, {
   },
 });
 
+// ---- the default gear: wowsims' Pre-BiS sets ------------------------------------------------------------------
+// Every spec starts in wowsims' pre-raid set (js/data/wowsims-presets.js, so a regenerated file brings a changed set
+// along); its BiS sets are on the Character tab's wowsims presets. [sim, the set's group, its name]. The Hunter turret and
+// the Rogue Sinister Strike sets serve several builds. wowsims has no set of their own for these: Restoration Shaman and
+// Druid wear the caster set of their class; Protection and Holy Paladin its placeholder of level 60 dungeon, quest and
+// crafted gear. Smite (no wowsims sim) and the Feral sets (wowsims has the one, dungeon gear) stay as they are above.
+const PRE_BIS_SETS = {
+  fury: ['warrior/dps', 'Fury', 'Pre-BiS'], fury2h: ['warrior/dps', 'Fury 2H', 'Pre-BiS'], arms: ['warrior/dps', 'Arms', 'Pre-BiS'],
+  prot: ['warrior/protection', 'Balanced', 'Pre-BiS'],
+  assassination: ['rogue/dps', 'Mutilate', 'Pre-raid'], combat: ['rogue/dps', 'Sinister Strike', 'Pre-raid'], combatVenom: ['rogue/dps', 'Sinister Strike', 'Pre-raid'],
+  combatBs: ['rogue/dps', 'Backstab', 'Pre-raid'], subtlety: ['rogue/dps', 'Hemorrhage', 'Pre-raid'], hemoSf: ['rogue/dps', 'Hemorrhage', 'Pre-raid'],
+  arcane: ['mage/dps', 'Arcane', 'Preraid'], arcaneFire: ['mage/dps', 'Arcane', 'Preraid'], fire: ['mage/dps', 'Fire', 'Preraid'], ffb: ['mage/dps', 'Fire', 'Preraid'], frost: ['mage/dps', 'Frost', 'Preraid'],
+  retribution: ['paladin/retribution', 'Unsealed Wrath', 'Pre-BiS'], holyShock: ['paladin/retribution', 'Holy Shock', 'Pre-BiS'],
+  protPaladin: ['paladin/protection', undefined, 'Default'], holyPaladin: ['paladin/holy', undefined, 'Default'],
+  shadow: ['priest/dps', undefined, 'Pre-Raid BiS'], holyPriest: ['priest/healer', undefined, 'Pre-raid'],
+  elemental: ['shaman/elemental', undefined, 'Pre-Raid BiS'], restoShaman: ['shaman/elemental', undefined, 'Pre-Raid BiS'], enhancement: ['shaman/enhancement', undefined, 'Pre-Raid BiS'],
+  marksmanship: ['hunter/dps', 'Turret', 'Pre-BiS'], survival: ['hunter/dps', 'Turret', 'Pre-BiS'], beastMastery: ['hunter/dps', 'Turret', 'Pre-BiS'],
+  svWeave: ['hunter/dps', 'Weave', 'Pre-BiS'], svMelee: ['hunter/dps', 'Melee', 'Pre-BiS'],
+  affliction: ['warlock/dps', 'Aff (Wrack)', 'Pre-raid'], demonology: ['warlock/dps', 'Demo (Fire Brand)', 'Pre-raid'],
+  demoShadowBrand: ['warlock/dps', 'Demo (Shadow Brand)', 'Pre-raid'], destruction: ['warlock/dps', 'Destro', 'Pre-raid'],
+  balance: ['druid/balance', undefined, 'Pre-Raid BiS'], restoDruid: ['druid/balance', undefined, 'Pre-Raid BiS'],
+};
+// The gear each of them wore until 22 December 2026 (its BiS set): a saved character still in exactly that moves along
+// (main.js preBisGear1).
+export const BIS_DEFAULT_ITEMS = {};
+for (const [spec, [sim, group, name]] of Object.entries(PRE_BIS_SETS)) {
+  const set = WOWSIMS_PRESETS[sim].gear.find((g) => g.group === group && g.name === name);
+  BIS_DEFAULT_ITEMS[spec] = SPECS[spec].loadout.items;
+  // A set wowsims renamed or dropped leaves the spec on the gear above.
+  if (set) SPECS[spec].loadout = { ...SPECS[spec].loadout, items: set.items.map((it) => (it.id ? { ...it } : {})) };
+}
+
 // ---- enchants for the presets wowsims leaves bare -----------------------------------------------------------
 // The wowsims gear sets for these specs carry no enchants (resto on its P1 set, Protection Paladin, the priest's; the
 // Feral sets are enchanted since wowsims #1256): they get the usual ones for the role, by slot (head, neck, shoulders,
@@ -684,6 +717,7 @@ const SPELLBLASTING = 7662;    // a two-hander
 export const PRESET_ENCHANTS = {
   smite: CASTER(HOLY_POWER, SPELLBLASTING),
   holyPriest: HEALER(8212), // Mighty Healing Power on the staff
+  holyPaladin: HEALER(2505), // Healing Power on the one-hander
   restoDruid: HEALER(2505), // Healing Power on the one-hander
   protPaladin: { 0: 2543, 1: 8218, 3: 7667, 4: 1891, 5: 8214, 6: HOLY_POWER, 8: 2543, 9: 1887, 14: SPELL_POWER, 15: 1886 },
 };
@@ -692,6 +726,7 @@ export const withPresetEnchants = (items, spec) => {
   const add = PRESET_ENCHANTS[spec];
   return add ? items.map((it, slot) => (it.id && !it.enchant && add[slot] ? { ...it, enchant: add[slot] } : it)) : items;
 };
+for (const spec of Object.keys(PRESET_ENCHANTS)) if (BIS_DEFAULT_ITEMS[spec]) BIS_DEFAULT_ITEMS[spec] = withPresetEnchants(BIS_DEFAULT_ITEMS[spec], spec);
 for (const spec of Object.keys(PRESET_ENCHANTS)) if (SPECS[spec]) SPECS[spec].loadout = { ...SPECS[spec].loadout, items: withPresetEnchants(SPECS[spec].loadout.items, spec) };
 
 // ---- the main bars -----------------------------------------------------------------------------------------------
