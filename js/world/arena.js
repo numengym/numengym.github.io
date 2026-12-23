@@ -21,6 +21,7 @@ import { buildDruidForm, veilModel } from './druid-forms.js';
 import { holdWeapons } from './character-body.js';
 import { animateDragon, makeDragon } from './dragon.js';
 import { PACKS, makePackAdds } from './majordomo.js';
+import { makeTreants } from './bandalar.js';
 
 // Where a new totem stands, from the player: [side, forward] in yards, out to the sides so the camera keeps a clear view.
 const TOTEM_SPOTS = { earth: [-1.6, 0.6], fire: [1.6, 0.6], water: [-1.9, -0.4], air: [1.9, -0.4] };
@@ -327,6 +328,8 @@ export class Arena {
       }
       // A Flamewaker pack (Majordomo's guards, Sulfuron's priests: world/majordomo.js): there from the start, on their spots.
       if (PACKS[boss]) this.dummies.push(...makePackAdds(boss, () => this.makeBoss()).slice(0, targets - 1));
+      // Bandalar's Treants (world/bandalar.js): asleep, out of reach, until he calls them.
+      if (boss === 'bandalar') this.dummies.push(...makeTreants(targets - 1, () => this.makeBoss()));
       this.tank = null;
       if (npcTank) {
         const tank = this.makeTank();
@@ -370,6 +373,7 @@ export class Arena {
     this.yaw = zoneIn ? zoneIn.yaw : lair ? Math.atan2(-spot.x, -spot.z) : this.boss ? 0 : Math.PI;
     this.jumpY = 0;
     this.fearUntil = 0;
+    this.rootUntil = 0;
     this.bossScripted = false;
     const b = this.boss && this.dummies[0];
     if (b) {
@@ -849,18 +853,19 @@ export class Arena {
     }
   }
   // Everything killed back up for the next fight.
-  reviveTargets() {
-    for (const d of this.dummies) {
-      const u = d.userData;
-      if (u.diedAt == null) continue;
-      if (u.gone) d.visible = true;
-      u.diedAt = null;
-      u.gone = false;
-      u.sink = 0;
-      d.rotation.z = 0;
-      if (u.anim) { u.anim.dead = false; u.anim.death = 0; }
-      if (u.marks) u.marks.visible = !u.hover;
-    }
+  reviveTargets() { this.dummies.forEach((_, i) => this.reviveTarget(i)); }
+  // One of them, mid-fight: an add's slot used again (a Treant of the next Force of Nature).
+  reviveTarget(i) {
+    const d = this.dummies[i];
+    const u = d && d.userData;
+    if (!u || u.diedAt == null) return;
+    if (u.gone) d.visible = true;
+    u.diedAt = null;
+    u.gone = false;
+    u.sink = 0;
+    d.rotation.z = 0;
+    if (u.anim) { u.anim.dead = false; u.anim.death = 0; }
+    if (u.marks) u.marks.visible = !u.hover;
   }
   // Feared for `seconds`: you run about out of your control.
   // A fear on you, unless you are immune to it now (fearImmune(): Berserker Rage, Death Wish, Will of the Forsaken; set
@@ -873,6 +878,9 @@ export class Arena {
     return true;
   }
   breakFear() { this.fearUntil = 0; this.fearDir = null; }
+  // Roots on you for `seconds` (0: off): you can turn, act and fall, not walk or jump (Bandalar's Entangling Roots).
+  root(seconds) { this.rootUntil = seconds > 0 ? this.time + seconds : 0; }
+  get rooted() { return this.time < (this.rootUntil || 0); }
 
   // Shakes the camera; amount is in yards.
   shake(amount) { this.shakeAmt = Math.max(this.shakeAmt, amount); }
@@ -1014,7 +1022,7 @@ export class Arena {
   releaseKeys() { this.keys.clear(); this.mouse.left = false; this.mouse.right = false; }
 
   jump() {
-    if (this.speedMult === 0) return; // held (Ice Block)
+    if (this.speedMult === 0 || this.rooted) return; // held (Ice Block, roots)
     if ((this.jumpY || 0) <= 0.001 && !this.charging && !this.fearUntil) {
       this.vy = JUMP_SPEED;
       this.airVel = this.runVel.clone(); // the run you jump with carries you through the air
@@ -1112,7 +1120,7 @@ export class Arena {
           this.moveRel = { fwd: v.dot(face), side: v.x * -face.z + v.z * face.x };
           moving = true;
         }
-      } else if (move.lengthSq() > 0 && this.speedMult !== 0) {
+      } else if (move.lengthSq() > 0 && this.speedMult !== 0 && !this.rooted) {
         move.normalize();
         const face = forwardOf(this.yaw);
         this.moveRel = { fwd: move.dot(face), side: move.x * -face.z + move.z * face.x };

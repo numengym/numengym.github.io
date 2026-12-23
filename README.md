@@ -133,6 +133,7 @@ visitors on and hands their saved settings and reports to the new address (`js/m
 | `js/world/environment.js` | Sky, time of day, zone looks, scenery, weather, raid members, graphics quality |
 | `js/world/encounter.js` | Boss mechanics: the encounter list and the Ragefire Brute |
 | `js/world/onyxia.js`, `js/world/lair.js`, `js/world/dragon.js` | Onyxia: her encounter (phases, whelps), her lair (layout, heights, the cave's meshes), the dragon models |
+| `js/world/bandalar.js` | Bandalar, Summit Guardian, Hyjal Summit's first boss: Force of Nature's Treants, Entangling Roots, Heaven's Wrath and Thorns Aura |
 | `js/world/majordomo.js` | Molten Core's Flamewaker packs: Majordomo Executus (his eight guards as targets, his shields and Teleport, the raid walking up his ramp) and Sulfuron Harbinger's priests; their terrace room is `DOMO` in `js/world/raid-rooms.js` |
 | `tools/build-db.ps1` | Regenerates `js/data/db.js` from the latest wowsims database |
 | `tools/build-db.py` | The same as `build-db.ps1` for a machine without PowerShell, byte for byte; it takes local copies of wowsims' `db.json` and `spells_auto_gen.go` |
@@ -499,6 +500,13 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   again. Raid members stand at her flanks and sides; half of each whelp wave goes for them (a whelp you target comes for
   you); tanking her yourself you start in front and take her frontal attacks for half. Onyxia and her whelps are dragons
   built from shapes (`js/world/dragon.js`) that bite, breathe, roar and fly.
+- Bandalar, Summit Guardian (`js/world/bandalar.js`), Hyjal Summit's first boss, on the Rootspire: Wild Slash (4,514 Nature in a
+  15-yard cone), Force of Nature (a 10 sec channel that wakes seven Treants, targets of their own that an unseen off-tank
+  brings to his flank), Entangling Roots (five raiders, dispelled after a few seconds), Heaven's Wrath (three raiders
+  marked, 2,235 Nature within 10 yards of each 5 sec later; you are always one unless you tank him) and Thorns Aura (74
+  Nature for each melee hit on him), on a 60 sec cycle. The timings and damage are from public guides and tooltips;
+  estimates: his health (1.52 million), Wild Slash's angle, when roots are dispelled, and the Treants' health and how
+  fast the raid kills them. His own melee is the Gym's usual Hyjal boss swing (Ancient of Decay's, harder than his).
 - Majordomo Executus (`js/world/majordomo.js`) on his own map, Domo's terrace by Ragnaros's lava lake
   (`js/world/raid-rooms.js` DOMO): a rock terrace 8 yards up, a wide ramp from the cavern floor, lava all around, the
   fire pit on the floor and a causeway to the tunnel you came in by. You and the raid zone in at the foot of the ramp

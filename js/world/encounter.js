@@ -74,6 +74,36 @@ export const SULFURON_INFO = {
 };
 
 
+// ---- Hyjal Summit: Bandalar, Summit Guardian (world/bandalar.js runs him) ----
+// first / every: when each lands after the pull, and again. From public guides and the abilities' tooltips, not from
+// game files: spell ids Wild Slash 1250494, Force of Nature 1250316, Entangling Roots 1250381, Heaven's Wrath 1250387.
+// Known: the casts, the ranges, the ~60 sec cycle, how many each picks, Wild Slash's 4,514 (guides give 3,983 to 5,311)
+// and Heaven's Wrath's 2,235. APPROX: the slash's angle, when the raid dispels the roots, the Treants (see TREANT).
+//   cleave: BruteEncounter's; summon: wakes the Treants over its channel; roots: holds `count` raiders; mark: `count`
+//   raiders go off after `fuse` seconds, on everyone within `radius` yards of them.
+export const BANDALAR_MECH = {
+  wildSlash: { kind: 'cleave', name: 'Wild Slash', first: 16, every: 20, cast: 1, radius: 15, halfAngle: Math.PI / 4, amount: 4514, school: 'nature' },
+  forceOfNature: { kind: 'summon', name: 'Force of Nature', first: 30, every: 60, cast: 10 },
+  entanglingRoots: { kind: 'roots', name: 'Entangling Roots', first: 47, every: 60, cast: 0, count: 5, duration: 9, dispel: [2, 5], school: 'nature' },
+  heavensWrath: { kind: 'mark', name: "Heaven's Wrath", first: 50, every: 60, cast: 2, count: 3, fuse: 5.2, radius: 10, amount: 2235, school: 'nature' },
+};
+// Thorns Aura 1330887: what each melee hit on him costs the striker.
+export const BANDALAR_THORNS = { name: 'Thorns Aura', amount: 74, school: 'nature' };
+export const BANDALAR_INFO = {
+  wildSlash: { name: 'Wild Slash', icon: 'inv_misc_monsterclaw_03' },
+  forceOfNature: { name: 'Force of Nature', icon: 'ability_druid_forceofnature' },
+  entanglingRoots: { name: 'Entangling Roots', icon: 'spell_nature_stranglevines' },
+  heavensWrath: { name: "Heaven's Wrath", icon: 'spell_nature_abolishmagic' },
+  thornsAura: { name: 'Thorns Aura', icon: 'spell_nature_thorns' },
+};
+const BANDALAR_JOURNAL = [
+  ['wildSlash', 'Every 20 sec, first at 15 sec', '4,514 Nature damage to everyone in front of him, up to 15 yards out, after a 1 sec cast. Only the tank stands there.'],
+  ['forceOfNature', 'Every 60 sec, first at 20 sec', 'A 10 sec channel that wakes seven Treants around the edge. The off-tank brings them to him: cleave them down. (Their health is an estimate, and the rest of the raid wears them down too.)'],
+  ['entanglingRoots', 'Every 60 sec, first at 47 sec', 'Five raiders are rooted for 9 sec, just before Heaven\'s Wrath. A healer dispels you within a few seconds here; you can still act.'],
+  ['heavensWrath', 'Every 60 sec, first at 48 sec', 'Three raiders are marked after a 2 sec cast. 5 sec later each goes off for 2,235 Nature damage on everyone within 10 yards. Marked: run out. Not marked: stay away from them. (A damage dealer or healer is always one of the three here, to practise it.)'],
+  ['thornsAura', 'Always', 'Every melee hit on him costs you 74 Nature damage.'],
+];
+
 // health: the boss's classic 40-man health (APPROX: no Classic database at hand gives them; Settings → Fight, "Real
 // boss health", fights to the death against it). look: the boss's skin and size (the Brute's body recoloured).
 export const ENCOUNTERS = {
@@ -87,6 +117,15 @@ export const ENCOUNTERS = {
   onyxia: {
     name: 'Onyxia', boss: 'onyxia', adds: ONYXIA_WHELPS, addName: 'Onyxian Whelp', lair: 'onyxiasLair', health: 1110000,
     description: "Onyxia's Lair: fight from her side (Flame Breath in front, Tail Sweep behind). At 65% she flies: kill the whelps, get out of Deep Breath. At 40% she lands: Bellowing Roar fears, the lava cracks erupt.",
+  },
+  // ---- Hyjal Summit (20 players) ----
+  // Bandalar, the raid's first boss (world/bandalar.js runs him and wakes his Treants; the numbers and their sources
+  // are at BANDALAR_MECH). health APPROX: one site's 1.52 million. gameZone: he is fought in Hyjal Summit whatever the
+  // zone in the top bar.
+  bandalar: {
+    name: 'Bandalar, Summit Guardian', raid: 'Hyjal Summit', lair: 'rootspire', gameZone: 'hyjalSummit', boss: 'bandalar', health: 1520000, look: { skin: 0x7a5a3a, scale: 3.2, shape: 'bandalar' },
+    adds: 7, addName: 'Treant', mechanics: BANDALAR_MECH, info: BANDALAR_INFO, journal: BANDALAR_JOURNAL,
+    description: 'Bandalar, Summit Guardian: stay behind him (Wild Slash). Force of Nature wakes Treants around the Rootspire: cleave them on him. Entangling Roots come just before Heaven\'s Wrath: marked, get 10 yards away from everyone before it goes off.',
   },
   // ---- Molten Core ----
   lucifron: {

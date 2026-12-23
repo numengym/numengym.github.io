@@ -351,6 +351,46 @@ const SHAPES = {
   },
 };
 
+// ---- Hyjal Summit ----
+Object.assign(SHAPES, {
+  // Bandalar: a keeper of the grove, a night elf's body on a stag's: antlers, a beard and mantle of leaves, the stag's
+  // barrel and hind legs behind him.
+  bandalar(model, j) {
+    const hide = mat(0x6a4a2e);
+    const horn = mat(0xd8c8a0);
+    const leaf = mat(0x4a7a34);
+    for (const s of [-1, 1]) {
+      piece(j.head, new THREE.CylinderGeometry(0.015, 0.03, 0.5, 5), horn, [s * 0.18, 0.36, -0.04], [-0.2, 0, -s * 0.6]);
+      for (let k = 0; k < 3; k++) piece(j.head, new THREE.CylinderGeometry(0.008, 0.018, 0.24, 4), horn, [s * (0.17 + k * 0.08), 0.42 + k * 0.08, 0.03], [0.5, 0, s * (0.35 - k * 0.3)]);
+    }
+    for (let k = 0; k < 5; k++) piece(j.head, new THREE.ConeGeometry(0.045, 0.22, 4), leaf, [(k - 2) * 0.05, -0.17, 0.12], [Math.PI, 0, 0]);
+    for (const s of ['L', 'R']) for (let k = 0; k < 5; k++) piece(j[`shoulder${s}`], new THREE.ConeGeometry(0.07, 0.24, 4), leaf, [(k - 2) * 0.06, 0.08, 0], [0, 0, (k - 2) * 0.5]);
+    piece(j.hips, new THREE.CapsuleGeometry(0.24, 0.62, 4, 10), hide, [0, -0.02, -0.5], [Math.PI / 2, 0, 0]);
+    for (const s of [-1, 1]) {
+      piece(j.hips, new THREE.CylinderGeometry(0.11, 0.06, 0.5, 6), hide, [s * 0.17, -0.28, -0.82], [0.25, 0, 0]);
+      piece(j.hips, new THREE.CylinderGeometry(0.05, 0.05, 0.46, 6), hide, [s * 0.17, -0.7, -0.86], [-0.15, 0, 0]);
+    }
+    piece(j.hips, new THREE.ConeGeometry(0.06, 0.24, 5), mat(0xe8dcc0), [0, 0.08, -1.08], [-2.3, 0, 0]);
+    emptyHand(j, 'L');
+    emptyHand(j, 'R');
+  },
+  // A Treant: a walking tree, bark plates for a body and a crown of leaves.
+  treant(model, j) {
+    const bark = mat(0x4a3420);
+    const leaf = mat(0x3f6a2c);
+    piece(j.spine, new THREE.CylinderGeometry(0.24, 0.3, 0.8, 7), bark, [0, 0.18, 0]);
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      piece(j.head, new THREE.CylinderGeometry(0.012, 0.03, 0.42, 4), bark, [Math.cos(a) * 0.12, 0.26, Math.sin(a) * 0.12], [Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6]);
+      piece(j.head, new THREE.DodecahedronGeometry(0.17, 0), leaf, [Math.cos(a) * 0.26, 0.46, Math.sin(a) * 0.26]);
+    }
+    piece(j.head, new THREE.DodecahedronGeometry(0.24, 0), leaf, [0, 0.56, 0]);
+    for (const s of ['L', 'R']) piece(j[`shoulder${s}`], new THREE.DodecahedronGeometry(0.14, 0), leaf, [0, 0.1, 0]);
+    emptyHand(j, 'L');
+    emptyHand(j, 'R');
+  },
+});
+
 // ---- more of Molten Core, Blackwing Lair and Naxxramas ----
 Object.assign(SHAPES, {
   // Baron Geddon: a fire elemental lord, flames for hair and on his shoulders, bound in iron bands, floating on fire.

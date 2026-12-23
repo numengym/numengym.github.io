@@ -47,6 +47,15 @@ export const ZONE_LOOKS = {
     trees: 'burnt', horizonStyle: 'peaks', rockColor: 0x5a524c, wall: 0x6e655c, banner: 0x3a2266, emblem: 0xc0c8d0, torchColor: 0xff8a3c,
     embers: true, worldTree: true,
   },
+  // Bandalar's Rootspire at the Summit: the same dusk over a round stone platform in the World Tree's roots
+  // (world/raid-rooms.js builds it).
+  rootspire: {
+    label: 'The Rootspire', top: 0x1a1030, horizon: 0xc4502a, bottom: 0x3a2a28, fog: 0x5a3a30, fogNear: 60, fogFar: 260,
+    sun: 0xffb070, sunI: 1.3, sunPos: [-35, 24, -40], hemiSky: 0xb08080, hemiGround: 0x2a1810, hemiI: 0.75, torch: 10, ground: 'forest', envI: 0.35,
+    sunDisc: 0xff7a30, clouds: 0.7, cloudColor: 0x6a3030, rim: 0xff8a5a, rimI: 0.6,
+    trees: 'none', horizonStyle: 'peaks', rockColor: 0x5a524c, wall: 0x6e655c, banner: 0x3a2266, emblem: 0xc0c8d0, torchColor: 0x9ad0ff,
+    embers: true, wisps: true, worldTree: true, room: 'rootspire',
+  },
   // Night-elf forest under the moon: ancient trees, snowy peaks, wisps, moonwell-blue torches.
   mountHyjal: {
     label: 'Mount Hyjal', top: 0x0e1838, horizon: 0x6a7ab8, bottom: 0x1c2438, fog: 0x2a3458, fogNear: 45, fogFar: 170,

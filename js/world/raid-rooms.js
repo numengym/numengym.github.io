@@ -827,7 +827,64 @@ function buildMajordomoTerrace(root, q, look) {
   return torches;
 }
 
+// ---- Hyjal Summit: the Rootspire (Bandalar) --------------------------------------------------------------------
+// A round stone platform in the World Tree's roots: ringed flagstones, great roots arching over its edge, moonwell-blue
+// fires, and the sleeping trees around it that Force of Nature wakes (world/bandalar.js TREANT_RING).
+const ROOTSPIRE_R = 38;
+function buildRootspire(root, q, look) {
+  const rnd = seeded(61);
+  const torches = [];
+  const bark = mat(0x4a3626);
+  const stone = mat(0x77706a);
+  const tex = canvasTexture(512, 1, (ctx, s) => {
+    const c = s / 2;
+    ctx.fillStyle = '#4a4640';
+    ctx.fillRect(0, 0, s, s);
+    // Rings of slabs, each its own grey, with moss between them.
+    for (let ring = 0; ring < 11; ring++) {
+      const n = 6 + ring * 5;
+      for (let k = 0; k < n; k++) {
+        const g = 96 + rnd() * 34;
+        ctx.fillStyle = `rgb(${g},${g - 4},${g - 12})`;
+        ctx.beginPath();
+        const a0 = ((k + 0.03) / n) * Math.PI * 2 + ring;
+        const a1 = ((k + 0.97) / n) * Math.PI * 2 + ring;
+        ctx.arc(c, c, (ring + 0.95) * (c / 11), a0, a1);
+        ctx.arc(c, c, (ring + 0.05) * (c / 11), a1, a0, true);
+        ctx.fill();
+      }
+    }
+    for (let i = 0; i < 900; i++) { ctx.fillStyle = `rgba(70,${100 + rnd() * 40},60,0.35)`; ctx.fillRect(rnd() * s, rnd() * s, 2 + rnd() * 4, 2 + rnd() * 4); }
+  });
+  add(root, new THREE.CircleGeometry(ROOTSPIRE_R + 2, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }), 0, 0, 0, { rx: -Math.PI / 2 });
+  add(root, new THREE.CylinderGeometry(ROOTSPIRE_R + 3, ROOTSPIRE_R + 5, 4, 64, 1, true), stone, 0, -1.9, 0, { shadow: false });
+  add(root, new THREE.TorusGeometry(ROOTSPIRE_R + 2, 0.7, 6, 64), stone, 0, 0.1, 0, { rx: Math.PI / 2 });
+  add(root, new THREE.CircleGeometry(320, 48), mat(0x2e2a1e), 0, -3.8, 0, { rx: -Math.PI / 2, shadow: false });
+  // The roots: half rings that rise from below the platform and arch over its edge.
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + 0.2;
+    const size = 9 + rnd() * 6;
+    add(root, new THREE.TorusGeometry(size, 1.1 + rnd() * 0.7, 7, 18, Math.PI), bark, Math.cos(a) * (ROOTSPIRE_R + 7), -3, Math.sin(a) * (ROOTSPIRE_R + 7), { ry: -a + Math.PI / 2 + (rnd() - 0.5) * 0.7, rz: (rnd() - 0.5) * 0.3 });
+  }
+  // The forest below the platform.
+  for (let k = 0; k < 70; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = ROOTSPIRE_R + 18 + rnd() * 110;
+    const h = 12 + rnd() * 16;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    add(root, new THREE.CylinderGeometry(0.6, 1.3, h, 6), bark, x, h / 2 - 4, z, { shadow: false });
+    add(root, new THREE.ConeGeometry(4 + rnd() * 3, h * 0.8, 7), mat(k % 3 ? 0x2a4a2c : 0x3a5230), x, h * 0.85 - 2, z, { shadow: false });
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = ((k + 0.5) / 8) * Math.PI * 2;
+    brazier(root, torches, Math.cos(a) * (ROOTSPIRE_R - 0.5), Math.sin(a) * (ROOTSPIRE_R - 0.5), look.torchColor, look, { height: 1.8, size: 0.5, reach: 30 });
+  }
+  return torches;
+}
+
 export const RAID_ROOMS = {
+  rootspire: { layout: roundLayout(() => ROOTSPIRE_R), build: buildRootspire },
   moltenCore: { layout: roundLayout(mcWall), build: buildMoltenCore },
   ragnaros: { layout: roundLayout(mcWall), build: (root, q, look) => buildMoltenCore(root, q, look, { ragnaros: true }) },
   majordomo: { layout: domoLayout(), build: buildMajordomoTerrace },

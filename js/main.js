@@ -7,6 +7,7 @@ import { gearLook } from './world/models.js';
 import { BRUTE_INFO, BruteEncounter, ENCOUNTERS, dressBoss } from './world/encounter.js';
 import { OnyxiaEncounter } from './world/onyxia.js';
 import { PACK_ENCOUNTERS } from './world/majordomo.js';
+import { BandalarEncounter } from './world/bandalar.js';
 import { SOUND_DEFAULTS, Sound } from './audio.js';
 import { ALERT_KINDS, RAID_PACK_DEFAULTS, RaidPack } from './raid-pack.js';
 import { HudFrames } from './hud-frames.js';
@@ -378,7 +379,8 @@ function handsLook(look, cls = CLASS_ID, spec = SPEC) {
 }
 
 // The fight's zone, areas, time, season and creature for the settings.
-const conditionsOf = (s) => fightConditions(s, !!(ENCOUNTERS[s.encounter] || {}).boss);
+// A boss with a game zone of its own (Bandalar's Hyjal Summit) is fought there whatever the zone in the top bar.
+const conditionsOf = (s) => { const enc = ENCOUNTERS[s.encounter] || {}; return fightConditions(enc.gameZone ? { ...s, zone: enc.gameZone } : s, !!enc.boss); };
 
 function fightOpts(s, targets) {
   const g = state.group;
@@ -1512,7 +1514,7 @@ function newFight() {
   state.arena.reset();
   if (state.ghostView) state.ghostView.placed = false; // back beside you
   // A Flamewaker pack (Majordomo, Sulfuron: world/majordomo.js) also moves and hurts the NPC tank and raiders.
-  const Pack = PACK_ENCOUNTERS[enc.boss];
+  const Pack = enc.boss === 'bandalar' ? BandalarEncounter : PACK_ENCOUNTERS[enc.boss]; // Bandalar's Treants come and go (world/bandalar.js)
   state.encounter = enc.boss === 'onyxia' ? new OnyxiaEncounter(state.fight, state.arena, raidWarning)
     : Pack ? new Pack(state.fight, state.arena, raidWarning, bossAlert, enc, {
       bots: () => ({ tank: state.tankBot, raiders: state.raidBots || [] }), flash: (id, text) => state.raidFrames.flash(id, text, ''), onLand: botsReact })
@@ -1718,7 +1720,8 @@ function bossAlert(a) {
   const icon = (a.info || {}).icon;
   if (a.phase === 'hit') { rp.line(`${a.key}Hit`, `Hit by ${m.name}`, { icon, duration: 2.5 }); return true; }
   const call = { patch: ['MOVE OUT', 'move'], stomp: ['RUN OUT', 'run out'], fear: ['FEAR', 'fear'], nova: ['RAID DAMAGE', 'A O E'], berserk: ['BERSERK', 'berserk'],
-    reflect: ['STOP CASTING', 'stop casting'], heal: ['INTERRUPT', 'interrupt'], teleport: ['GET OUT OF THE FIRE', 'get out'] }[m.kind]; // the last three: Majordomo's
+    reflect: ['STOP CASTING', 'stop casting'], heal: ['INTERRUPT', 'interrupt'], teleport: ['GET OUT OF THE FIRE', 'get out'], // the last three: Majordomo's
+    summon: ['TREANTS', 'adds'], roots: ['ROOTED', 'rooted'], mark: ['MARKED, MOVE OUT', 'move out'] }[m.kind]; // Bandalar's
   if (call) rp.warn(`${m.name.toUpperCase()} <i class="y">»</i> ${call[0]}`, { icon, voice: call[1] });
   else rp.line(a.key, m.name, { icon, duration: a.cast });
   return true;
@@ -2644,7 +2647,8 @@ function updateRaidBots(f, dt) {
     // Feared: off away from the boss until it breaks, then back to their place; the melee keep to the boss as it walks.
     const feared = !b.dead && b.fearedUntil > b.f.t;
     const c = b.melee && boss ? boss.position : { x: 0, z: 0 };
-    const want = feared ? { x: c.x + b.home.x * 3.2, z: c.z + b.home.z * 3.2 } : { x: c.x + b.home.x, z: c.z + b.home.z };
+    // outTo: where the encounter sends them for a while (Bandalar's marked run out).
+    const want = feared ? { x: c.x + b.home.x * 3.2, z: c.z + b.home.z * 3.2 } : b.outTo && !b.dead ? b.outTo : { x: c.x + b.home.x, z: c.z + b.home.z };
     const dx = want.x - m.position.x;
     const dz = want.z - m.position.z;
     if (!b.dead && Math.hypot(dx, dz) > 0.05) {
