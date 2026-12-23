@@ -259,23 +259,31 @@ export const THREAT_NAMES = { judgementOfTheCrusader: 'Judgement of the Crusader
 // Protection wears the Balanced BiS set since wowsims 7ffe5bc (#1455): its Soulforge tanking pieces, Sageblade and The
 // Immovable Object (before, its level 60 non-set swaps of 322214c); Greater Agility gloves (8206) since 74521d0, for the
 // Ahn'Qiraj Superior Agility (2564).
-// Holy Shock wears wowsims' pre-raid set, as Retribution did (retPreRaid) before its P1 BiS set, since cecb84a (#1203): the Soulforge set (its ilvl 55-65 rows),
-// Pristine Scorpid Leggings and Destiny, Unsealed Wrath on Heart of Wyrmthalak and Adaptive Combat Assistant with Crusader
-// and Arcanum of Rapidity, Holy Shock on Smolderweb's Eye and Heart of Wyrmthalak with Spellblasting and Arcanum of Rapidity
-// (Focus until 7fa8182, #1779).
-// Holy Shock keeps the Manual Crowd Pummeler (9449, with Spellblasting since cecb84a), wowsims' item swap set since
-// 94726ad0 (main set: Destiny since cecb84a), on all fight.
+// Retribution's pre-raid set (retPreRaid, wowsims gear_sets/default.gear.siml, Pre-BiS since cecb84a #1203): the Soulforge
+// set (its ilvl 55-65 rows), Pristine Scorpid Leggings and Destiny, Heart of Wyrmthalak and Adaptive Combat Assistant with
+// Crusader and Arcanum of Rapidity.
+// Since wowsims 523c3ef both builds load their P1 BiS sets, and Holy Shock leaves its Manual Crowd Pummeler item swap off
+// (it loses DPS on the P1 BiS set). The trainer starts both in wowsims' Pre-BiS sets (specs.js PRE_BIS_SETS).
 export const GEAR = {
-  // Unsealed Wrath's P1 BiS set (gear_sets/p1_unsealed_wrath.gear.siml, wowsims eab1ea1 / 6641550): five Justice pieces
-  // and Wyr'raendor. wowsims' build still loads its pre-raid set (retPreRaid).
-  ret: [{ id: 278488, enchant: 2543 }, { id: 278475, enchant: 8218 }, { id: 280929 }, { id: 278446, enchant: 7667 }, { id: 280928, enchant: 1891 },
-    { id: 280211, enchant: 7665 }, { id: 280925, enchant: 2563 }, { id: 278308 }, { id: 280927, enchant: 2543 }, { id: 280926, enchant: 1887 },
-    { id: 278311 }, { id: 278921 }, { id: 22321 }, { id: 270275 }, { id: 278217, enchant: 1900 },
+  // Unsealed Wrath's P1 BiS set (gear_sets/p1_unsealed_wrath.gear.siml as wowsims 6b4aa4b): Thaloruun, Locket of
+  // Forbidden Love (Strength), Warplate of Burden, Worldbreaker Belt, Hand of Justice and Heart of Wyrmthalak, Drazhuul
+  // with Crusader.
+  ret: [{ id: 278488, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 278915 }, { id: 278446, enchant: 7667 }, { id: 278452, enchant: 1891 },
+    { id: 278948, enchant: 7665 }, { id: 279503, enchant: 2563 }, { id: 278989 }, { id: 278932, enchant: 2543 }, { id: 278459, enchant: 1887 },
+    { id: 278921 }, { id: 280212 }, { id: 11815 }, { id: 22321 }, { id: 278678, enchant: 1900 },
     {}, { id: 23203 }],
   retPreRaid: [{ id: 12640, enchant: 2543 }, { id: 15411, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
     { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2543 }, { id: 226974, enchant: 1887 },
     { id: 19325 }, { id: 272406 }, { id: 22321 }, { id: 272437 }, { id: 647, enchant: 1900 }, {}, { id: 23203 }],
-  holyShock: [{ id: 250599, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
+  // Holy Shock's P1 BiS set (gear_sets/p1_holy_shock.gear.siml, wowsims a761a50 / 523c3ef): Cloak of the Unerring,
+  // Convergence Plate, Moonsplitter Cord, Heart of Wyrmthalak and Cleansed Vilebranch Medallion, and the enchants that
+  // win on two or more targets: Spell Power on the neck, Holy Power on the gloves, Spellblasting on Drazhuul.
+  holyShock: [{ id: 278488, enchant: 2543 }, { id: 279498, enchant: 8218 }, { id: 278915 }, { id: 278412, enchant: 7667 }, { id: 278500, enchant: 1891 },
+    { id: 278948, enchant: 7665 }, { id: 279503, enchant: 7646 }, { id: 278308 }, { id: 278932, enchant: 2543 }, { id: 278459, enchant: 1887 },
+    { id: 278921 }, { id: 280212 }, { id: 22321 }, { id: 270275 }, { id: 278678, enchant: 7662 }, {}, { id: 23203 }],
+  // Holy Shock's pre-raid set (gear_sets/holy_shock.gear.siml), its default until wowsims 523c3ef: Smolderweb's Eye and
+  // Heart of Wyrmthalak, the Manual Crowd Pummeler (9449, Spellblasting), worn all fight in place of wowsims' swap.
+  holyShockPreRaid: [{ id: 250599, enchant: 2543 }, { id: 22403, enchant: 8218 }, { id: 226969 }, { id: 272411, enchant: 7667 }, { id: 226973, enchant: 1891 },
     { id: 226970, enchant: 7665 }, { id: 226975, enchant: 7646 }, { id: 226971 }, { id: 252606, enchant: 2543 }, { id: 226974, enchant: 8492 },
     { id: 272406 }, { id: 19325 }, { id: 13213 }, { id: 22321 }, { id: 9449, enchant: 7662 }, {}, { id: 23203 }],
   // Protection: the Balanced BiS set, wowsims' default since 7ffe5bc (#1455, gear_sets/balanced_bis.gear.siml).
@@ -292,10 +300,8 @@ export const CONSUMABLES = {
   // Elixir of Greater Strength (only the larger Strength of the two counts), and the Holy Hand Grenade of Alterac.
   // Elemental Sharpening Stone for Shadow Oil since wowsims 6b4aa4b (builds/unsealed_wrath.siml).
   ret: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451], explosiveId: 284868, mhImbueId: 18262, resourcePotId: 13444 },
-  // Holy Shock (HolyShockConsumables): since 94726ad0 the Manual Crowd Pummeler is the item swap set, equipped before the
-  // pull, and the main set (Destiny since cecb84a); both carry an Elemental Sharpening Stone since wowsims 6b4aa4b
-  // (builds/holy_shock.siml; Shadow Oil and Frost Oil before). The trainer leaves the swap out and keeps the Pummeler on
-  // all fight. cecb84a: Juju Power for Elixir of Greater Strength, R.O.I.D.S., the Holy Hand Grenade of Alterac.
+  // Holy Shock (builds/holy_shock.siml): an Elemental Sharpening Stone since wowsims 6b4aa4b (Shadow Oil and Frost Oil
+  // before); its Manual Crowd Pummeler item swap is off since 523c3ef. cecb84a: Juju Power for Elixir of Greater Strength, R.O.I.D.S., the Holy Hand Grenade of Alterac.
   holyShock: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451, 8410], explosiveId: 284868, mhImbueId: 18262, resourcePotId: 13444 },
   prot: { flaskId: 13512, conjuredId: 12662, mhImbueId: 20750, elixirIds: [13454, 250335, 250350, 13452] }, // no Elixir of Sages since #1185; Wizard Oil since wowsims 4e7b2e4 (Brilliant Wizard Oil left the sim)
   // Holy (holy/presets.ts): Soaring Pamplona and Major Mana Potion, no oil.

@@ -389,9 +389,10 @@ export const SPECS = {
     classId: 'paladin',
     name: 'Retribution', build: 'Holy Shock', base: 'retribution',
     // The Holy Shock Retribution build: Seal of Command (Seal of Righteousness while the Manual Crowd Pummeler's Haste is
-    // up and in the 10 s before it is ready, wowsims cecb84a), Holy Shock with Divine Favor, Champion of the Light
-    // (Intellect as spell damage).
-    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.holyShock, talentsString: '05025210221001--0523330110130035', consumables: PALADIN.CONSUMABLES.holyShock },
+    // up and in the 10 s before it is ready, wowsims cecb84a, when the Pummeler is worn), Holy Shock with Divine Favor,
+    // Champion of the Light (Intellect as spell damage). Since wowsims 523c3ef 2/2 Consecrated Ground and 3/5 Champion of
+    // the Light, the P1 BiS set (js/data/paladin.js) and no Manual Crowd Pummeler swap.
+    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.holyShock, talentsString: '05025210221021--0523300121130133', consumables: PALADIN.CONSUMABLES.holyShock },
     apl: HOLY_SHOCK_APL,
     bars: PALADIN_BARS(['holyShock', 'judgement', 'sealOfCommand', 'holyStrike', 'consecration', 'exorcism', 'hammerOfWrath'], ['divineFavor', 'sealOfRighteousness', 'sealOfTheCrusader']),
   },
@@ -651,7 +652,7 @@ Object.assign(SPECS, {
     classId: 'paladin', name: 'Holy', build: 'Holy', healer: true,
     // The Holy standard of wowsims PR 772: Illumination, Divine Favor, Oath of Light, Holy Shock, Boundless Light, Holy
     // Power, Light's Vigil.
-    loadout: { ...PALADIN_LOADOUT, variant: 'healer', items: PALADIN.GEAR.holyShock, talentsString: '55320015022101251-503020005001', consumables: PALADIN.CONSUMABLES.holy },
+    loadout: { ...PALADIN_LOADOUT, variant: 'healer', items: PALADIN.GEAR.holyShockPreRaid, talentsString: '55320015022101251-503020005001', consumables: PALADIN.CONSUMABLES.holy },
     apl: NO_APL,
     bars: { main: ['holyLight', 'flashOfLight', 'holyShockHeal', 'oathOfLight', 'lightsVigil', 'cleanse'], stances: [], cds: ['divineFavor', 'sealOfRighteousness', 'judgement', ...HEALER_CDS], auras: [...PALADIN.PALADIN_AURAS] },
   },
