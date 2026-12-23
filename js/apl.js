@@ -513,6 +513,8 @@ class Evaluation {
       for (const m of JSON.stringify(this.apl).matchAll(/"spellId":(\d+)/g)) { const id = this.k.spells[m[1]]; if (id) this.refs.add(id); }
       // The potion placeholders (OtherActionResourcePotion...) name their pick.
       for (const m of JSON.stringify(this.apl).matchAll(/"otherId":"(\w+)"/g)) { const id = (this.k.other || {})[m[1]]; if (id) this.refs.add(id); }
+      // So do the consumables it casts by item id (a Shadow Priest's potions, wowsims 73b7c4c).
+      for (const m of JSON.stringify(this.apl).matchAll(/"itemId":(\d+)/g)) { const id = (this.k.items || {})[m[1]]; if (id) this.refs.add(id); }
     }
     return this.refs;
   }

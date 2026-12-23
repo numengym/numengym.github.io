@@ -19,7 +19,8 @@ export const PRIEST_APL_HOOKS = {
   auras: AURAS,
   talents: TALENTS,
   other: { OtherActionResourcePotion: 'potion', OtherActionOffensivePotion: 'offensivePotion', OtherActionDefensivePotion: 'defensivePotion' },
-  items: { 12662: 'conjured' },
+  // The potions the Shadow APL drinks by name (wowsims 73b7c4c): the Major Mana Potion and the Major Spellblasting Potion.
+  items: { 12662: 'conjured', 13444: 'potion', 250937: 'offensivePotion' },
 
   state: (f) => ({ mana: f.mana }),
   withState(f, st, dt, fn) {

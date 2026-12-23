@@ -186,7 +186,8 @@ export const CONSUMABLES = {
   // wowsims defaults.siml (PR 1224, b3bdadc): Baked Salmon, Wizard Oil, and Elixirs of Shadow Power, Greater Arcane,
   // Greater Mageblood, the Owl and Greater Fortitude.
   flaskId: 13512, foodId: 13935, conjuredId: 12662, mhImbueId: 20750, elixirIds: [9264, 13454, 250341, 250337, 250335],
-  offensivePotId: 250937, // defaults.siml also names a Major Mana Potion, but the wowsims sim drinks the Major Spellblasting Potion
+  // The Major Spellblasting Potion, and the Major Mana Potion the APL drinks low on mana since wowsims 73b7c4c.
+  offensivePotId: 250937, resourcePotId: 13444,
   extraIds: [8423], // Cerebral Cortex Compound since wowsims 572038d
 };
 export const RAID_BUFFS = { arcaneBrilliance: true, prayerOfSpirit: true, giftOfTheWild: true, prayerOfFortitude: true, moonkinAura: true };

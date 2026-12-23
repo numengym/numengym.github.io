@@ -82,6 +82,8 @@ export const SPEC_NOTES = {
   // wowsims PR 1323 (4c9d0d0): Restoration's raw-healing sim and APLs (chain_heal, mana_first), Healing Stream Totem.
   // wowsims 87a2622, c36977f (#1773): on exactly two targets the bear also keeps five Lacerates on the second target.
   feralBear: 'Bear: on exactly two targets wowsims now also keeps five Lacerates on the second target (cast on the next target); the trainer\'s rotation helper cannot cast on another target yet, so it keeps them on the main target only.',
+  // wowsims 73b7c4c: Shadow keeps Shadow Word: Pain on up to five targets (multidot).
+  shadow: 'Shadow: on several targets wowsims now keeps Shadow Word: Pain on up to five of them; the trainer\'s rotation helper cannot cast on another target yet, so it keeps it on the main target only.',
   restoShaman: 'Restoration: wowsims now sims raw healing (Chain Heal rank 2 spam with Riptide ranks 3 and 2 kept rolling side by side, and Healing Stream Totem); the trainer has no lower Riptide ranks, Healing Stream Totem or healer rotation helper yet.',
 };
 const noteOf = (spec) => SPEC_NOTES[spec] || SPEC_NOTES[baseSpec(spec)] || null;
