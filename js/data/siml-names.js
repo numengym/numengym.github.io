@@ -458,7 +458,7 @@ export const SIML_NAMES = {
         quietus:1310728 read_leyline:1259705 read_leyline_tag1:1259705:1 relentless_strikes:14179
         remorseless_attacks:14144 retribution_aura:10301:1 riposte:14251 rupture:11275:0:6 ruthlessness:14156
         seal_fate:14186 serrated_blades:14171 setup:13983 shank:1329549 shatter_curse:1299026 sinister_strike:11294:0:8
-        skysight:1259686 skysight_tag1:1259686:1 slice_and_dice:6774:0:2 spell_22482:22482 stealth:1787:0:4
+        skysight:1259686 skysight_tag1:1259686:1 slice_and_dice:6774:0:2 spell_1230700:1230700 spell_22482:22482 stealth:1787:0:4
         stoneform:20594 thorns:9910:1 touch_of_the_grave:1260198 vanish:1857:0:2 venom:1329328 vigor:14983
         vile_poisons:16513 weapon_expertise:30919
       `,

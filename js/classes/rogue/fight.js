@@ -281,8 +281,8 @@ export class RogueFight extends Unit {
   }
 
   // Blade Flurry: a melee hit also hits the next enemy for the same damage, with the first target's armor taken
-  // out and the second target's put in (talents_combat.go registerBladeFlurry, spell 22482: result.Damage /
-  // ArmorAndResistanceMultiplier, SpellFlagPhysicalSchoolDamage; wowsims 4bbdee2, EV-0233).
+  // out and the second target's put in (talents_combat.go registerBladeFlurry, spell 1230700 since wowsims 088fc4e,
+  // 22482 before: result.Damage / ArmorAndResistanceMultiplier, SpellFlagPhysicalSchoolDamage; wowsims 4bbdee2, EV-0233).
   afterDeal(key, dmg, from) {
     if (!this.aura('bladeFlurry') || key === 'bladeFlurryHit' || key.startsWith('proc')) return;
     const other = this.targets.find((t) => t.i !== from.i && !t.dead && this.geo.dist[t.i] <= RANGE.whirlwind);
