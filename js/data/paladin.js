@@ -290,12 +290,13 @@ export const CONSUMABLES = {
   // Retribution: Major Mana Potion as the resource potion since PR 772 (presets.ts DefaultConsumables resourcePotId);
   // Shadow Oil since e37d1eeb. wowsims #1185 (c45dc62): Juju Might an extra. wowsims cecb84a (#1203): Juju Power for
   // Elixir of Greater Strength (only the larger Strength of the two counts), and the Holy Hand Grenade of Alterac.
-  ret: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451], explosiveId: 284868, mhImbueId: 3824, resourcePotId: 13444 },
+  // Elemental Sharpening Stone for Shadow Oil since wowsims 6b4aa4b (builds/unsealed_wrath.siml).
+  ret: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451], explosiveId: 284868, mhImbueId: 18262, resourcePotId: 13444 },
   // Holy Shock (HolyShockConsumables): since 94726ad0 the Manual Crowd Pummeler is the item swap set, equipped before the
-  // pull, with Frost Oil (swapMhImbueId), and the main set (Destiny since cecb84a) with the inherited Shadow Oil
-  // (b2423723). The trainer leaves the swap out and keeps the Pummeler on all fight, so it carries the Pummeler's Frost
-  // Oil. cecb84a: Juju Power for Elixir of Greater Strength, R.O.I.D.S., the Holy Hand Grenade of Alterac.
-  holyShock: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451, 8410], explosiveId: 284868, mhImbueId: 3829, resourcePotId: 13444 },
+  // pull, and the main set (Destiny since cecb84a); both carry an Elemental Sharpening Stone since wowsims 6b4aa4b
+  // (builds/holy_shock.siml; Shadow Oil and Frost Oil before). The trainer leaves the swap out and keeps the Pummeler on
+  // all fight. cecb84a: Juju Power for Elixir of Greater Strength, R.O.I.D.S., the Holy Hand Grenade of Alterac.
+  holyShock: { flaskId: 13512, conjuredId: 12662, elixirIds: [13452, 13454], extraIds: [12460, 12451, 8410], explosiveId: 284868, mhImbueId: 18262, resourcePotId: 13444 },
   prot: { flaskId: 13512, conjuredId: 12662, mhImbueId: 20750, elixirIds: [13454, 250335, 250350, 13452] }, // no Elixir of Sages since #1185; Wizard Oil since wowsims 4e7b2e4 (Brilliant Wizard Oil left the sim)
   // Holy (holy/presets.ts): Soaring Pamplona and Major Mana Potion, no oil.
   holy: { foodId: 250066, resourcePotId: 13444 },
