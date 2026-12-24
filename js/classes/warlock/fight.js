@@ -496,7 +496,8 @@ export class WarlockFight extends CasterFight {
     return m;
   }
 
-  // Your spell damage as the demon inherits it: the better of Shadow and Fire.
+  // Your spell damage as the demon inherits it: the better of Shadow and Fire, with your spell damage against the target's
+  // creature type (the sheet's and a buff's), as wowsims gives a demon since 47b9090 (pets.go inheritedPower, EV-0336).
   ownerSpellDamage() {
     const school = Math.max((this.c.schoolPower || {}).shadow || 0, (this.c.schoolPower || {}).fire || 0);
     return (this.c.spellPower || 0) + this.tempStats().spellPower + school;

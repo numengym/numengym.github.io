@@ -122,8 +122,8 @@ export class HunterFight extends CasterFight {
     return this.ownAp() + this.beastAp();
   }
   // Wildstalker Armor 4 pieces: melee and ranged attack power against Beasts (1301078: A_MOD_MELEE_ATTACK_POWER_VERSUS, and
-  // A_MOD_RANGED_ATTACK_POWER_VERSUS since build 71542, wowsims 0f81cfd), on the attack tables: the pet does not inherit it,
-  // so rap() adds it only against a target.
+  // A_MOD_RANGED_ATTACK_POWER_VERSUS since build 71542, wowsims 0f81cfd), on the attack tables, so rap() adds it only
+  // against a target. The pet and the hawks take their share of it as it is now (petAp, hawkSwing; wowsims 47b9090, EV-0336).
   beastAp() { return this.setCount('Wildstalker Armor') >= 4 && this.o.creature === 'beast' ? WILDSTALKER.beastAp : 0; }
   setCount(name) { return (this.c.sets || {})[name] || 0; }
   // Wildstalker Armor 2 pieces: +1% attack and casting speed (1300945).
@@ -830,12 +830,14 @@ export class HunterFight extends CasterFight {
 
   // What it inherits: 10% of your higher attack power, taken at the summon and kept while it is out (wowsims 8223020
   // keepSummonStats: it holds through Aspect of the Hawk toggles and gear swaps in the logs), your higher crit (Ferocity
-  // on top), your ranged hit. Furious Howl's and the Boar's Charge's are its own.
+  // on top), your ranged hit. Furious Howl's and the Boar's Charge's are its own. Its 10% of your attack power against
+  // the target's creature type (Wildstalker Armor's) follows you while it is out (wowsims 47b9090 / 28c4097 pets.go
+  // VersusInheritance, EV-0336).
   petInheritAp() { return PET.apShare * Math.max(this.ownAp(), this.rap(null)); }
   petAp() {
     const p = this.pet;
     const inherited = p.summonAp != null ? p.summonAp : this.petInheritAp();
-    return PET.ap + inherited + (this.aura('furiousHowl') ? PET_SPELLS.furiousHowl.ap : 0) + (p.chargeAp || 0);
+    return PET.ap + inherited + PET.apShare * this.beastAp() + (this.aura('furiousHowl') ? PET_SPELLS.furiousHowl.ap : 0) + (p.chargeAp || 0);
   }
   petCrit() { return this.critPct() + (TALENT.ferocity.critPct[this.tal.ferocity] || 0); }
   petHitPct() { return this.hitPct('mh'); }
@@ -1205,7 +1207,8 @@ export class HunterFight extends CasterFight {
   }
   // A hawk's swing at your ranged speed: the creature's share plus 80% of your ranged attack power and the main-hand
   // weapon's (the logs were read with Unleashed Fury 5/5 and Focused Fire 2/2, which its own multiplier adds back),
-  // your crit and Ferocity (wowsims 77a901a; the whole crit since e2ac76a).
+  // your crit and Ferocity (wowsims 77a901a; the whole crit since e2ac76a). Its 80% takes your ranged attack power
+  // against the creature type too (summon_hawk.go hawkAPShare, wowsims 47b9090, EV-0336).
   hawkSwing(hawk) {
     const target = this.target;
     const s = HAWKS.swing;
@@ -1214,7 +1217,7 @@ export class HunterFight extends CasterFight {
     const outcome = this.beastRoll(true, crit, this.petHitPct());
     let dmg = 0;
     if (outcome !== 'miss' && outcome !== 'dodge') {
-      const raw = s.avg / fury * (1 + (this.rng() * 2 - 1) * s.spread) + HAWKS.apShare * (this.rap(null) + this.hawkWeaponAp()) / (HAWKS.apPerDps * fury) * s.speed;
+      const raw = s.avg / fury * (1 + (this.rng() * 2 - 1) * s.spread) + HAWKS.apShare * (this.rap(null) + this.beastAp() + this.hawkWeaponAp()) / (HAWKS.apPerDps * fury) * s.speed;
       dmg = (raw * hawk.mult + this.physDmgBonus(target)) * this.armorMult(target); // flat before armor (wowsims c9bbbd4)
       if (outcome === 'glance') dmg *= this.glanceMult();
       if (outcome === 'crit') dmg *= 2;
