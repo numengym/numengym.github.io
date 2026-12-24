@@ -402,6 +402,7 @@ export class CasterFight extends Unit {
     if (!c) return;
     this.casting = null;
     if (c.channel) this.onChannelCancelled(c); else this.cds[c.id] = 0;
+    if (c.resets) { this.mhNext = Math.max(this.t, c.mh0); this.ohNext = Math.max(this.t, c.oh0); } // the held swings go on
     if (this.started) this.review.castsCancelled++;
     this.emit({ type: 'castEnd', id: c.id, cancelled: true });
     this.emit({ type: 'error', reason });
@@ -428,7 +429,12 @@ export class CasterFight extends Unit {
     if (ab.channel) { this.beginChannel(id); return; }
     const castTime = this.castTime(id);
     if (castTime > 0) {
-      const c = { id, start: this.t, end: this.t + castTime, resets: false };
+      // A cast that resets the swings (an Enhancement shaman's Lightning Bolt) holds them for the cast (Unit.beginCast).
+      const c = { id, start: this.t, end: this.t + castTime, resets: this.castResets(id), mh0: this.mhNext, oh0: this.ohNext };
+      if (c.resets) {
+        this.mhNext = Math.max(this.mhNext, c.end);
+        if (this.dual) this.ohNext = Math.max(this.ohNext, c.end);
+      }
       this.casting = c;
       this.emit({ type: 'castStart', id, end: c.end });
       this.schedule(c.end, () => this.finishCast(c));

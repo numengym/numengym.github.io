@@ -10,6 +10,7 @@ import { WINDFURY } from '../data/buffs.js';
 import { DB } from '../data/db.js';
 import { CLASS_STATS } from '../data/class-stats.js';
 import { POTION_ACTIONS } from '../data/potion-classes.js';
+import { INSTANT_SWING_RESETS } from '../data/swing-resets.js';
 import { THREAT_TALENTS } from '../data/threat-talents.js';
 import { Encounter, SUNDER, raidOf } from './target.js';
 import { areaMult, maskMatches, versusMult, worksOnTarget } from '../conditions.js';
@@ -474,7 +475,8 @@ export class Unit {
   }
   castLeft() { return this.casting ? Math.max(0, this.casting.end - this.t) : 0; }
 
-  // Starts a cast. A cast that resets the swings holds them for the cast and restarts the timers after it.
+  // Starts a cast. A cast that resets the swings holds them for the cast and restarts the timers after it: a full
+  // main-hand swing and half an off-hand one (restartSwings).
   beginCast(id) {
     const c = { id, start: this.t, end: this.t + this.castTime(id), resets: this.castResets(id), mh0: this.mhNext, oh0: this.ohNext };
     this.casting = c;
@@ -492,12 +494,22 @@ export class Unit {
     this.casting = null;
     this.onCastLanded(c);
     this.lastCastDone = { id: c.id, at: this.t };
-    if (c.resets) {
-      this.mhNext = this.t + this.c.mh.speed / this.hasteMult();
-      if (this.dual) this.ohNext = this.t + this.c.oh.speed / this.hasteMult();
-    }
+    if (c.resets) this.restartSwings();
     this.emit({ type: 'castEnd', id: c.id });
     this.completeCast(c);
+  }
+
+  // A cast that restarts the swing timer starts a full main-hand swing and half an off-hand one (wowsims d9dd5fd
+  // attack.go restartMeleeSwings, EV-0334: the off hand waits half a swing, not a full one). Before the pull wowsims
+  // restarts them too; the trainer's pre-pull clock stands still at 0, so a pre-pull cast leaves them be.
+  restartSwings() {
+    if (Number.isFinite(this.mhNext)) this.mhNext = this.t + this.c.mh.speed / this.hasteMult();
+    if (this.dual) this.ohNext = this.t + this.c.oh.speed / this.hasteMult() / 2;
+  }
+  // An instant cast whose spell states SpellInterrupts.InterruptFlags 0x8, without Attributes[6] 0x2000000, restarts
+  // the swing timer (wowsims d9dd5fd SpellFlagInstantResetsSwing, EV-0334): Barkskin, the healing potions.
+  instantRestartsSwing(spellId) {
+    if (this.started && INSTANT_SWING_RESETS.has(spellId)) this.restartSwings();
   }
 
   // Moving stops a cast: its cost comes back and its cooldown does not start.
@@ -608,6 +620,10 @@ export class Unit {
     const d = Math.min(step, this.t + castTime - c.end) * (1 - resist);
     if (d <= 0) return;
     c.end += d;
+    if (c.resets) { // the held swings wait out the pushed cast (wowsims attack.go: held while Hardcast.Expires is ahead)
+      this.mhNext = Math.max(this.mhNext, c.end);
+      if (this.dual) this.ohNext = Math.max(this.ohNext, c.end);
+    }
     this.schedule(c.end, () => this.finishCast(c));
     this.emit({ type: 'pushback', id: c.id, end: c.end, amount: d });
   }
@@ -1408,6 +1424,8 @@ export class Unit {
     this.used[id] = true;
     // One potion a fight, whichever of the three picks.
     if (use.oncePerFight) for (const k of POTION_ACTIONS) this.used[k] = true;
+    // A consumable's spell (wowsims registers them from their rows, consumable_potion.go) may restart the swing timer.
+    if (use.consumable) this.instantRestartsSwing(use.fx.b);
     this.applyEffect(use.fx, id, use.name, use.icon);
   }
 

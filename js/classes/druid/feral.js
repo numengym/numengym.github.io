@@ -671,7 +671,10 @@ export class FeralFight extends Unit {
       }
       case 'prowl': this.setAura('prowl', Infinity); break;
       case 'dash': this.setAura('dash', ab.duration); break;
-      case 'barkskin': this.setAura('barkskin', ab.duration); break;
+      case 'barkskin': // restarts the swing timer (wowsims d9dd5fd, EV-0334: 1,196 of 1,199 casts)
+        this.setAura('barkskin', ab.duration);
+        this.instantRestartsSwing(ab.spellId);
+        break;
       case 'feralCharge': this.emit({ type: 'charge', target: this.primary }); break;
       // The world leaps you behind the target (arena.leapBehind).
       case 'feralChargeCat': this.emit({ type: 'leap', target: this.primary }); break;

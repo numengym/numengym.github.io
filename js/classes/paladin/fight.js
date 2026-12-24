@@ -547,7 +547,10 @@ export class PaladinFight extends Unit {
   }
 
   cancelQueue() {}
-  castResets() { return false; }
+  // A hardcast (Hammer of Wrath, Holy Wrath) holds the swing and restarts it as it lands: their rows state 0x8 (wowsims
+  // cast.go Hardcast.ResetsSwing, d9dd5fd EV-0334: Hammer of Wrath's cast restarted the swing 2,303 times in 2,304).
+  // An instant Hammer of Wrath keeps it (Attributes[6] 0x2000000).
+  castResets() { return true; }
 
   cast(id) {
     const ab = ABILITIES[id];

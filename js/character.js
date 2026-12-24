@@ -368,7 +368,7 @@ export function computeSheet(loadout, opts = {}) {
     const fx = c && (c.fx || []).find((f) => f.use);
     if (!fx) continue;
     uses[action] = { id: c.id, name: c.n, icon: consumableIcon(c), fx, cd: (fx.use.cd || 0) / 1000, cat: fx.use.cat, ccd: (fx.use.ccd || 0) / 1000,
-      oncePerFight: POTION_ACTIONS.includes(action) };
+      oncePerFight: POTION_ACTIONS.includes(action), consumable: true };
   }
 
   // Raid buffs, blessings and boss debuffs.

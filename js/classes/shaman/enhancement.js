@@ -70,6 +70,11 @@ export class EnhancementFight extends ShamanFight {
 
   // ---- casting -------------------------------------------------------------------------------------------
 
+  // A hardcast (Lightning Bolt, Chain Lightning, Call of the Elements) holds the swing and restarts it as it lands:
+  // their rows state 0x8 (wowsims cast.go Hardcast.ResetsSwing, d9dd5fd EV-0334: Lightning Bolt's cast restarted it
+  // 1,248 times in 1,260). One at five Maelstrom Weapon stacks takes no time and keeps it (Attributes[6] 0x2000000).
+  castResets() { return true; }
+
   maelstrom() {
     const a = this.aura('maelstromWeapon');
     return a ? (a.stacks || 1) * (TALENT.maelstromWeapon.perStack[this.tal.maelstromWeapon] || 0) : 0;
