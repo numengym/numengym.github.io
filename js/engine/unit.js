@@ -173,6 +173,8 @@ export class Unit {
     this.rng = rng;
     this.uid = nextUid++;
     this.enc = encounter || new Encounter({ targets: opts.targets, raid: raidOf(sheet), rng });
+    // How the bosses swing: the Raid Target, but for a boss whose own swing is known (encounter.js `melee`).
+    this.bossMelee = { ...BOSS_MELEE, ...(opts.bossMelee || {}) };
     this.racial = RACIALS[sheet.race] || {};
     this.cs = CLASS_STATS[sheet.classId] || CLASS_STATS.warrior; // the class's stat conversions
     this.threatTalents = THREAT_TALENTS[sheet.classId] || null; // talents that lower some schools' threat
@@ -659,8 +661,8 @@ export class Unit {
   }
   blockValue() { return this.c.blockValue || 0; }
 
-  // Seconds between target i's swings: 3 s, slower under Thunder Clap.
-  bossSpeed(i) { return BOSS_MELEE.speed / (1 - this.enc.attackSlow(this.targets[i], this.t)); }
+  // Seconds between target i's swings: 3 s unless the boss has its own (bossMelee), slower under Thunder Clap.
+  bossSpeed(i) { return this.bossMelee.speed / (1 - this.enc.attackSlow(this.targets[i], this.t)); }
 
   // Target i swings at whoever has its aggro. At you: one roll over miss, dodge, parry, block, crit and crushing
   // blow (sim/core/spell_outcome.go outcomeEnemyMeleeWhite), armor before the crit and the block.
@@ -671,7 +673,7 @@ export class Unit {
     if (!this.hasAggro(i) || this.dead) { this.emit({ type: 'bossSwing', target: i, me: false }); return; }
     // Out of its reach it waits for you, as your own swings do.
     if (this.geo.dist[i] > this.meleeReach(i)) { this.bossAt[i] = this.t + 0.1; return; }
-    const B = BOSS_MELEE;
+    const B = this.bossMelee;
     const av = this.avoidance(target);
     const r = this.rng();
     let acc = av.miss;
@@ -875,7 +877,7 @@ export class Unit {
     // The targets hit back: their first swings at random within one swing (sim/core/target.go Enable), and your
     // healers heal you every second.
     if (this.o.tank) {
-      this.bossAt = this.targets.map(() => this.t + this.rng() * BOSS_MELEE.speed);
+      this.bossAt = this.targets.map(() => this.t + this.rng() * this.bossMelee.speed);
       if (this.o.hps > 0) this.every(1, () => this.heal(this.o.hps));
     }
     // HP5 from gear, elixirs and item effects, and the in-combat share of the Spirit regen, capped at all of it (a

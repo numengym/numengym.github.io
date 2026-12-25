@@ -409,6 +409,7 @@ function fightOpts(s, targets) {
     // Where and against what the fight is (js/conditions.js). creature: the target's type, the boss's own unless you
     // picked one, which a hunter tracks (Improved Tracking); none for the training dummies.
     conditions: conditionsOf(s), creature: conditionsOf(s).creature,
+    bossMelee: enc.melee || null, // a boss whose own swing is known (Bandalar); else the Raid Target's
   };
 }
 // Keybinds: the active preset per spec and the binds in use ("binds.v3"), plus the player's own presets

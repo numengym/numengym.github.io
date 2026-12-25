@@ -10,9 +10,11 @@
 import { BANDALAR_THORNS, BruteEncounter } from './encounter.js';
 import { dressBoss } from './raid-bosses.js';
 
-// A Treant. Guides put its health at 28,000 to 30,000. APPROX: its run, and how long the raid (which you do not see)
-// takes to kill one on its own; your damage and the NPC raiders' come on top.
-const TREANT = { health: 29000, speed: 6, raidKills: 40, look: { skin: 0x5a4026, scale: 1.7, shape: 'treant' } };
+// A Treant (the logs at encounter.js BANDALAR_MECH). health: its maximum there. wakes: the first gets up this many
+// seconds into the channel, then one every so many. raidKills: how long the raid (which you do not see) takes to kill
+// one; in the logs they lasted 11 to 36 sec, 23 on average, and your damage comes on top here. APPROX: its run (they
+// started hitting about 5 sec after they woke).
+const TREANT = { health: 28634, speed: 6, raidKills: 25, wakes: [2.5, 1.3], look: { skin: 0x5a4026, scale: 1.7, shape: 'treant' } };
 const TREANT_RING = 34;      // where they wake, yards from the middle
 const RAID_SIZE = 20;        // who the roots pick from
 // Hits that are not a melee strike, so Thorns Aura does not answer them: bleeds and shots.
@@ -83,9 +85,9 @@ export class BandalarEncounter extends BruteEncounter {
   begin(key, m) {
     super.begin(key, m);
     if (!this.casting || this.casting.key !== key || m.kind !== 'summon') return;
-    // They wake one after the other over the channel, evenly around the edge.
+    // They wake one after the other from a little into the channel to its end, evenly around the edge.
     const free = this.treants.filter((tr) => tr.state !== 'awake'); // one still falling gets up again
-    this.waking = free.map((treant, k) => ({ treant, at: this.f.t + (m.cast * (k + 0.5)) / free.length }));
+    this.waking = free.map((treant, k) => ({ treant, at: this.f.t + TREANT.wakes[0] + TREANT.wakes[1] * k }));
     this.a.dummies[0].userData.anim.cheer = 1;
     this.notify(key, 'cast', 'Force of Nature: Treants wake around the platform!');
   }
@@ -100,14 +102,14 @@ export class BandalarEncounter extends BruteEncounter {
     if (m.kind === 'mark') this.mark(c.key, m, t);
   }
 
-  // The raiders in the fight, without the tank (the marks and the roots are kept off whoever holds him: APPROX).
+  // The raiders in the fight, without the NPC tank: the marks pass it by (APPROX: in the logs they can take the tank).
   raiders() { return (this.bots().raiders || []).filter((b) => !b.dead && b.model); }
   pick(list, n) { return [...list].sort(() => this.rnd() - 0.5).slice(0, n); }
 
-  // Entangling Roots: you are one of the five as often as in a raid of twenty.
+  // Entangling Roots: you are one of the five as often as in a raid of twenty, tank or not (the logs' tanks were).
   root(key, m, t) {
     const f = this.f;
-    if (f.dead || (f.o.tank && f.hasAggro(0)) || this.rnd() >= m.count / RAID_SIZE) return;
+    if (f.dead || this.rnd() >= m.count / RAID_SIZE) return;
     const held = Math.min(m.duration, m.dispel[0] + this.rnd() * (m.dispel[1] - m.dispel[0]));
     this.rootsOff = t + held;
     this.a.root(m.duration);
@@ -115,10 +117,11 @@ export class BandalarEncounter extends BruteEncounter {
     this.notify(key, 'cast', 'Entangling Roots: you are rooted until someone dispels you');
   }
 
-  // Heaven's Wrath: you (unless you hold him) and two or three of the NPC raiders.
+  // Heaven's Wrath: you and two of the NPC raiders; while you hold him, you only as often as in a raid of twenty (one
+  // of the logs' twelve marks was on the tank).
   mark(key, m, t) {
     const f = this.f;
-    const me = !f.dead && !(f.o.tank && f.hasAggro(0));
+    const me = !f.dead && (!(f.o.tank && f.hasAggro(0)) || this.rnd() < m.count / RAID_SIZE);
     const who = [...(me ? ['me'] : []), ...this.pick(this.raiders(), m.count - (me ? 1 : 0))];
     this.marks = who.map((w, k) => {
       const at = this.posOf(w);

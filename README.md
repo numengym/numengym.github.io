@@ -500,13 +500,13 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   again. Raid members stand at her flanks and sides; half of each whelp wave goes for them (a whelp you target comes for
   you); tanking her yourself you start in front and take her frontal attacks for half. Onyxia and her whelps are dragons
   built from shapes (`js/world/dragon.js`) that bite, breathe, roar and fly.
-- Bandalar, Summit Guardian (`js/world/bandalar.js`), Hyjal Summit's first boss, on the Rootspire: Wild Slash (4,514 Nature in a
-  15-yard cone), Force of Nature (a 10 sec channel that wakes seven Treants, targets of their own that an unseen off-tank
+- Bandalar, Summit Guardian (`js/world/bandalar.js`), Hyjal Summit's first boss, on the Rootspire: Wild Slash (5,377 Nature in a
+  narrow 15-yard cone), Force of Nature (a 10 sec channel that wakes seven Treants, targets of their own that an unseen off-tank
   brings to his flank), Entangling Roots (five raiders, dispelled after a few seconds), Heaven's Wrath (three raiders
-  marked, 2,235 Nature within 10 yards of each 5 sec later; you are always one unless you tank him) and Thorns Aura (74
-  Nature for each melee hit on him), on a 60 sec cycle. The timings and damage are from public guides and tooltips;
-  estimates: his health (1.52 million), Wild Slash's angle, when roots are dispelled, and the Treants' health and how
-  fast the raid kills them. His own melee is the Gym's usual Hyjal boss swing (Ancient of Decay's, harder than his).
+  marked, 2,450 Nature within 10 yards of each 6 sec later; you are always one unless you tank him) and Thorns Aura (80
+  Nature for each melee hit on him), on a 60 sec cycle. His health (1,505,108), the Treants' (28,634), his melee, the
+  timings and the damage are measured from two kills on Warcraft Logs, the damage from the one after the 16 December
+  2026 nerf. Estimates: Wild Slash's angle (from a single slash) and how fast the Treants run.
 - Majordomo Executus (`js/world/majordomo.js`) on his own map, Domo's terrace by Ragnaros's lava lake
   (`js/world/raid-rooms.js` DOMO): a rock terrace 8 yards up, a wide ramp from the cavern floor, lava all around, the
   fire pit on the floor and a causeway to the tunnel you came in by. You and the raid zone in at the foot of the ramp
