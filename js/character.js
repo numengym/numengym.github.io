@@ -550,6 +550,7 @@ export function computeSheet(loadout, opts = {}) {
     versusDamageMult: racial.versus && racial.versus.creature === cond.creature ? racial.versus.damageMult : 1,
     enchantSpeedMult, // the enchants' alone, for a hunter's ranged haste
     hastePct: round2((s[STAT.haste] || 0) / RATING.haste + pct.hastePct + (adj.hastePct || 0)),
+    hasteRating: s[STAT.haste] || 0, // the items' haste rating alone, which a warlock's demon takes (warlock fight.js)
     expertisePct: round2((s[STAT.expertise] || 0) / RATING.expertise + pct.expertisePct + (adj.expertisePct || 0)),
     mh: mh || { ...FALLBACK_WEAPON },
     oh: mh && mh.twoHand ? null : oh,
