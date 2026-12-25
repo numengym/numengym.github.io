@@ -586,8 +586,10 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   a minute and a pop-up offers Use Soulstone, Ask <druid> for Rebirth (a player in a group gets the request, the
   trainer's druid gives it) or Release. Both bring you back with 2200 health and 2800 mana (Rebirth rank 5, Major
   Soulstone). A soulstone is placed before the pull and stays on you from fight to fight until it is used. The dead cannot cast or swing.
-- Settings → Fight (or the host's raid setup): Bosses at their real health, fought to the death (Hyjal Summit's from the
-  logs, Onyxia's her classic 40-man health; in a group the health is shared).
+- A boss with known health (Hyjal Summit's from the logs, Onyxia's her classic 40-man health) has no fight length to pick:
+  the top bar shows its health. In a group or with NPC raiders the raid fights it to the death; alone the fight lasts as
+  long as a full raid needs for that health (RAID_DPS in js/main.js), or, with Settings → Fight "Alone: take the boss's
+  whole health down yourself", until you have done so.
 - Spell pushback: a hit while you cast delays the cast by 1 sec, 0.2 sec less for each hit after; a hit while you
   channel cuts 25% of the channel's full length off it (Mind Flay, Drain Life, Arcane Missiles, Evocation...; Shoot is
   not pushed back). Less of it with the pushback talents, at the wowsims Forever values (they add up, to none at most):

@@ -66,8 +66,8 @@ const BANDALAR_JOURNAL = [
   ['thornsAura', 'Always', 'Every melee hit on him costs you 80 Nature damage.'],
 ];
 
-// health: the boss's classic 40-man health (APPROX: no Classic database at hand gives them; Settings → Fight, "Real
-// boss health", fights to the death against it). look: the boss's skin and size (the Brute's body recoloured).
+// health: the boss's classic 40-man health (APPROX: no Classic database at hand gives them; it decides how
+// long the fight lasts: main.js fightLength). look: the boss's skin and size (the Brute's body recoloured).
 export const ENCOUNTERS = {
   dummies: { name: 'Training dummies' },
   brute: {

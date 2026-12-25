@@ -369,6 +369,21 @@ function playersTank() {
   return !!SPECS[SPEC].tank;
 }
 
+// How long a boss with known health lasts: its health decides, not the Fight list. In a raid (players or NPC raiders), or
+// with "Bosses at their real health" ticked, whoever is there takes that health off it, until it dies. Alone, the raid you
+// do not see takes it down at a full raid's pace, so the fight's clock is that health over RAID_DPS.
+const RAID_SIZE = 20;
+const RAID_DPS = 11000; // APPROX: the trainer's own 20-player NPC raid at Bandalar dealt 10,828 (dead after 2:19)
+const bossHealthOf = (s) => { const enc = ENCOUNTERS[s.encounter] || {}; return enc.health ? Math.round(enc.health * (s.bossHpPct || 100) / 100) : 0; };
+const toTheDeath = (s) => !!(state.group && state.group.active) || s.npcRaid > 0 || !!s.realBoss;
+// The fight's length in seconds (a boss's: about how long this raid needs), which the wowsims sims run at too.
+function fightLength(s) {
+  const health = bossHealthOf(s);
+  if (!health) return s.duration;
+  const size = toTheDeath(s) ? Math.max(s.npcRaid || 0, state.group && state.group.active ? state.group.members.length : 1) : RAID_SIZE;
+  return Math.max(60, Math.min(1800, Math.round(health / (RAID_DPS * size / RAID_SIZE))));
+}
+
 // The engine's fight options for the settings (see Fight's constructor).
 // What a character holds is what it wears (models.js gearLook): its weapons, its off-hand (a weapon, a shield, or an
 // orb or tome drawn as a skull) and its ranged weapon. A caster or healer (a cloth class, a healing spec, Balance or
@@ -386,20 +401,21 @@ const conditionsOf = (s) => { const enc = ENCOUNTERS[s.encounter] || {}; return 
 
 function fightOpts(s, targets) {
   const g = state.group;
-  // A raid boss at its real health: the fight lasts until it dies or you do (in a group its health is shared, and a
-  // group always fights at it: raid testing). Boss health: the real one or 75, 50 or 25% of it.
+  // A boss with known health: fought until it dies or you do, or alone on the clock its health gives (fightLength). Boss
+  // health: the real one or 75, 50 or 25% of it. How a dummies fight ends (Settings → Fight) does not count here.
   const enc = ENCOUNTERS[s.encounter] || ENCOUNTERS.dummies;
-  const real = !!(enc.health && (s.realBoss || (g && g.active)));
-  const bossHealth = enc.health ? Math.round(enc.health * (s.bossHpPct || 100) / 100) : 0;
+  const bossHealth = bossHealthOf(s);
+  const real = !!bossHealth && toTheDeath(s);
+  const endMode = bossHealth ? 'time' : s.endMode;
   // The NPC tank holds a boss nobody in the raid tanks, whatever "the target hits back" says (it hits whoever has its
   // aggro: the tank, or you once you pull it), and it takes its place in the raid.
   const botTank = enc.boss && !playersTank() && TANK_SPECS[s.npcTank] ? s.npcTank : null;
   return {
-    duration: real ? REAL_BOSS_TIME : s.duration, targets, startRage: s.startRage,
+    duration: real ? REAL_BOSS_TIME : fightLength(s), targets, startRage: s.startRage,
     queueWindow: s.queueWindow / 1000, precastShout: s.precastShout,
     // A healer's fight runs its full length (the raid keeps the boss busy).
-    end: real ? 'health' : IS_HEALER ? 'time' : s.endMode === 'execute' ? 'never' : s.endMode,
-    execute: s.endMode === 'execute' ? 'always' : s.endMode === 'never' ? 'never' : 'last20',
+    end: real ? 'health' : IS_HEALER ? 'time' : endMode === 'execute' ? 'never' : endMode,
+    execute: endMode === 'execute' ? 'always' : endMode === 'never' ? 'never' : 'last20',
     health: real ? bossHealth : s.dummyHealth, moveEvery: s.moveEvery, moveFor: s.moveFor, hitEvery: s.hitEvery,
     startStance: SPECS[SPEC].startStance,
     // An NPC tank of a tank spec holds the boss by its threat: the boss hits back, at you once you pull it (110%).
@@ -832,7 +848,7 @@ function buildKey(talents) {
   const lo = state.loadout;
   const s = state.settings;
   return setupKey({ spec: SPEC, race: lo.race, professions: lo.professions, items: lo.items, itemSwap: lo.enableItemSwap ? lo.itemSwap : undefined, consumables: lo.consumables, buffs: lo.buffs, raidBuffs: lo.raidBuffs, partyBuffs: lo.partyBuffs, debuffs: lo.debuffs, trainer: lo.trainer, talents },
-    { zone: s.zone, conditions: conditionsOf(s), duration: s.duration, targets: s.targets, startRage: s.startRage, ...(npcSunders() ? { raidSunder: true } : {}) }, currentApl().apl);
+    { zone: s.zone, conditions: conditionsOf(s), duration: fightLength(s), targets: s.targets, startRage: s.startRage, ...(npcSunders() ? { raidSunder: true } : {}) }, currentApl().apl);
 }
 
 function drawBuilds() {
@@ -842,7 +858,7 @@ function drawBuilds() {
   builds.sort((a, b) => (b.dps || 0) - (a.dps || 0));
   $('#build-list').innerHTML = builds.map((b) => `<li class="${b.talents === now ? 'current' : ''}">
       <span class="bn">${esc(b.name)}<small>${esc(b.talents || '(no talents)')}${b.note ? ` · ${esc(b.note)}` : ''}</small></span>
-      <span class="bd ${b.dps ? '' : 'wait'}" title="wowsims ${metricName} with your gear, raid setup, zone, APL and fight length (${state.settings.duration} s, ${state.settings.targets} target${state.settings.targets > 1 ? 's' : ''})">${b.dps ? `${fmtNum(b.dps)} ${metricName}` : b.playable ? 'simming…' : '—'}</span>
+      <span class="bd ${b.dps ? '' : 'wait'}" title="wowsims ${metricName} with your gear, raid setup, zone, APL and fight length (${fightLength(state.settings)} s, ${state.settings.targets} target${state.settings.targets > 1 ? 's' : ''})">${b.dps ? `${fmtNum(b.dps)} ${metricName}` : b.playable ? 'simming…' : '—'}</span>
       ${b.talents === now ? '<span class="hint">in use</span>' : `<button type="button" data-use="${esc(b.talents)}">Use</button>`}
       ${b.own ? `<button type="button" class="ghost" data-del="${esc(b.id)}" title="Delete this build">✕</button>` : ''}
     </li>`).join('');
@@ -1163,11 +1179,11 @@ async function doExport() {
   let note = '';
   setMsg('Building the export…', 'ok');
   try {
-    // The fight as Settings has it: a boss at its real health counts as a fight of your chosen length.
-    const fight = wsFight({ ...fightOpts(s, (ENCOUNTERS[s.encounter] || {}).boss ? 1 : s.targets), duration: s.duration }, state.sheet);
+    // The fight as Settings has it: a boss fought to the death counts as a fight of about the length its health gives.
+    const fight = wsFight({ ...fightOpts(s, (ENCOUNTERS[s.encounter] || {}).boss ? 1 : s.targets), duration: fightLength(s) }, state.sheet);
     const out = await wowsimsSettingsJson({ loadout: state.loadout, fight, apl: currentApl().apl, zoneId: simZoneId(), name: s.playerName || 'Player' });
     json = out.json;
-    what += ` (${fmtTime(s.duration)}, ${fight.targets} target${fight.targets > 1 ? 's' : ''})`;
+    what += ` (${fmtTime(fightLength(s))}, ${fight.targets} target${fight.targets > 1 ? 's' : ''})`;
     if (out.skipped.length) note = ` wowsims does not know item${out.skipped.length > 1 ? 's' : ''} ${out.skipped.join(', ')}, so ${out.skipped.length > 1 ? 'they are' : 'it is'} left out.`;
   } catch (e) {
     json = toWowsimsExport(state.loadout);
@@ -1510,6 +1526,7 @@ function newFight() {
   const opts = fightOpts(s, targets);
   // A boss's adds (Onyxia's whelps) are extra targets of your fight; the sim's ghost fights the boss alone.
   const adds = enc.adds || 0;
+  showBossHealth(); // every change of the encounter, the raid or the boss's health makes a new fight
   state.fight = createFight(state.sheet, { ...opts, targets: targets + adds }); // the class's fight (js/classes)
   state.fight.clipChannels = true; // your presses cut a channel short, as in WoW (caster.js clips); the bots' do not
   if (state.fight.totemSet) state.fight.totemSet = totemSet(); // a shaman's Call of the Elements set
@@ -3334,6 +3351,18 @@ function setDurationSelect(sec) {
   }
   sel.value = v;
 }
+// A boss with known health shows it in place of the Fight list: there is no length to pick.
+function showBossHealth() {
+  const s = state.settings;
+  const health = bossHealthOf(s);
+  $('#fight-length').classList.toggle('hidden', !!health);
+  $('#boss-health').classList.toggle('hidden', !health);
+  if (!health) return;
+  const pct = s.bossHpPct || 100;
+  $('#boss-health').innerHTML = `Boss health <b>${fmtNum(health)}${pct < 100 ? ` (${pct}%)` : ''}</b>`;
+  $('#boss-health').title = toTheDeath(s) ? 'The fight lasts until the boss is dead (or you are)'
+    : `The fight lasts as long as a full raid needs for this health: ${fmtTime(fightLength(s))}`;
+}
 // Custom…: a box beside the list takes the length; Enter (or leaving it) sets it, Escape keeps the one you had.
 function bindCustomDuration(save) {
   const sel = $('#opt-duration');
@@ -5067,10 +5096,10 @@ function drawThreatMeter(f, inGroup) {
   })).join('');
 }
 
-// The key "your best" is kept under: the fight length and targets, or the encounter.
+// The key "your best" is kept under: the fight length and targets, or the encounter and how much health its boss has.
 function bestKey() {
   const s = state.settings;
-  const length = s.endMode === 'time' ? `${s.duration}s` : s.endMode === 'health' ? `${s.dummyHealth}hp` : s.endMode;
+  const length = bossHealthOf(s) ? `${toTheDeath(s) ? 'real' : 'raid'}${s.bossHpPct || 100}` : s.endMode === 'time' ? `${s.duration}s` : s.endMode === 'health' ? `${s.dummyHealth}hp` : s.endMode;
   const drills = s.moveEvery || s.hitEvery ? `-m${s.moveEvery}x${s.moveFor}-h${s.hitEvery}` : '';
   const spec = SPEC === 'fury' ? '' : `${SPEC}-`; // Fury keeps the keys from before there were specs
   return spec + (s.encounter === 'dummies' ? `${length}-${s.targets}t` : `${s.encounter}-${length}`) + drills;

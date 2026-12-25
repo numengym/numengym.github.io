@@ -34,11 +34,12 @@
         <label>Spec <select id="opt-spec" title="Each spec has its own gear, talents, keybinds, bars and APL"></select></label>
         <label>Encounter <select id="opt-encounter"></select></label>
         <label>Zone <select id="opt-zone"></select></label>
-        <label>Fight <select id="opt-duration">
+        <label id="fight-length">Fight <select id="opt-duration">
           <option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option>
           <option value="180">3:00</option><option value="300">5:00</option><option value="custom">Custom…</option>
         </select><input id="opt-duration-custom" class="dur-custom hidden" type="text" inputmode="numeric" placeholder="m:ss"
           title="Your own fight length: minutes and seconds (4:30), seconds (270) or minutes (4m); 10 s to 30 min. Enter to set it."></label>
+        <span id="boss-health" class="boss-health hidden"></span>
         <label>Targets <select id="opt-targets">
           <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
         </select></label>
@@ -333,7 +334,7 @@
           <label class="wide" title="NPC raiders fill the raid out to this size: DPS specs on their wowsims presets playing their APLs, with their class's buffs; they react to a boss's mechanics, not always in time">Fill the raid with NPCs <select id="opt-npc-raid" data-npc-raid>
             <option value="0">None</option><option value="5">Fill to 5</option><option value="10">Fill to 10</option><option value="20">Fill to 20</option>
           </select></label>
-          <label class="inline wide" title="Every raid boss at its real health: the classic ones' classic health, Hyjal Summit's as measured from raid logs: the fight lasts until the boss dies or you do (in a group the boss's health is shared)"><input id="opt-real-boss" type="checkbox"> Bosses at their real health (fight to the death)</label>
+          <label class="inline wide" title="Without other players or NPC raiders a boss lasts as long as a full raid needs for its health. Ticked, only you and the NPC tank take it down, which takes much longer. In a group or with NPC raiders the raid always fights a boss to the death."><input id="opt-real-boss" type="checkbox"> Alone: take the boss's whole health down yourself</label>
           <label class="inline wide" title="A real encounter (a raid boss at its full health, fought to the death) and a training dummies fight on the clock (played to its end) are uploaded to Numen Logs for the rankings, with your name, spec, gear and the fight's log. A dummies fight is ranked only against fights of the same length, number of targets and drills. Off: they stay in your browser."><input id="opt-upload-logs" type="checkbox"> Upload real encounters and dummy fights to Numen Logs (public rankings)</label>
         </div>
         <p class="hint">0 = never. A move: fire covers the whole melee area around your target, so you have to step out until it is gone; the sim beside you steps out for the same time. A hit takes 6% of your health (your healers bring it back) and gives rage, as damage taken does. With infinite health you end the fight yourself: the Start button reads "End" while it runs.</p>
