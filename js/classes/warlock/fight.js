@@ -570,14 +570,17 @@ export class WarlockFight extends CasterFight {
     this.petPull();
   }
   // Your speeds a demon takes: melee haste auras (A_MOD_MELEE_HASTE) and Berserking for its swing; a Spellstone's cast
-  // speed and Berserking for its casts (racials.go: Berserking multiplies both).
+  // speed and Berserking for its casts (racials.go: Berserking multiplies both); and your haste rating whole, the items'
+  // and a proc's, in both (wowsims e3ff930 pets.go petStatInheritance, EV-0302: a multiplier of its own, unit.go
+  // hasteRatingMultiplier 1 + rating / 1000).
+  demonHasteRating() { return 1 + ((this.c.hasteRating || 0) + (this.tempStats().hasteRating || 0)) / (RATING.haste * 100); }
   demonMeleeSpeed() {
     const r = this.racialActive();
-    return this.tempStats().hasteMult * (this.c.attackSpeedMult || 1) * (r && r.hasteMult ? r.hasteMult : 1);
+    return this.tempStats().hasteMult * (this.c.attackSpeedMult || 1) * (r && r.hasteMult ? r.hasteMult : 1) * this.demonHasteRating();
   }
   demonCastSpeed() {
     const r = this.racialActive();
-    return (1 + (this.c.castSpeedPct || 0) / 100) * (r && r.hasteMult ? r.hasteMult : 1);
+    return (1 + (this.c.castSpeedPct || 0) / 100) * (r && r.hasteMult ? r.hasteMult : 1) * this.demonHasteRating();
   }
   petHeartbeat(at) {
     this.schedule(at, () => {
