@@ -1,0 +1,91 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 1,
+  "source": "https://numengym.github.io",
+  "key": "gloomlurker",
+  "raid": "Hyjal Summit",
+  "name": "Old Gloomlurker",
+  "npcId": 250070,
+  "mobType": "MobTypeUnknown",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "health": 1428900,
+  "melee": {
+    "minBaseDamage": 2498,
+    "spread": 0.116,
+    "attackPower": 321.4,
+    "swingSeconds": 2
+  },
+  "abilities": [
+    {
+      "spellId": 1271848,
+      "name": "Gruesome Wail",
+      "target": "raid",
+      "school": "physical",
+      "damage": 1507,
+      "castSeconds": 0,
+      "landsAt": [
+        20.6,
+        41.2,
+        58.3,
+        77.7,
+        95.9,
+        116.6,
+        134.8
+      ],
+      "thenEvery": 19
+    },
+    {
+      "spellId": 1315307,
+      "name": "Beseech the Mists",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 3,
+      "landsAt": [
+        33.4
+      ],
+      "thenEvery": 43.7,
+      "summons": {
+        "horror": 1
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1306438,
+      "name": "Mournful Blow",
+      "target": "tank",
+      "school": "physical",
+      "damage": 6475,
+      "castSeconds": 0,
+      "landsAt": [
+        35.2
+      ],
+      "thenEvery": 35.2
+    }
+  ],
+  "adds": [
+    {
+      "key": "horror",
+      "name": "Mist-Forgotten Horror",
+      "npcId": 990001,
+      "count": 2,
+      "health": 39416,
+      "lifeSeconds": 30,
+      "pulse": {
+        "spellId": 1271868,
+        "name": "Writhing Agony",
+        "school": "nature",
+        "damage": 343,
+        "firstSeconds": 3,
+        "everySeconds": 3
+      }
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (21 December 2026), so the timers are the same every pull.",
+    "Damage is before armor and resistances. Every hit lands: positions are not modelled, so nobody dodges one by moving.",
+    "In the sim a cleave always reaches the adds, which overstates it: in the raid they come at random spots.",
+    "Mournful Blow: the knockback is left out."
+  ]
+}
