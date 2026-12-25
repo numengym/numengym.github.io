@@ -134,7 +134,8 @@ visitors on and hands their saved settings and reports to the new address (`js/m
 | `js/world/encounter.js` | Boss mechanics: the encounter list and the Ragefire Brute |
 | `js/world/onyxia.js`, `js/world/lair.js`, `js/world/dragon.js` | Onyxia: her encounter (phases, whelps), her lair (layout, heights, the cave's meshes), the dragon models |
 | `js/world/bandalar.js` | Bandalar, Summit Guardian, Hyjal Summit's first boss: Force of Nature's Treants, Entangling Roots, Heaven's Wrath and Thorns Aura |
-| `js/world/majordomo.js` | Molten Core's Flamewaker packs: Majordomo Executus (his eight guards as targets, his shields and Teleport, the raid walking up his ramp) and Sulfuron Harbinger's priests; their terrace room is `DOMO` in `js/world/raid-rooms.js` |
+| `js/world/hyjal-bosses.js`, `js/world/hyjal.js` | Hyjal Summit's other twelve bosses: their numbers, timings, phases and journals as data, and the encounter that runs them |
+| `js/world/hyjal-bodies.js` | The bodies of those bosses, their adds and companions, built from shapes, and their changes of form |
 | `tools/build-db.ps1` | Regenerates `js/data/db.js` from the latest wowsims database |
 | `tools/build-db.py` | The same as `build-db.ps1` for a machine without PowerShell, byte for byte; it takes local copies of wowsims' `db.json` and `spells_auto_gen.go` |
 | `js/conditions.js`, `js/data/conditions-data.js` | Where, when and against what a fight is: zone, areas, time of day, season, creature type and family, and what items and spells gain from them |
@@ -433,7 +434,7 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
 - The target hits back (Settings → Fight): automatically for a tank spec, or in a group with a tank; always or never
   by choice. It attacks whoever has its aggro: alone, you; in a group, whoever has the most threat (another player
   takes it at 110% in melee range, 130% from further off; Taunt takes it at once). Whoever pulls it off the tank gets
-  hit, and can die: the boss walks over to them (Ragnaros only turns: he never leaves his lava), and back to the tank
+  hit, and can die: the boss walks over to them (Nythus only turns: the World Tree's roots hold him), and back to the tank
   once it has aggro again. Dead, you take no more damage and can do nothing (no moving, no casting, no macros) until a
   soulstone or a Rebirth brings you back.
 - Targeting as in WoW: click a target (its model, its frame or its boss frame); Tab for the enemy nearest the middle
@@ -442,7 +443,7 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   target frame goes); an attack with no target takes the one Tab would.
 - Boss frames (Fojji EllesmereUI profile), right of the middle at a boss or with more than one dummy: each enemy's
   health and name, its cast, your own debuffs on it (four at most), white edges on your target; a click targets it.
-  Movable and sizable in Edit mode; shorter with more than five enemies (Majordomo and his guards).
+  Movable and sizable in Edit mode; shorter with more than five enemies (Bandalar and his Treants).
 - Racials (wowsims `racials.go`): Blood Fury, Berserking, Elune's Light, Eureka!, Touch of the Grave, and the
   passive crit/hit/rage/attack speed bonuses, and the Undead's Will of the Forsaken (fear). Forever has no racial weapon skill.
 - 3D arena (three.js, `js/world/arena.js`): movement as in WoW: W/S along your facing, A/D turn (strafe while the
@@ -507,27 +508,20 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   Nature for each melee hit on him), on a 60 sec cycle. His health (1,505,108), the Treants' (28,634), his melee, the
   timings and the damage are measured from two kills on Warcraft Logs, the damage from the one after the 16 December
   2026 nerf. Estimates: Wild Slash's angle (from a single slash) and how fast the Treants run.
-- Majordomo Executus (`js/world/majordomo.js`) on his own map, Domo's terrace by Ragnaros's lava lake
-  (`js/world/raid-rooms.js` DOMO): a rock terrace 8 yards up, a wide ramp from the cavern floor, lava all around, the
-  fire pit on the floor and a causeway to the tunnel you came in by. You and the raid zone in at the foot of the ramp
-  (the NPC tank ahead of you, the NPC raiders at your sides); at the pull they walk up (the tank to the front of the add
-  the raid kills, the melee to its back, the rest in an arc at the terrace's front) and you walk up yourself; the floor's
-  height (`heightAt`) carries you, the camera, the NPCs, the telegraphs and the effects up the slope. His eight
-  Flamewakers (four Healers, four Elites, in an arc before him) are targets of their own with their own health, frames,
-  nameplates and casts: tab or click to them, cleave and AoE them. The raid kills them Healers first (a skull over the
-  one it is on); the NPC tank holds that one and the raid's unseen tanks the rest (they never turn to you). Majordomo
-  cannot be harmed and does not fight: every 30 sec in turn he shields his guards for 10 sec with Magic Reflection (half
-  the spells cast at them come back at the caster, for their full damage) or Damage Shield (100 Arcane to you for each
-  melee hit on one), shown as bubbles on them and on their frames; every 25 sec he teleports someone (you or an NPC) into
-  the fire pit (500 Fire a second in the coals). Elites: Blast Wave (694-806 Fire within 8 yards, 1 sec cast) and Fire
-  Blast (841 Fire); Healers: Shadow Shock (700 Shadow within 8 yards), Shadow Bolt (900, 2 sec cast) and Dark Mending (a
-  hurt guard healed for 8%, 2.5 sec cast): Kick, Pummel, Shield Bash, Earth Shock interrupt a cast. When all eight are
-  dead he submits (a kill). In a fight by the clock the unseen raid kills the guards by 80% of it; to the death it is you
-  and the NPCs. Numbers: the wiki's for Blast Wave, Fire Blast, Magic Reflection and Damage Shield; the guards' health
-  (Elite 90,000, Healer 65,000) and the timers APPROX. Sulfuron Harbinger (Molten Core's cavern) the same way: his four
-  Flamewaker Priests (52,000 APPROX) heal him and each other (Dark Mending) and bolt the raid (Shadow Word: Pain,
-  Immolate); he has Hand of Ragnaros (a knockback near him) and Flame Spear. Not yet: Blast Wave's slow, the
-  shields on bots' hits, and group play at these two.
+- Hyjal Summit's other twelve bosses (`js/world/hyjal-bosses.js`, run by `js/world/hyjal.js`), each in its wing's own room
+  (`js/world/raid-rooms.js`): Old Gloomlurker, Gharalis the Abyssal and Kathris the Haunted in the Undergrove; the Ancient of
+  Decay, the Time-Lost Battalion and Sylvestris Dusksong with Stormwraith in the Verdant Labyrinth; Anara Chillwind, Elder
+  Minderel and Tracker Stillwind on the Southern Peaks; the Council of Thorns, Nythus the Dreambound and the Wild King on the
+  Rootspire. Health, melee, timings and damage are measured from one kill of each on Warcraft Logs (21 December 2026, after
+  the 16 December nerf); what the abilities do is from Warcraft Tavern's guides and warcraft.wiki.gg. They change form
+  (Gharalis and Kathris, the Battalion, Stormwraith, Baelin, Stillwind's blades, the Wild King), share one health pool (the
+  Council), call adds that are targets of their own, hold raiders (Crushing Brambles, Silken Tombs: kill them), and cast what
+  you can interrupt (Shriek, Tranquility; an NPC does if you do not). Each has its journal. The models are built from shapes:
+  only the Ancient of Decay and Anara are after pictures, the others after their race, sex and title.
+  Estimates (APPROX in the code): the reach of cones, circles and pools, how long pools last, how long the raid takes to
+  kill an add. Simplified: the Battalion and Sylvestris with Stormwraith are one target each that changes; more damage taken
+  (Dreamless Waking and the like) counts on the boss's health, not on your meter; armor reductions on the tank, silences,
+  slows and Anara's Singularity are left out; Stillwind's and the Wild King's tank gets extra healing in place of tank swaps.
 - Zones (topbar): the Natural flasks (Accuracy, Aggression, Precision, Swiftness) give their hit / crit / expertise /
   haste bonus only in Mount Hyjal, Hyjal Summit and The Barrow Deeps, as in wowsims; in the Training Grounds they give
   Stamina only. Each zone has its own scenery and lighting.
@@ -586,38 +580,25 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   a minute and a pop-up offers Use Soulstone, Ask <druid> for Rebirth (a player in a group gets the request, the
   trainer's druid gives it) or Release. Both bring you back with 2200 health and 2800 mana (Rebirth rank 5, Major
   Soulstone). A soulstone is placed before the pull and stays on you from fight to fight until it is used. The dead cannot cast or swing.
-- Classic bosses (`js/world/encounter.js`, on the Brute's body in their own colour and size): Lucifron (Shadow Shock,
-  Impending Doom near him), Magmadar (Lava Bombs under you, Panic fears everyone near him), Ragnaros (Wrath of
-  Ragnaros throws melee back, Lava Splash, Magma Blast), Broodlord Lashlayer (Cleave in front, Blast Wave) and
-  Patchwerk (a damage race; Berserk at 7 minutes); Baron Geddon (Inferno, Living Bomb, Ignite Mana) and Golemagg (Pyroblast,
-  Earthquake, Magma Splash) in Molten Core; Vaelastrasz (Flame Breath, a constant Fire Nova, Burning Adrenaline),
+- Classic bosses (`js/world/encounter.js`, on the Brute's body in their own colour and size): Broodlord Lashlayer (Cleave in front, Blast Wave) and
+  Patchwerk (a damage race; Berserk at 7 minutes); Vaelastrasz (Flame Breath, a constant Fire Nova, Burning Adrenaline),
   Chromaggus (Incinerate and Corrosive Acid in turn, Frenzied Bite) and Nefarian (Shadow Flame, Bellowing Roar, Veil of
   Shadow) in Blackwing Lair; Grobbulus (Slime Spray, Poison Clouds, Mutating Injection), Gluth (Terrifying Roar, Decimate
-  every 105 s, Berserk at 8 minutes) and Loatheb (Poison Aura, Inevitable Doom, Berserk at 10 minutes) in Naxxramas; and Zul'Gurub's High Priest Venoxis (Holy Nova, Poison Clouds),
-  High Priestess Jeklik (Sonic Burst, Terrifying Screech, the bat riders' fire bombs), High Priestess Mar'li (Poison Bolt
-  Volley, Enveloping Webs), High Priest Thekal (Mortal Cleave, Force Punch), Bloodlord Mandokir (Cleave, Whirlwind) and
-  Hakkar the Soulflayer (Corrupted Blood, Cause Insanity, Blood Siphon every 90 s, Enrage at 10 minutes; APPROX 20-man
-  health), and the Ruins of Ahn'Qiraj's Kurinnaxx (Wide Slash, Sand Traps), General Rajaxx (Thundercrash, Thunderclap),
+  every 105 s, Berserk at 8 minutes) and Loatheb (Poison Aura, Inevitable Doom, Berserk at 10 minutes) in Naxxramas; and the Ruins of Ahn'Qiraj's Kurinnaxx (Wide Slash, Sand Traps), General Rajaxx (Thundercrash, Thunderclap),
   Moam (Trample, Arcane Eruption every 50 s), Buru the Gorger (exploding eggs, Creeping Plague), Ayamiss the Hunter
   (Stinger Spray, her larvae's swarm) and Ossirian the Unscarred (War Stomp, Sand Vortexes, Supreme at 8 minutes; APPROX
   20-man health). Their abilities deal their own damage. Each is fought in its raid's own room
-  (`js/world/raid-rooms.js`, about fifty times the training ring's floor): Molten Core's lava cavern (Ragnaros's lake
-  and lava falls, lava rivers, glowing runes, rock columns and obsidian spires), Blackwing Lair's hall (columns, red
+  (`js/world/raid-rooms.js`, about fifty times the training ring's floor): Blackwing Lair's hall (columns, red
   banners, forge grates, iron chandeliers, a black dragon's bones, egg clutches) and Naxxramas's Construct Quarter
-  (iron grates, slime pools and falls, cages, chains and meat hooks, gothic vaults, green fire) and Zul'Gurub's Altar of
-  Hakkar under the open jungle sky (a mossy temple court in terraced steps, the stepped pyramid with Hakkar's blood pool
-  at its foot, tiki totems, serpent statues, broken columns, green fire, the jungle around) and the Ruins of Ahn'Qiraj in
+  (iron grates, slime pools and falls, cages, chains and meat hooks, gothic vaults, green fire) and the Ruins of Ahn'Qiraj in
   the open desert (sand over old paving, broken walls and toppled pillars, glyph-carved obelisks with Ossirian's glowing
   crystals, the gate of Ahn'Qiraj between two colossal qiraji statues, dunes around). The bosses are shaped
-  on the Brute's rig (`js/world/raid-bosses.js`): Magmadar a four-legged core hound, Ragnaros a burning lord rising
-  from the lava with Sulfuras, Patchwerk a stitched abomination with a hook and a cleaver, Broodlord a winged
-  dragonkin, Lucifron a robed, horned flamewaker, the Zul'Gurub trolls with tusks and crests (Venoxis with a cobra's
-  hood and a serpent's tail, Jeklik with bat wings, Mar'li with a spider's legs, Thekal striped, Mandokir with an axe)
-  and Hakkar a winged, feathered serpent; Kurinnaxx and Ayamiss silithid on six legs, Rajaxx a plated qiraji general,
-  Moam an obsidian giant glowing with arcane, Buru a bloated beetle-worm and Ossirian grown with crystals; Geddon a fire lord
-  in iron bands, Golemagg a molten giant, Vaelastrasz and Nefarian great winged dragons, Chromaggus a two-headed hound of
+  on the Brute's rig (`js/world/raid-bosses.js`): Patchwerk a stitched abomination with a hook and a cleaver, Broodlord a winged
+  dragonkin; Kurinnaxx and Ayamiss silithid on six legs, Rajaxx a plated qiraji general,
+  Moam an obsidian giant glowing with arcane, Buru a bloated beetle-worm and Ossirian grown with crystals;
+  Vaelastrasz and Nefarian great winged dragons, Chromaggus a two-headed hound of
   many colours, Gluth a rotting hound, Grobbulus a slime abomination and Loatheb a fungal giant under its cap. Settings → Fight (or the
-  host's raid setup): Classic bosses at their real health, fought to the death (APPROX: their classic 40-man health;
+  host's raid setup): Bosses at their real health, fought to the death (APPROX: the classic ones' 40-man health;
   in a group the health is shared).
 - Spell pushback: a hit while you cast delays the cast by 1 sec, 0.2 sec less for each hit after; a hit while you
   channel cuts 25% of the channel's full length off it (Mind Flay, Drain Life, Arcane Missiles, Evocation...; Shoot is
@@ -626,7 +607,7 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   Fel Concentration (the drains 23/47/70%), Spiritual Focus (Holy Light, Flash of Light 35/70%), Nature's Focus
   (14% a rank), Twilight Focus (priest spells 23/47/70%), Concentration Aura (35%), and Martyrdom's Focused Casting
   (a crit taken, 50/100%: none for 6 sec).
-- Loss of control: while feared (Onyxia's Bellowing Roar, Magmadar's Panic) a big icon shows the seconds left and the
+- Loss of control: while feared (Onyxia's Bellowing Roar, Kathris's Aura of Fear) a big icon shows the seconds left and the
   screen's edges turn purple. Feared you can only break it: Berserker Rage, Death Wish and Will of the Forsaken (the
   Undead racial now: 5 sec, 2 min cooldown) break a fear when used and make you immune while they last; a Tremor Totem
   (shaman, earth, 5 min) shakes it off on its next pulse (every 4 sec).

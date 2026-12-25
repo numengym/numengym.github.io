@@ -1,7 +1,7 @@
 // The classic bosses' rooms, each about fifty times the training ring's floor (its radius 22; these 280-340 yards
-// across): Molten Core's lava cavern with Ragnaros's lake and lava falls, Blackwing Lair's dragonkin hall with a black
+// across): Blackwing Lair's dragonkin hall with a black
 // dragon's bones, iron chandeliers and forge grates, and Naxxramas's Construct Quarter with slime, cages, chains and
-// meat hooks under gothic vaults, Zul'Gurub's jungle temple and the Ruins of Ahn'Qiraj under the open sky. Like Onyxia's lair (world/lair.js) each is a layout the arena reads (heightAt,
+// meat hooks under gothic vaults, and the Ruins of Ahn'Qiraj under the open sky; and Hyjal Summit's four, small and round. Like Onyxia's lair (world/lair.js) each is a layout the arena reads (heightAt,
 // inside, clamp: the floor and the walls, for you, the camera and a fear) and a build of its meshes; the boss stands at
 // the origin facing +Z, the raid around it.
 import * as THREE from 'three';
@@ -111,133 +111,6 @@ function hallShell(root, W, D, H, wallMat, ceilColor) {
     add(root, new THREE.BoxGeometry(w, H, d), wallMat, x, H / 2, z, { shadow: false });
   }
   add(root, new THREE.BoxGeometry(W * 2 + 4, 1, D * 2 + 4), mat(ceilColor), 0, H, 0, { shadow: false });
-}
-
-// ---- Molten Core: Ragnaros's lair ----------------------------------------------------------------------------
-
-const MC_R = 160;
-const mcWall = (a) => MC_R + 6 * Math.sin(5 * a + 1.3) + 4 * Math.sin(11 * a + 0.4) + 2 * Math.sin(23 * a);
-
-// Volcanic rock, scorched, with glowing seams (Molten Core's floors).
-function volcanicTexture(rnd, repeat) {
-  return canvasTexture(512, repeat, (ctx, s) => {
-    ctx.fillStyle = '#231a18';
-    ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 6000; i++) {
-      const g = 25 + rnd() * 40;
-      ctx.fillStyle = rnd() < 0.02 ? `rgb(${170 + g},${60 + g * 0.5},15)` : `rgb(${g + 10},${g * 0.8},${g * 0.7})`;
-      ctx.fillRect(rnd() * s, rnd() * s, 2 + rnd() * 5, 2 + rnd() * 3);
-    }
-    ctx.strokeStyle = 'rgba(255,110,30,0.35)';
-    for (let i = 0; i < 40; i++) {
-      ctx.lineWidth = 1 + rnd() * 1.5;
-      ctx.beginPath();
-      let x = rnd() * s;
-      let y = rnd() * s;
-      ctx.moveTo(x, y);
-      for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 50; y += (rnd() - 0.5) * 50; ctx.lineTo(x, y); }
-      ctx.stroke();
-    }
-  });
-}
-
-// The lake lies behind the boss (the raid comes from -z, the boss stands at the centre), its near shore LAKE.r - 34
-// yards past him, so every Molten Core boss but Ragnaros fights on rock.
-const LAKE = { z: 62, r: 48 };
-
-function buildMoltenCore(root, q, look, { ragnaros = false } = {}) {
-  const rnd = seeded(41);
-  const torches = [];
-  const tex = volcanicTexture(rnd, 40);
-  floor(root, MC_R * 2.4, MC_R * 2.4, tex, 0xc0a8a0);
-
-  // The cavern wall: rock rings leaning in under a dark vault.
-  const N = 260;
-  const rings = [{ out: 0, y: -0.3 }, { out: 4, y: 20 }, { out: 0, y: 40 }, { out: -14, y: 58 }, { out: -40, y: 72 }];
-  const pos = [];
-  for (const ring of rings) {
-    for (let i = 0; i <= N; i++) {
-      const a = (i / N) * Math.PI * 2;
-      const r = mcWall(a) + 1 + ring.out + (ring.y > 0 ? (rnd() - 0.5) * 7 : 0);
-      pos.push(Math.cos(a) * r, ring.y + (ring.y > 0 ? (rnd() - 0.5) * 4 : 0), Math.sin(a) * r);
-    }
-  }
-  const idx = [];
-  for (let ri = 0; ri < rings.length - 1; ri++) for (let i = 0; i < N; i++) { const a = ri * (N + 1) + i; const b = a + N + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const wallGeo = new THREE.BufferGeometry();
-  wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  wallGeo.setIndex(idx);
-  wallGeo.computeVertexNormals();
-  add(root, wallGeo, mat(0x34241e, { side: THREE.DoubleSide }), 0, 0, 0, { shadow: false });
-  const vault = add(root, new THREE.SphereGeometry(125, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x150d0b, { side: THREE.BackSide }), 0, 66, 0, { shadow: false });
-  vault.scale.set(1, 0.3, 1);
-
-  // The lake: lava behind the boss, a black crust at its shore, rock islands in it, and its glow. The crust sits a
-  // little above the lava and the floor so the three never fight over the same depth.
-  const lava = molten(0xff5a10, 0xff4a08, 1.4);
-  add(root, new THREE.CircleGeometry(LAKE.r, 56), lava, 0, 0.08, LAKE.z, { rx: -Math.PI / 2, shadow: false });
-  add(root, new THREE.RingGeometry(LAKE.r, LAKE.r + 6, 56), mat(0x1a100c), 0, 0.14, LAKE.z, { rx: -Math.PI / 2, shadow: false });
-  for (let i = 0; i < 9; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = 14 + rnd() * 28;
-    add(root, new THREE.DodecahedronGeometry(1.5 + rnd() * 3, 0), mat(0x1a1210), Math.cos(a) * r, 0.4, LAKE.z + Math.sin(a) * r);
-  }
-  // Ragnaros stands in a pool of his own, joined to the lake by a channel; the raid stays on the rock in front of it.
-  if (ragnaros) {
-    add(root, new THREE.CircleGeometry(7, 40), lava, 0, 0.09, 0, { rx: -Math.PI / 2, shadow: false });
-    add(root, new THREE.RingGeometry(7, 8.6, 40), mat(0x1a100c), 0, 0.15, 0, { rx: -Math.PI / 2, shadow: false });
-    add(root, new THREE.PlaneGeometry(9, LAKE.z - LAKE.r), lava, 0, 0.085, (LAKE.z - LAKE.r) / 2 + 2, { rx: -Math.PI / 2, shadow: false });
-    lamp(root, 0xff6a20, 30, 40, 0, 6, 0);
-  }
-  lamp(root, 0xff6a20, 60, 110, 0, 10, LAKE.z);
-  lamp(root, 0xff6a20, 30, 70, -30, 8, LAKE.z + 18);
-  lamp(root, 0xff6a20, 30, 70, 30, 8, LAKE.z + 18);
-  // Lava falls down the far wall into the lake.
-  const fall = molten(0xff7a20, 0xff5a10, 1.6);
-  for (const x of [-48, -20, 14, 44]) {
-    const a = Math.atan2(1, x / MC_R);
-    const r = mcWall(a) - 4;
-    add(root, new THREE.PlaneGeometry(6 + rnd() * 5, 60), fall, Math.cos(a) * r, 30, Math.sin(a) * r, { ry: Math.atan2(-Math.cos(a), -Math.sin(a)), shadow: false });
-  }
-  // Rivers of lava winding across the floor towards the lake, clear of the fight in the middle.
-  for (const [x0, z0, dir] of [[-130, 70, -0.3], [130, 80, Math.PI + 0.3], [-140, -20, 0.1], [140, -10, Math.PI - 0.1], [-60, 130, -1.2], [70, 130, -1.9]]) {
-    let x = x0;
-    let z = z0;
-    let a = dir;
-    for (let k = 0; k < 30; k++) {
-      const len = 5 + rnd() * 3;
-      const nx = x + Math.cos(a) * len;
-      const nz = z + Math.sin(a) * len;
-      if (Math.hypot(nx, nz) < 30 || Math.hypot(nx, nz - LAKE.z) < LAKE.r + 2) break;
-      add(root, new THREE.BoxGeometry(len + 0.8, 0.12, 2 + rnd() * 1.5), lava, (x + nx) / 2, 0.02, (z + nz) / 2, { ry: -a, shadow: false });
-      x = nx; z = nz;
-      a += (rnd() - 0.5) * 0.5 + (Math.atan2(LAKE.z - z, -x) - a) * 0.08; // bending towards the lake
-    }
-  }
-  // The Flamewakers' runes on the floor, glowing.
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + 0.3;
-    add(root, new THREE.RingGeometry(3.5, 4.2, 6), glow(0xff7a2a, 1.6), Math.cos(a) * 70, 0.1, Math.sin(a) * 70, { rx: -Math.PI / 2, rz: a, shadow: false });
-    add(root, new THREE.RingGeometry(1.6, 1.9, 3), glow(0xff9a3a, 1.8), Math.cos(a) * 70, 0.12, Math.sin(a) * 70, { rx: -Math.PI / 2, rz: -a, shadow: false });
-  }
-  // Stalagmites, obsidian spires and rock columns up to the vault.
-  const rock = mat(0x3a2a24);
-  const obsidian = mat(0x120c10, { roughness: 0.4, metalness: 0.2 });
-  for (let i = 0; i < 160; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = mcWall(a) - 2 - rnd() * 22;
-    const tall = 4 + rnd() * 16;
-    add(root, new THREE.ConeGeometry(1 + rnd() * 3, tall, 6), rnd() < 0.3 ? obsidian : rock, Math.cos(a) * r, tall / 2 - 0.2, Math.sin(a) * r);
-  }
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + 0.6;
-    add(root, new THREE.CylinderGeometry(5, 9, 72, 7), rock, Math.cos(a) * 112, 36, Math.sin(a) * 112);
-  }
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    brazier(root, torches, Math.cos(a) * 42, Math.sin(a) * 42, look.torchColor || 0xff6a20, look, { height: 1.8, size: 0.6, reach: 34 });
-  }
-  return torches;
 }
 
 // ---- Blackwing Lair --------------------------------------------------------------------------------------------
@@ -400,113 +273,6 @@ function buildNaxxramas(root, q, look) {
   return torches;
 }
 
-// ---- Zul'Gurub: the Altar of Hakkar ----------------------------------------------------------------------------
-// Open sky over the jungle: a mossy stone temple court ringed by terraced steps, the Gurubashi's stepped pyramid
-// behind the boss with Hakkar's blood pool at its foot, tiki totems with glowing eyes, coiled serpent statues, broken
-// columns, green fire, and the jungle all around.
-
-const ZG_R = 150;
-const zgWall = (a) => ZG_R + 4 * Math.sin(4 * a + 0.6) + 3 * Math.sin(9 * a + 1.1);
-
-function buildZulGurub(root, q, look) {
-  const rnd = seeded(83);
-  const torches = [];
-  // Mossy flagstones.
-  const tex = canvasTexture(512, 34, (ctx, s) => {
-    ctx.fillStyle = '#2e3024';
-    ctx.fillRect(0, 0, s, s);
-    for (let y = 0; y < 8; y++) {
-      for (let x = 0; x < 8; x++) {
-        const g = 72 + rnd() * 34;
-        ctx.fillStyle = `rgb(${g},${g + 6},${g - 16})`;
-        ctx.fillRect(x * s / 8 + 3 + (y % 2) * s / 16, y * s / 8 + 3, s / 8 - 6, s / 8 - 6);
-      }
-    }
-    for (let i = 0; i < 2600; i++) {
-      ctx.fillStyle = `rgba(${40 + rnd() * 30},${90 + rnd() * 60},${30 + rnd() * 20},0.5)`;
-      ctx.fillRect(rnd() * s, rnd() * s, 2 + rnd() * 5, 2 + rnd() * 5);
-    }
-  });
-  add(root, new THREE.CircleGeometry(ZG_R + 14, 72), new THREE.MeshStandardMaterial({ map: tex, color: 0xb8c0a0, roughness: 0.95 }), 0, 0, 0, { rx: -Math.PI / 2 });
-  add(root, new THREE.CircleGeometry(460, 48), mat(0x1c3618), 0, -0.06, 0, { rx: -Math.PI / 2, shadow: false }); // the jungle floor
-  // Terraced steps all around the court.
-  const stone = mat(0x6a6a52);
-  const darkStone = mat(0x4a4a3a);
-  for (let k = 0; k < 4; k++) {
-    const r = ZG_R + 4 + k * 7;
-    const h = 1.6 * (k + 1);
-    add(root, new THREE.CylinderGeometry(r, r, h, 72, 1, true), new THREE.MeshStandardMaterial({ color: k % 2 ? 0x5a5a46 : 0x6a6a52, roughness: 0.95, flatShading: true, side: THREE.DoubleSide }), 0, h / 2, 0, { shadow: false });
-    add(root, new THREE.RingGeometry(r, r + 7, 72), stone, 0, h, 0, { rx: -Math.PI / 2, shadow: false });
-  }
-  // The stepped pyramid behind the boss, its stairs facing the court, a shrine on top.
-  const pz = -215;
-  for (let k = 0; k < 6; k++) add(root, new THREE.BoxGeometry(84 - k * 12, 7, 84 - k * 12), k % 2 ? darkStone : stone, 0, 3.5 + k * 7, pz, { shadow: false });
-  add(root, new THREE.BoxGeometry(16, 44, 70), stone, 0, 20, pz + 42, { rx: -0.56, shadow: false }); // the stairs
-  add(root, new THREE.BoxGeometry(18, 10, 14), darkStone, 0, 47, pz);
-  add(root, new THREE.ConeGeometry(12, 8, 4), mat(0x3a5a2a), 0, 56, pz, { ry: Math.PI / 4 });
-  for (const s of [-1, 1]) brazier(root, torches, s * 8, pz - 8, look.torchColor || 0x7aff4a, look, { height: 44, size: 0.9, reach: 60 });
-  // Hakkar's blood pool at its foot.
-  const blood = new THREE.MeshStandardMaterial({ color: 0x8a0a0a, emissive: 0x6a0404, emissiveIntensity: 0.9, roughness: 0.3 });
-  add(root, new THREE.CircleGeometry(16, 40), blood, 0, 0.05, -138, { rx: -Math.PI / 2, shadow: false });
-  add(root, new THREE.RingGeometry(16, 19, 40), darkStone, 0, 0.06, -138, { rx: -Math.PI / 2, shadow: false });
-  lamp(root, 0xff2a1a, 30, 70, 0, 6, -138);
-  // Coiled serpent statues by the pool and around the court.
-  const serpent = mat(0x4a6a4a, { metalness: 0.2 });
-  for (const [x, z] of [[-26, -132], [26, -132], [-80, -60], [80, -60], [-80, 70], [80, 70]]) {
-    add(root, new THREE.CylinderGeometry(3, 3.4, 2, 10), darkStone, x, 1, z);
-    for (let k = 0; k < 3; k++) add(root, new THREE.TorusGeometry(2.4 - k * 0.5, 0.6, 8, 16), serpent, x, 2.6 + k * 1.1, z, { rx: Math.PI / 2 });
-    add(root, new THREE.ConeGeometry(0.9, 2.6, 6), serpent, x, 7.4, z, { rx: Math.atan2(-z, -x) > 0 ? 0.6 : -0.6 });
-  }
-  // Tiki totems with glowing green eyes in a ring.
-  const wood = mat(0x5a3a22);
-  const eye = glow(0x7aff4a, 2.2);
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + 0.11;
-    const x = Math.cos(a) * 118;
-    const z = Math.sin(a) * 118;
-    const t = add(root, new THREE.BoxGeometry(3, 9, 3), wood, x, 4.5, z, { ry: -a + Math.PI / 2 });
-    for (const y of [1.8, -1.2]) {
-      for (const s of [-1, 1]) add(t, new THREE.BoxGeometry(0.5, 0.35, 0.2), eye, s * 0.7, y, 1.55, { shadow: false });
-      add(t, new THREE.BoxGeometry(1.6, 0.3, 0.2), mat(0xd8d0b0), 0, y - 0.9, 1.55, { shadow: false }); // teeth
-    }
-    add(t, new THREE.ConeGeometry(2.2, 2.4, 4), mat(0x3a2a1a), 0, 5.6, 0, { ry: Math.PI / 4 });
-  }
-  // Broken columns.
-  for (let i = 0; i < 26; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = 55 + rnd() * 80;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (z < -110 && Math.abs(x) < 40) continue;
-    const h = 3 + rnd() * 12;
-    add(root, new THREE.CylinderGeometry(2, 2.3, h, 8), rnd() < 0.5 ? stone : darkStone, x, h / 2, z, { rz: (rnd() - 0.5) * 0.1 });
-  }
-  // Green fire around the boss.
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    brazier(root, torches, Math.cos(a) * 46, Math.sin(a) * 46, look.torchColor || 0x7aff4a, look, { height: 1.8, size: 0.6, reach: 30 });
-  }
-  // The jungle: tall trees with broad crowns and hanging vines, kept clear of the pyramid.
-  const bark = mat(0x3a2c1e);
-  const leaves = [mat(0x1e4a1c), mat(0x2a5a22), mat(0x183a16)];
-  const vine = mat(0x2a4a1a);
-  for (let i = 0; i < 90; i++) {
-    const a = rnd() * Math.PI * 2;
-    const d = 185 + rnd() * 140;
-    const x = Math.cos(a) * d;
-    const z = Math.sin(a) * d;
-    if (z < -150 && Math.abs(x) < 70) continue;
-    const h = 22 + rnd() * 20;
-    add(root, new THREE.CylinderGeometry(1.1, 1.8, h, 7), bark, x, h / 2, z, { shadow: false });
-    for (let k = 0; k < 3; k++) {
-      const c = add(root, new THREE.SphereGeometry(8 + rnd() * 5, 9, 7), leaves[(i + k) % 3], x + (rnd() - 0.5) * 8, h + k * 3 - 2, z + (rnd() - 0.5) * 8, { shadow: false });
-      c.scale.y = 0.55;
-    }
-    if (i % 3 === 0) for (let v = 0; v < 3; v++) { const len = 8 + rnd() * 10; add(root, new THREE.CylinderGeometry(0.15, 0.15, len, 4), vine, x + (rnd() - 0.5) * 10, h - len / 2, z + (rnd() - 0.5) * 10, { shadow: false }); }
-  }
-  return torches;
-}
-
 // ---- Ruins of Ahn'Qiraj ----------------------------------------------------------------------------------------
 // The desert under an open sky: a sand floor with sandstone paving showing through, broken walls and toppled pillars,
 // obelisks carved with glyphs, the glowing crystals Ossirian is weakened at, two colossal qiraji statues by the gate of
@@ -593,240 +359,6 @@ function buildRuinsOfAhnQiraj(root, q, look) {
   return torches;
 }
 
-// ---- Molten Core: Majordomo Executus's terrace -------------------------------------------------------------------
-// Domo's spot by Ragnaros's lava lake: a raised rock terrace with a wide ramp up to it from the cavern floor where the
-// raid comes in. Majordomo stands on the terrace at the origin facing +Z, down the ramp; his Flamewakers stand in an
-// arc in front of him (world/majordomo.js). Everything walkable is one of three pieces, with lava all around them:
-//   the terrace, a disc `height` yards up; the ramp, sloping from the terrace down to the floor between `slopeTop` and
-//   `slopeBottom` (z); the cavern floor, an ellipse at the ramp's foot, with the fire pit Majordomo teleports raiders into.
-export const DOMO = {
-  height: 8,
-  terrace: { x: 0, z: 4, r: 22 },
-  ramp: { z0: 20, z1: 60, slopeTop: 24, slopeBottom: 56, halfTop: 11, halfBottom: 14 },
-  floor: { x: 0, z: 82, rx: 40, rz: 26 },
-  pit: { x: -27, z: 84, r: 5.5 },
-  // Where you zone in: on the floor at the ramp's foot, facing up it (yaw PI: towards -Z).
-  zoneIn: { x: 0, z: 70, yaw: Math.PI },
-  wall: { x: 0, z: 30, r: 100 },
-};
-
-// The ramp's walkable half-width at z: a little wider at its foot.
-const domoRampHalf = (z) => {
-  const r = DOMO.ramp;
-  const k = Math.max(0, Math.min(1, (z - r.slopeTop) / (r.slopeBottom - r.slopeTop)));
-  return r.halfTop + (r.halfBottom - r.halfTop) * k;
-};
-
-// The ground's height: the terrace up top, the slope (eased at both ends, so you walk onto it and off it smoothly),
-// the floor at 0. It depends on z alone; off the walkable pieces it is never stood on.
-function domoHeight(x, z) {
-  const r = DOMO.ramp;
-  if (z <= r.slopeTop) return DOMO.height;
-  if (z >= r.slopeBottom) return 0;
-  const k = (z - r.slopeTop) / (r.slopeBottom - r.slopeTop);
-  return DOMO.height * (1 - (0.6 * k + 0.4 * k * k * (3 - 2 * k)));
-}
-
-function domoLayout() {
-  const { terrace: T, ramp: R, floor: F } = DOMO;
-  const inTerrace = (x, z, m) => Math.hypot(x - T.x, z - T.z) <= T.r - m;
-  const inRamp = (x, z, m) => z >= R.z0 && z <= R.z1 && Math.abs(x) <= domoRampHalf(z) - m;
-  const inFloor = (x, z, m) => ((x - F.x) / (F.rx - m)) ** 2 + ((z - F.z) / (F.rz - m)) ** 2 <= 1;
-  const inside = (x, z, margin = 0) => inTerrace(x, z, margin) || inRamp(x, z, margin) || inFloor(x, z, margin);
-  // A raid around the terrace for the room's onlookers (hidden at the boss): on the floor at the ramp's foot.
-  const spots = [[-8, 66], [-4, 68], [4, 68], [8, 66], [-12, 72], [-6, 74], [0, 76], [6, 74], [12, 72], [-9, 80], [9, 80]];
-  return {
-    ...COMMON, raidSpots: spots, heightAt: domoHeight, inside, zoneIn: DOMO.zoneIn, pit: DOMO.pit,
-    // Out of every piece: back onto the nearest one (you slide along the ramp's edges and the terrace's rim).
-    clamp(p, margin = 1.2) {
-      if (inside(p.x, p.z, margin)) return p;
-      const cands = [];
-      const dt = Math.hypot(p.x - T.x, p.z - T.z) || 1;
-      const rt = T.r - margin;
-      cands.push({ x: T.x + (p.x - T.x) * rt / dt, z: T.z + (p.z - T.z) * rt / dt });
-      const rz = Math.max(R.z0, Math.min(R.z1, p.z));
-      const hw = Math.max(0, domoRampHalf(rz) - margin);
-      cands.push({ x: Math.max(-hw, Math.min(hw, p.x)), z: rz });
-      const ex = (p.x - F.x) / (F.rx - margin);
-      const ez = (p.z - F.z) / (F.rz - margin);
-      const k = 1 / (Math.hypot(ex, ez) || 1);
-      cands.push({ x: F.x + (p.x - F.x) * k, z: F.z + (p.z - F.z) * k });
-      let best = cands[0];
-      for (const c of cands) if (Math.hypot(c.x - p.x, c.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z)) best = c;
-      p.x = best.x;
-      p.z = best.z;
-      return p;
-    },
-    randomFloor(rnd = Math.random) { const a = rnd() * Math.PI * 2; const r = Math.sqrt(rnd()) * (T.r - 3); return { x: T.x + Math.cos(a) * r, z: T.z + Math.sin(a) * r }; },
-  };
-}
-
-// A flat shape in world yards laid on the ground at height y (its UVs are yards, so one texture tiles the same on all).
-function flatShape(root, shape, material, y) {
-  const g = new THREE.ShapeGeometry(shape, 48);
-  g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, material);
-  m.position.y = y;
-  m.receiveShadow = true;
-  root.add(m);
-  return m;
-}
-
-function buildMajordomoTerrace(root, q, look) {
-  const rnd = seeded(77);
-  const torches = [];
-  const { height: H, terrace: T, ramp: R, floor: F, pit: P, wall: W } = DOMO;
-  const tex = volcanicTexture(rnd, 1);
-  tex.repeat.set(1 / 9, 1 / 9); // one tile every 9 yards (the shapes' UVs are in yards)
-  const ground = new THREE.MeshStandardMaterial({ map: tex, color: 0xc0a8a0, roughness: 0.95 });
-  const cliff = mat(0x2e201a);
-  const lava = molten(0xff5a10, 0xff4a08, 1.4);
-
-  // The lava around everything, and its glow.
-  add(root, new THREE.CircleGeometry(W.r + 6, 64), lava, W.x, -1.4, W.z, { rx: -Math.PI / 2, shadow: false });
-  for (let i = 0; i < 26; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = 30 + rnd() * (W.r - 36);
-    const x = W.x + Math.cos(a) * r;
-    const z = W.z + Math.sin(a) * r;
-    if (Math.hypot(x - T.x, z - T.z) < T.r + 4 || ((x - F.x) / (F.rx + 4)) ** 2 + ((z - F.z) / (F.rz + 4)) ** 2 < 1 || (Math.abs(x) < 18 && z > R.z0 && z < R.z1)) continue;
-    add(root, new THREE.DodecahedronGeometry(1.2 + rnd() * 2.6, 0), mat(0x1a1210), x, -1, z);
-  }
-  lamp(root, 0xff6a20, 40, 90, 0, 6, -40);
-  lamp(root, 0xff6a20, 26, 60, -50, 5, 30);
-  lamp(root, 0xff6a20, 26, 60, 50, 5, 30);
-
-  // The terrace: a disc of rock standing out of the lava, a little wider than where you can walk (a rim).
-  const terraceTop = new THREE.Shape();
-  terraceTop.absarc(T.x, -T.z, T.r + 1.5, 0, Math.PI * 2, false);
-  flatShape(root, terraceTop, ground, H);
-  add(root, new THREE.CylinderGeometry(T.r + 1.5, T.r + 4.5, H + 2, 48, 1, true), cliff, T.x, H / 2 - 1, T.z, { shadow: false });
-  // Rocks around its foot in the lava.
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2 + rnd() * 0.2;
-    if (Math.sin(a) > 0.75) continue; // not across the ramp
-    add(root, new THREE.DodecahedronGeometry(1.6 + rnd() * 1.8, 0), cliff, T.x + Math.cos(a) * (T.r + 4), -0.6 + rnd() * 1.5, T.z + Math.sin(a) * (T.r + 4));
-  }
-
-  // The ramp: its surface follows domoHeight, a curb 1.5 yards past where you walk, and rock sides down into the lava.
-  const steps = 32;
-  const pos = [];
-  const uv = [];
-  const idx = [];
-  const curb = 1.5;
-  for (let s = 0; s <= steps; s++) {
-    const z = R.z0 + ((R.z1 - R.z0) * s) / steps;
-    const y = domoHeight(0, z) + 0.03;
-    const hw = domoRampHalf(z) + curb;
-    // Left side bottom, left edge, right edge, right side bottom.
-    for (const [x, yy] of [[-hw - 1.2, -2], [-hw, y], [hw, y], [hw + 1.2, -2]]) { pos.push(x, yy, z); uv.push(x, -z); }
-  }
-  for (let s = 0; s < steps; s++) {
-    const a = s * 4;
-    const b = a + 4;
-    for (let c = 0; c < 3; c++) idx.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1);
-  }
-  const rampGeo = new THREE.BufferGeometry();
-  rampGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  rampGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  rampGeo.setIndex(idx);
-  rampGeo.computeVertexNormals();
-  const ramp = new THREE.Mesh(rampGeo, ground);
-  ramp.receiveShadow = true;
-  root.add(ramp);
-  // Braziers on the ramp's curbs, lighting the way up.
-  for (const z of [30, 40, 50]) {
-    for (const s of [-1, 1]) {
-      const stand = new THREE.Group();
-      stand.position.y = domoHeight(0, z);
-      root.add(stand);
-      brazier(stand, torches, s * (domoRampHalf(z) + 0.8), z, look.torchColor || 0xff6a20, look, { height: 1.6, size: 0.5, reach: 22 });
-    }
-  }
-
-  // The cavern floor at the ramp's foot, where the raid comes in.
-  const floorShape = new THREE.Shape();
-  floorShape.absellipse(F.x, -F.z, F.rx + 1.5, F.rz + 1.5, 0, Math.PI * 2, false, 0);
-  flatShape(root, floorShape, ground, 0);
-  const rim = add(root, new THREE.CylinderGeometry(1, 1.06, 2.4, 64, 1, true), cliff, F.x, -1.2, F.z, { shadow: false });
-  rim.scale.set(F.rx + 1.5, 1, F.rz + 1.5);
-  // The fire pit: glowing coals in a ring of black stones (Majordomo's Teleport throws a raider into it).
-  add(root, new THREE.CircleGeometry(P.r, 32), molten(0xff4a10, 0xff3a08, 1.6), P.x, 0.04, P.z, { rx: -Math.PI / 2, shadow: false });
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2;
-    add(root, new THREE.DodecahedronGeometry(0.6 + rnd() * 0.35, 0), mat(0x141010), P.x + Math.cos(a) * (P.r + 0.4), 0.2, P.z + Math.sin(a) * (P.r + 0.4));
-  }
-  const coals = add(root, new THREE.SphereGeometry(1.2, 10, 6), glow(0xff6a20, 1.6), P.x, -0.6, P.z, { shadow: false });
-  const pitLight = new THREE.PointLight(0xff5a18, look.torch, 24, 1.6);
-  pitLight.position.set(P.x, 2, P.z);
-  root.add(pitLight);
-  torches.push({ flame: coals, light: pitLight, phase: 2.1 });
-  // The way you came in: a rock causeway to a dark tunnel in the far wall.
-  add(root, new THREE.BoxGeometry(12, 2.4, 26), cliff, 0, -1.25, F.z + F.rz + 12, { shadow: false });
-  const causeway = new THREE.Shape();
-  causeway.moveTo(-6, -(F.z + F.rz - 2)); causeway.lineTo(6, -(F.z + F.rz - 2)); causeway.lineTo(6, -(F.z + F.rz + 25)); causeway.lineTo(-6, -(F.z + F.rz + 25));
-  flatShape(root, causeway, ground, -0.02);
-  add(root, new THREE.BoxGeometry(16, 14, 4), mat(0x050303), 0, 5, W.z + W.r - 1, { shadow: false });
-  for (const s of [-1, 1]) add(root, new THREE.CylinderGeometry(2.2, 3, 16, 7), cliff, s * 9, 8, W.z + W.r - 2);
-  add(root, new THREE.BoxGeometry(22, 3, 5), cliff, 0, 15, W.z + W.r - 2);
-  for (const s of [-1, 1]) brazier(root, torches, s * 5, F.z + F.rz - 1, look.torchColor || 0xff6a20, look, { height: 1.8, size: 0.55, reach: 26 });
-
-  // On the terrace: Majordomo's rune circle, braziers at its back, obsidian spires behind it over the lake.
-  add(root, new THREE.RingGeometry(5, 5.6, 6), glow(0xff7a2a, 1.6), 0, H + 0.04, 0, { rx: -Math.PI / 2, rz: 0.3, shadow: false });
-  add(root, new THREE.RingGeometry(2.6, 2.9, 3), glow(0xff9a3a, 1.8), 0, H + 0.05, 0, { rx: -Math.PI / 2, rz: -0.3, shadow: false });
-  for (const s of [-1, 1]) {
-    const stand = new THREE.Group();
-    stand.position.y = H;
-    root.add(stand);
-    brazier(stand, torches, s * 15, -8, look.torchColor || 0xff6a20, look, { height: 2.2, size: 0.7, reach: 34 });
-    brazier(stand, torches, s * 19, 12, look.torchColor || 0xff6a20, look, { height: 1.8, size: 0.55, reach: 26 });
-  }
-  const obsidian = mat(0x120c10, { roughness: 0.4, metalness: 0.2 });
-  for (let k = 0; k < 9; k++) {
-    const a = Math.PI + 0.35 + (k / 8) * (Math.PI - 0.7); // the back half, behind Majordomo
-    const tall = 6 + rnd() * 10;
-    add(root, new THREE.ConeGeometry(1 + rnd() * 1.6, tall, 6), obsidian, T.x + Math.cos(a) * (T.r + 0.5), H + tall / 2 - 0.3, T.z + Math.sin(a) * (T.r + 0.5));
-  }
-
-  // The cavern: a rough wall of rock around the lava, leaning in under a dark vault, with lava falling down its back
-  // into Ragnaros's lake beyond the terrace.
-  const N = 160;
-  const wallR = (a) => W.r + 5 * Math.sin(5 * a + 0.7) + 3 * Math.sin(13 * a + 2.1);
-  const rings = [{ out: 0, y: -1.5 }, { out: 4, y: 18 }, { out: 0, y: 34 }, { out: -12, y: 48 }, { out: -34, y: 58 }];
-  const wp = [];
-  for (const ring of rings) {
-    for (let i = 0; i <= N; i++) {
-      const a = (i / N) * Math.PI * 2;
-      const r = wallR(a) + 1 + ring.out + (ring.y > 0 ? (rnd() - 0.5) * 6 : 0);
-      wp.push(W.x + Math.cos(a) * r, ring.y + (ring.y > 0 ? (rnd() - 0.5) * 4 : 0), W.z + Math.sin(a) * r);
-    }
-  }
-  const wi = [];
-  for (let ri = 0; ri < rings.length - 1; ri++) for (let i = 0; i < N; i++) { const a = ri * (N + 1) + i; const b = a + N + 1; wi.push(a, b, a + 1, a + 1, b, b + 1); }
-  const wallGeo = new THREE.BufferGeometry();
-  wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
-  wallGeo.setIndex(wi);
-  wallGeo.computeVertexNormals();
-  add(root, wallGeo, mat(0x34241e, { side: THREE.DoubleSide }), 0, 0, 0, { shadow: false });
-  const vault = add(root, new THREE.SphereGeometry(80, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x150d0b, { side: THREE.BackSide }), W.x, 52, W.z, { shadow: false });
-  vault.scale.set(1, 0.3, 1);
-  const fall = molten(0xff7a20, 0xff5a10, 1.6);
-  for (const a of [-1.95, -1.7, -1.4, -1.15]) {
-    const r = wallR(a) - 3;
-    add(root, new THREE.PlaneGeometry(6 + rnd() * 4, 52), fall, W.x + Math.cos(a) * r, 25, W.z + Math.sin(a) * r, { ry: Math.atan2(-Math.cos(a), -Math.sin(a)), shadow: false });
-  }
-  // Stalagmites and spires along the wall, and rock columns up to the vault out in the lava.
-  const rock = mat(0x3a2a24);
-  for (let i = 0; i < 90; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = wallR(a) - 2 - rnd() * 14;
-    const tall = 4 + rnd() * 14;
-    add(root, new THREE.ConeGeometry(1 + rnd() * 2.5, tall, 6), rnd() < 0.3 ? obsidian : rock, W.x + Math.cos(a) * r, tall / 2 - 1.5, W.z + Math.sin(a) * r);
-  }
-  for (const [x, z] of [[-55, -10], [55, -10], [-62, 60], [62, 60], [-40, 112], [40, 112]]) add(root, new THREE.CylinderGeometry(4, 7, 64, 7), rock, x, 30, z);
-  return torches;
-}
-
 // ---- Hyjal Summit: the Rootspire (Bandalar) --------------------------------------------------------------------
 // A round stone platform in the World Tree's roots: ringed flagstones, great roots arching over its edge, moonwell-blue
 // fires, and the sleeping trees around it that Force of Nature wakes (world/bandalar.js TREANT_RING).
@@ -883,13 +415,216 @@ function buildRootspire(root, q, look) {
   return torches;
 }
 
+// ---- Hyjal Summit's other wings --------------------------------------------------------------------------------
+// Three more round rooms, one a wing. Their looks follow the wings' descriptions and the few pictures of them: shapes,
+// not Blizzard's own scenery.
+//
+// The Undergrove: a drowned hollow, a low island of mud and moss in still green water, dead leaning trees.
+const UNDERGROVE_R = 40;
+const UNDERGROVE_SHORE = 26; // the island's edge; past it you stand in the water (encounters: waterAt)
+function buildUndergrove(root, q, look) {
+  const rnd = seeded(73);
+  const torches = [];
+  const bark = mat(0x3a332c);
+  const moss = mat(0x46543a);
+  const tex = canvasTexture(512, 5, (ctx, s) => {
+    ctx.fillStyle = '#3e4230';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 1500; i++) {
+      const g = 50 + rnd() * 34;
+      ctx.fillStyle = `rgba(${g * 0.95},${g * 1.05},${g * 0.7},0.4)`;
+      ctx.beginPath(); ctx.ellipse(rnd() * s, rnd() * s, 3 + rnd() * 16, 2 + rnd() * 8, rnd() * 3, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  const ground = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+  add(root, new THREE.CircleGeometry(170, 48), ground, 0, -0.5, 0, { rx: -Math.PI / 2 });
+  add(root, new THREE.CylinderGeometry(UNDERGROVE_SHORE - 1, UNDERGROVE_SHORE + 1.5, 0.5, 56), ground, 0, -0.25, 0);
+  // The water, over your ankles.
+  const water = new THREE.MeshStandardMaterial({ color: 0x4a6a58, transparent: true, opacity: 0.72, roughness: 0.12, metalness: 0.25, depthWrite: false });
+  add(root, new THREE.RingGeometry(UNDERGROVE_SHORE, 170, 64), water, 0, 0.1, 0, { rx: -Math.PI / 2, shadow: false });
+  for (let k = 0; k < 9; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 8 + rnd() * 15;
+    add(root, new THREE.CircleGeometry(1.2 + rnd() * 1.8, 18), water, Math.cos(a) * r, 0.03, Math.sin(a) * r, { rx: -Math.PI / 2, shadow: false });
+  }
+  // Dead trees, leaning, their branches like spikes.
+  for (let k = 0; k < 64; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = UNDERGROVE_R + 4 + rnd() * 95;
+    const h = 14 + rnd() * 18;
+    const tree = new THREE.Group();
+    add(tree, new THREE.CylinderGeometry(0.25, 1.1 + rnd() * 0.8, h, 6), bark, 0, h / 2, 0, { shadow: r < 60 });
+    for (let b = 0; b < 6; b++) {
+      const len = 2.5 + rnd() * 4;
+      const t = rnd() * Math.PI * 2;
+      add(tree, new THREE.ConeGeometry(0.22, len, 5), bark, Math.cos(t) * len * 0.4, h * (0.45 + rnd() * 0.5), Math.sin(t) * len * 0.4, { rx: Math.sin(t) * 1.1, rz: -Math.cos(t) * 1.1, shadow: false });
+    }
+    tree.position.set(Math.cos(a) * r, -0.6, Math.sin(a) * r);
+    tree.rotation.set((rnd() - 0.5) * 0.45, rnd() * 6, (rnd() - 0.5) * 0.45);
+    root.add(tree);
+  }
+  // Fallen trunks and mossy stones along the shore, reeds in the shallows.
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + rnd() * 0.5;
+    const r = UNDERGROVE_R - 3 + rnd() * 8;
+    add(root, new THREE.CylinderGeometry(0.7, 1, 12 + rnd() * 6, 7), bark, Math.cos(a) * r, 0.4, Math.sin(a) * r, { rz: Math.PI / 2, ry: a + Math.PI / 2 + (rnd() - 0.5) });
+    add(root, new THREE.DodecahedronGeometry(1.2 + rnd() * 1.6), moss, Math.cos(a + 0.3) * (r + 1), 0.2, Math.sin(a + 0.3) * (r + 1), { ry: rnd() * 3 });
+  }
+  for (let k = 0; k < 90; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = UNDERGROVE_SHORE + 1 + rnd() * 16;
+    add(root, new THREE.ConeGeometry(0.07, 1.4 + rnd() * 1.2, 4), moss, Math.cos(a) * r, 0.7, Math.sin(a) * r, { rx: (rnd() - 0.5) * 0.4, rz: (rnd() - 0.5) * 0.4, shadow: false });
+  }
+  for (let k = 0; k < 7; k++) {
+    const a = ((k + 0.5) / 7) * Math.PI * 2;
+    brazier(root, torches, Math.cos(a) * UNDERGROVE_SHORE, Math.sin(a) * UNDERGROVE_SHORE, look.torchColor, look, { height: 1.6, size: 0.4, reach: 28 });
+  }
+  return torches;
+}
+
+// Something of the night elves' stonework, for the labyrinth and the peaks: a pillar, whole or broken, and an arch.
+function pillar(root, stone, x, z, h, { broken = false, r = 0.9 } = {}) {
+  add(root, new THREE.CylinderGeometry(r * 1.35, r * 1.5, 0.9, 10), stone, x, 0.45, z);
+  add(root, new THREE.CylinderGeometry(r * 0.85, r, h, 10), stone, x, h / 2, z);
+  if (broken) add(root, new THREE.ConeGeometry(r * 0.85, 0.9, 7), stone, x, h + 0.3, z, { rz: 0.35 });
+  else add(root, new THREE.CylinderGeometry(r * 1.4, r * 0.9, 0.8, 10), stone, x, h + 0.35, z);
+}
+function archway(root, stone, x, z, facing, size, trim) {
+  const g = new THREE.Group();
+  pillar(g, stone, -size, 0, size * 1.5);
+  pillar(g, stone, size, 0, size * 1.5);
+  add(g, new THREE.TorusGeometry(size, 0.55, 8, 24, Math.PI), stone, 0, size * 1.5 + 0.6, 0);
+  add(g, new THREE.TorusGeometry(size * 0.86, 0.12, 6, 24, Math.PI), trim, 0, size * 1.5 + 0.6, 0.3, { shadow: false });
+  g.position.set(x, 0, z);
+  g.rotation.y = facing;
+  root.add(g);
+}
+
+// The Verdant Labyrinth: a round lawn among overgrown night elf ruins, domes and arches, tall pines behind.
+const LABYRINTH_R = 40;
+function buildVerdantLabyrinth(root, q, look) {
+  const rnd = seeded(79);
+  const torches = [];
+  const stone = mat(0x8a8898);
+  const roof = mat(0x4a4a78);
+  const bark = mat(0x4a3626);
+  const trim = mat(0xb8a060, { metalness: 0.5, roughness: 0.4 });
+  const tex = canvasTexture(512, 4, (ctx, s) => {
+    ctx.fillStyle = '#3c5a30';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 4200; i++) { ctx.fillStyle = `rgba(${50 + rnd() * 50},${84 + rnd() * 66},${36 + rnd() * 30},0.5)`; ctx.fillRect(rnd() * s, rnd() * s, 1 + rnd() * 2, 3 + rnd() * 6); }
+  });
+  add(root, new THREE.CircleGeometry(190, 48), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }), 0, 0, 0, { rx: -Math.PI / 2 });
+  // A broken ring of flagstones sunk in the grass.
+  for (let k = 0; k < 40; k++) {
+    if (rnd() < 0.3) continue;
+    const a = (k / 40) * Math.PI * 2;
+    add(root, new THREE.BoxGeometry(2.6, 0.12, 1.7), stone, Math.cos(a) * 21, 0.03, Math.sin(a) * 21, { ry: -a + Math.PI / 2 + (rnd() - 0.5) * 0.2, shadow: false });
+  }
+  // The ruins around the lawn: arches, pillars between them, and domed shrines behind.
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2 + 0.2;
+    const at = (r, da = 0) => [Math.cos(a + da) * r, Math.sin(a + da) * r];
+    if (k % 2) archway(root, stone, ...at(LABYRINTH_R + 5), -a - Math.PI / 2, 5, trim);
+    else {
+      const [x, z] = at(LABYRINTH_R + 16);
+      add(root, new THREE.CylinderGeometry(7, 7.8, 9, 12), stone, x, 4.5, z);
+      add(root, new THREE.SphereGeometry(7.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), roof, x, 9, z);
+      add(root, new THREE.TorusGeometry(7.5, 0.35, 6, 24), trim, x, 9, z, { rx: Math.PI / 2, shadow: false });
+      add(root, new THREE.ConeGeometry(0.5, 5, 8), trim, x, 18.5, z, { shadow: false });
+      add(root, new THREE.CircleGeometry(2.4, 16), mat(0x14101c), x - Math.cos(a) * 7.7, 3, z - Math.sin(a) * 7.7, { ry: -a - Math.PI / 2, shadow: false });
+    }
+    pillar(root, stone, ...at(LABYRINTH_R + 2, 0.32), 5 + rnd() * 5, { broken: rnd() < 0.6 });
+  }
+  // Ferns and bushes at the edge, then the pines.
+  for (let k = 0; k < 70; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = LABYRINTH_R - 8 + rnd() * 22;
+    add(root, new THREE.IcosahedronGeometry(0.5 + rnd() * 1.1, 0), mat(k % 2 ? 0x3e6a34 : 0x557f3a), Math.cos(a) * r, 0.3, Math.sin(a) * r, { ry: rnd() * 3, shadow: false });
+  }
+  for (let k = 0; k < 85; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = LABYRINTH_R + 27 + rnd() * 95;
+    const h = 24 + rnd() * 26;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    add(root, new THREE.CylinderGeometry(0.5, 1.2, h, 6), bark, x, h / 2, z, { shadow: false });
+    for (let c = 0; c < 3; c++) add(root, new THREE.ConeGeometry(5.5 - c * 1.4, h * 0.34, 7), mat(k % 3 ? 0x2c4e34 : 0x3a5e3a), x, h * (0.45 + c * 0.22), z, { shadow: false });
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = ((k + 0.5) / 8) * Math.PI * 2;
+    brazier(root, torches, Math.cos(a) * (LABYRINTH_R - 3), Math.sin(a) * (LABYRINTH_R - 3), look.torchColor, look, { height: 2, size: 0.45, reach: 28 });
+  }
+  return torches;
+}
+
+// The Southern Peaks: a great round moonwell with a carved gold rim, level with the snow, a broken arch over it, a
+// ruined tower and snowy pines.
+const PEAKS_R = 40;
+function buildSouthernPeaks(root, q, look) {
+  const rnd = seeded(83);
+  const torches = [];
+  const stone = mat(0x9a98a8);
+  const gold = mat(0xc8a050, { metalness: 0.6, roughness: 0.35 });
+  const snow = mat(0xdfe6f2);
+  const bark = mat(0x4a3c34);
+  const tex = canvasTexture(256, 8, (ctx, s) => {
+    ctx.fillStyle = '#d8e0ec';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 500; i++) { const g = 205 + rnd() * 45; ctx.fillStyle = `rgba(${g - 6},${g - 2},${g},0.4)`; ctx.beginPath(); ctx.arc(rnd() * s, rnd() * s, 2 + rnd() * 12, 0, Math.PI * 2); ctx.fill(); }
+  });
+  add(root, new THREE.CircleGeometry(190, 48), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), 0, -0.04, 0, { rx: -Math.PI / 2 });
+  // The moonwell: water lit from below, the rim, and the moon's phases carved around it.
+  add(root, new THREE.CircleGeometry(22, 64), new THREE.MeshStandardMaterial({ color: 0x5a7ac0, emissive: 0x2a4a9a, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.2 }), 0, 0, 0, { rx: -Math.PI / 2 });
+  add(root, new THREE.RingGeometry(22, 25, 72), stone, 0, 0.02, 0, { rx: -Math.PI / 2 });
+  for (const r of [22, 25]) add(root, new THREE.TorusGeometry(r, 0.16, 6, 90), gold, 0, 0.04, 0, { rx: Math.PI / 2, shadow: false });
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2;
+    add(root, new THREE.TorusGeometry(0.85, 0.16, 5, 16, Math.PI * (0.8 + (k % 4) * 0.4)), gold, Math.cos(a) * 23.5, 0.06, Math.sin(a) * 23.5, { rx: Math.PI / 2, rz: a, shadow: false });
+  }
+  // The arch: two carved columns, its crown broken off in the middle.
+  for (const side of [-1, 1]) {
+    pillar(root, stone, side * 13, -31, 15, { r: 1.6 });
+    add(root, new THREE.TorusGeometry(13, 1.1, 8, 14, Math.PI * 0.38), stone, 0, 15.8, -31, side > 0 ? {} : { ry: Math.PI });
+    add(root, new THREE.TorusGeometry(11.6, 0.2, 6, 14, Math.PI * 0.36), gold, 0, 15.8, -31, side > 0 ? { shadow: false } : { ry: Math.PI, shadow: false });
+  }
+  for (let k = 0; k < 5; k++) add(root, new THREE.DodecahedronGeometry(1 + rnd()), stone, -4 + k * 2.2, 0.4, -32 + rnd() * 3, { ry: rnd() * 3, rx: rnd() });
+  // The ruined tower.
+  add(root, new THREE.CylinderGeometry(6, 7.4, 26, 12, 1, true), mat(0x86849a, { side: THREE.DoubleSide }), 48, 13, -34);
+  add(root, new THREE.TorusGeometry(6.2, 0.6, 6, 20, Math.PI * 1.4), stone, 48, 26, -34, { rx: Math.PI / 2 });
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.6; pillar(root, stone, Math.cos(a) * (PEAKS_R + 4), Math.sin(a) * (PEAKS_R + 4), 3 + rnd() * 7, { broken: rnd() < 0.7, r: 1.1 }); }
+  // Snowdrifts, and pines under snow.
+  for (let k = 0; k < 26; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = PEAKS_R + rnd() * 24;
+    const drift = add(root, new THREE.SphereGeometry(3 + rnd() * 5, 10, 6), snow, Math.cos(a) * r, -0.8, Math.sin(a) * r, { shadow: false });
+    drift.scale.y = 0.3;
+  }
+  for (let k = 0; k < 75; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = PEAKS_R + 12 + rnd() * 100;
+    const h = 14 + rnd() * 18;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    add(root, new THREE.CylinderGeometry(0.4, 0.9, h, 6), bark, x, h / 2, z, { shadow: false });
+    for (let c = 0; c < 3; c++) {
+      add(root, new THREE.ConeGeometry(4.4 - c * 1.1, h * 0.32, 7), mat(0x3a5a5c), x, h * (0.38 + c * 0.24), z, { shadow: false });
+      add(root, new THREE.ConeGeometry(3 - c * 0.75, h * 0.2, 7), snow, x, h * (0.46 + c * 0.24), z, { shadow: false });
+    }
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = ((k + 0.5) / 8) * Math.PI * 2;
+    brazier(root, torches, Math.cos(a) * 28, Math.sin(a) * 28, look.torchColor, look, { height: 1.8, size: 0.45, reach: 28 });
+  }
+  return torches;
+}
+
 export const RAID_ROOMS = {
+  undergrove: { layout: roundLayout(() => UNDERGROVE_R), build: buildUndergrove },
+  verdantLabyrinth: { layout: roundLayout(() => LABYRINTH_R), build: buildVerdantLabyrinth },
+  southernPeaks: { layout: roundLayout(() => PEAKS_R), build: buildSouthernPeaks },
   rootspire: { layout: roundLayout(() => ROOTSPIRE_R), build: buildRootspire },
-  moltenCore: { layout: roundLayout(mcWall), build: buildMoltenCore },
-  ragnaros: { layout: roundLayout(mcWall), build: (root, q, look) => buildMoltenCore(root, q, look, { ragnaros: true }) },
-  majordomo: { layout: domoLayout(), build: buildMajordomoTerrace },
   blackwingLair: { layout: hallLayout(BWL.hx, BWL.hz), build: buildBlackwingLair },
   naxxramas: { layout: hallLayout(NAXX.hx, NAXX.hz), build: buildNaxxramas },
-  zulGurub: { layout: roundLayout(zgWall), build: buildZulGurub },
   ruinsOfAhnQiraj: { layout: roundLayout(aqWall), build: buildRuinsOfAhnQiraj },
 };

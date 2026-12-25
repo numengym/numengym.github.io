@@ -40,14 +40,6 @@ const RAIDS = {
     drums: { taiko: 'x.....x...x.....', tom: '........x.....x.', hat: '..x...x...x...x.' },
     busy: 0.35, drone: 0.05,
   },
-  // Molten Core: fire and stone. Phrygian, pounding drums, an anvil, a low hum of lava.
-  moltenCore: {
-    bpm: 96, root: 40, scale: 'phrygian', chords: [0, 1, 0, 6], barsPerChord: 2,
-    pad: { wave: 'sawtooth', gain: 0.035, cutoff: 1100 }, bass: { wave: 'sawtooth', gain: 0.17, cutoff: 420, pattern: 'x..x..x.x..x..x.' },
-    lead: { voice: 'brass', gain: 0.07, octave: 1 },
-    drums: { taiko: 'x.....x.x.......', kick: 'x.......x.......', snare: '....x.......x...', anvil: '......x.......x.', tom: '............x.xx' },
-    busy: 0.45, drone: 0.05,
-  },
   // Blackwing Lair: dark and draconic, harmonic minor, a gothic organ and a choir, a march underneath.
   blackwingLair: {
     bpm: 88, root: 36, scale: 'harmonic', chords: [0, 5, 3, 4], barsPerChord: 2,
@@ -63,14 +55,6 @@ const RAIDS = {
     lead: { voice: 'bell', gain: 0.06, octave: 3 },
     drums: { tick: 'x...x...x...x...', tom: 'x...............' },
     busy: 0.4, drone: 0.06, wind: 0.02,
-  },
-  // Zul'Gurub: the jungle. Hand drums and shakers, a wooden marimba and a flute, minor pentatonic.
-  zulGurub: {
-    bpm: 104, root: 45, scale: 'pentaMinor', chords: [0, 3, 2, 3], barsPerChord: 1,
-    pad: { wave: 'triangle', gain: 0.025, cutoff: 1200 }, bass: { wave: 'sine', gain: 0.2, pattern: 'x..x..x...x..x..' },
-    lead: { voice: 'flute', gain: 0.06, octave: 1 }, lead2: { voice: 'marimba', gain: 0.06, octave: 1 },
-    drums: { doum: 'x..x..x...x.....', tek: '..x...x.x...x.xx', shaker: 'xxxxxxxxxxxxxxxx', tom: '........x..x....' },
-    busy: 0.5,
   },
   // Ruins of Ahn'Qiraj: the desert. Phrygian dominant, an oud over a darbuka's groove and a drone, wind in the sand.
   ruinsOfAhnQiraj: {
@@ -88,15 +72,6 @@ const RAIDS = {
 export const SONGS = {
   brute: { raid: 'ragefire', seed: 11 },
   onyxia: { raid: 'onyxia', seed: 23, level: 1.1 },
-  // Molten Core
-  lucifron: { raid: 'moltenCore', seed: 31, level: 0.88, bpm: 84, shift: -2, scale: 'locrian', chords: [0, 1, 4, 1], drone: 0.07 },
-  magmadar: { raid: 'moltenCore', seed: 37, level: 0.6, bpm: 120, bass: { pattern: 'x.xxx.xxx.xxx.xx' }, drums: { kick: 'x...x...x...x...', taiko: 'x.x...x.x.x...x.', snare: '....x.......x...', anvil: '..............x.' } },
-  geddon: { raid: 'moltenCore', seed: 41, level: 1.25, bpm: 100, shift: 3, drums: { kick: 'x.......x.......', tick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', anvil: 'x...........x...' } },
-  golemagg: { raid: 'moltenCore', seed: 43, level: 1.1, bpm: 70, shift: -3, drums: { taiko: 'x.......x.......', tom: '....x.......x...', anvil: '..........x.....' }, busy: 0.3 },
-  sulfuron: { raid: 'moltenCore', seed: 47, level: 0.88, bpm: 96, shift: 1, drums: { kick: 'x...x...x...x...', snare: '....x..x....x.xx', taiko: 'x.......x.......', anvil: '......x.......x.' } },
-  majordomo: { raid: 'moltenCore', seed: 53, level: 0.88, bpm: 90, scale: 'harmonic', chords: [0, 3, 4, 0], choir: 0.03, busy: 0.55 },
-  ragnaros: { raid: 'moltenCore', seed: 59, level: 0.58, bpm: 132, shift: 2, choir: 0.035, busy: 0.6, bass: { pattern: 'x.xxx.xxx.xxx.xx' },
-    drums: { kick: 'x.x.x...x.x.x...', taiko: 'x.....x.x.....x.', snare: '....x.......x.x.', anvil: '..x...x...x...x.', tom: '............xxxx' } },
   // Blackwing Lair
   broodlord: { raid: 'blackwingLair', seed: 61, level: 0.9, bpm: 100, drums: { kick: 'x...x...x...x...', snare: '..x...x...x...xx', taiko: 'x.......x.......', hat: 'x.x.x.x.x.x.x.x.' } },
   vaelastrasz: { raid: 'blackwingLair', seed: 67, level: 1.3, bpm: 64, shift: 3, scale: 'minor', chords: [0, 5, 2, 6], busy: 0.3, drums: { taiko: 'x.......x.......', hat: '....x.......x...' } },
@@ -110,14 +85,6 @@ export const SONGS = {
   gluth: { raid: 'naxxramas', seed: 89, level: 0.78, bpm: 140, scale: 'harmonic', bass: { pattern: 'x.x.x.x.x.x.x.x.' },
     drums: { kick: 'x...x...x...x...', tick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', tom: '..............xx' }, busy: 0.55 },
   loatheb: { raid: 'naxxramas', seed: 97, level: 1.2, bpm: 60, shift: -1, chords: [0, 1, 6, 1], drone: 0.08, wind: 0.03, busy: 0.25 },
-  // Zul'Gurub
-  venoxis: { raid: 'zulGurub', seed: 101, level: 1.15, bpm: 84, scale: 'phrygian', lead: { voice: 'flute', octave: 1 }, lead2: null, busy: 0.4 },
-  jeklik: { raid: 'zulGurub', seed: 103, level: 1.3, bpm: 126, shift: 5, lead: { voice: 'flute', octave: 2 }, drums: { tek: 'x.xx.xx.x.xx.xxx' } },
-  marli: { raid: 'zulGurub', seed: 107, bpm: 110, shift: 2, lead: { voice: 'marimba', octave: 1 }, lead2: { voice: 'pluck', octave: 2 } },
-  thekal: { raid: 'zulGurub', seed: 109, level: 1.2, bpm: 96, shift: -2, drums: { doum: 'x.....x...x.....', tek: '...x.......x..x.', shaker: 'x.x.x.x.x.x.x.x.', tom: '..............x.' } },
-  mandokir: { raid: 'zulGurub', seed: 113, level: 0.82, bpm: 120, shift: 3, bass: { pattern: 'x.xx.xx.x.xx.xx.' }, drums: { doum: 'x.xx.xx.x.xx.xx.', tek: '....x.......x...', shaker: 'xxxxxxxxxxxxxxxx' } },
-  hakkar: { raid: 'zulGurub', seed: 127, level: 0.72, bpm: 116, scale: 'harmonic', chords: [0, 5, 4, 0], choir: 0.03, drone: 0.05, busy: 0.6,
-    drums: { doum: 'x..x..x...x..x..', tek: '..x...x.x...x.xx', shaker: 'xxxxxxxxxxxxxxxx', taiko: 'x.......x.....x.', tom: '............xxxx' } },
   // Ruins of Ahn'Qiraj
   kurinnaxx: { raid: 'ruinsOfAhnQiraj', seed: 131, level: 1.25, bpm: 80, wind: 0.025, busy: 0.4 },
   rajaxx: { raid: 'ruinsOfAhnQiraj', seed: 137, bpm: 104, shift: 2, drums: { kick: 'x...x...x...x...', snare: '....x.......x.xx', doum: 'x.....x.........', tek: '...x....x.x.x...' } },

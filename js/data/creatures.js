@@ -5,19 +5,18 @@
 export const CREATURE_TYPES = {
   brute: 'humanoid',
   onyxia: 'dragonkin',
-  // Molten Core: the Flamewakers are humanoids, the core hounds beasts, the fire lords elementals.
-  lucifron: 'humanoid', magmadar: 'beast', geddon: 'elemental', golemagg: 'giant', sulfuron: 'humanoid', majordomo: 'humanoid',
-  ragnaros: 'elemental',
   // Blackwing Lair: dragonkin all.
   broodlord: 'dragonkin', vaelastrasz: 'dragonkin', chromaggus: 'dragonkin', nefarian: 'dragonkin',
   // Naxxramas's Construct and Plague Quarters.
   patchwerk: 'undead', grobbulus: 'undead', gluth: 'undead', loatheb: 'undead',
-  // Zul'Gurub: the Gurubashi high priests are trolls, Hakkar has no type.
-  venoxis: 'humanoid', jeklik: 'humanoid', marli: 'humanoid', thekal: 'humanoid', mandokir: 'humanoid', hakkar: 'none',
   // The Ruins of Ahn'Qiraj.
   kurinnaxx: 'none', rajaxx: 'humanoid', moam: 'none', buru: 'none', ayamiss: 'beast', ossirian: 'giant',
   // Hyjal Summit.
   bandalar: 'humanoid', // a keeper of the grove
+  gloomlurker: 'elemental', gharalis: 'undead', kathris: 'undead',
+  ancientOfDecay: 'elemental', battalion: 'humanoid', // Vaelorian's, whom you pull; Basaltus and Astraea are others
+  sylvestris: 'humanoid', anara: 'humanoid', minderel: 'humanoid', stillwind: 'humanoid',
+  council: 'humanoid', nythus: 'dragonkin', wildKing: 'humanoid',
 };
 
 export const CREATURE_NAMES = { beast: 'Beast', humanoid: 'Humanoid', undead: 'Undead', elemental: 'Elemental', demon: 'Demon', giant: 'Giant', dragonkin: 'Dragonkin', mechanical: 'Mechanical', none: 'Not specified' };

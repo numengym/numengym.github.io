@@ -26,6 +26,7 @@ export function makeTreants(n, makeBoss) {
   return Array.from({ length: n }, () => {
     const m = makeBoss();
     dressBoss(m, TREANT.look);
+    m.userData.treant = true; // the arena animates it
     m.visible = false;
     m.position.set(0, 0, -300);
     return m;
@@ -42,20 +43,28 @@ export class BandalarEncounter extends BruteEncounter {
     this.marks = [];      // Heaven's Wrath: { who: 'me' | an NPC raider, at, circle }
     this.waking = [];     // Treants still to come out of this channel: { treant, at }
     this.rootsOff = 0;    // when your roots are dispelled
+    this.rootKey = 'entanglingRoots';
+    this.def = def;
     // Raid testing at a share of the boss's health takes the same share of the Treants'.
     const scale = fight.endMode === 'health' && def.health ? fight.o.health / def.health : 1;
-    this.treants = [];
-    for (let i = 1; i < fight.targets.length; i++) {
-      Object.assign(fight.targets[i], { add: true, maxHealth: Math.round(TREANT.health * scale), dead: true, taken: 0 });
-      this.treants.push({ i, state: 'asleep', goneAt: 0 });
-    }
-    // The off-tank holds the Treants with more threat than anyone makes: they never turn on you (as Majordomo's guards).
+    this.setupAdds(scale);
+    // The off-tank holds the Treants with more threat than anyone makes: they never turn on you.
     const tank = this.bots().tank;
     if (tank && fight.o.tank) {
       const own = tank.threatOn.bind(tank);
       tank.threatOn = (i) => (i > 0 ? Math.max(own(i), 1e9) : own(i));
     }
     fight.on((ev) => this.onEvent(ev));
+  }
+
+  // His adds: the Treants, asleep. (The other Hyjal bosses have their own: world/hyjal.js.)
+  setupAdds(scale) {
+    const { targets } = this.f;
+    this.treants = [];
+    for (let i = 1; i < targets.length; i++) {
+      Object.assign(targets[i], { add: true, maxHealth: Math.round(TREANT.health * scale), dead: true, taken: 0 });
+      this.treants.push({ i, state: 'asleep', goneAt: 0 });
+    }
   }
 
   // Thorns Aura on your melee hits on him.
@@ -77,7 +86,7 @@ export class BandalarEncounter extends BruteEncounter {
     const t = f.t;
     const dt = Math.max(0, t - (this.lastT ?? t));
     this.lastT = t;
-    if (this.rootsOff && t >= this.rootsOff) { this.rootsOff = 0; this.a.root(0); f.dropAura('entanglingRoots'); }
+    if (this.rootsOff && t >= this.rootsOff) { this.rootsOff = 0; this.a.root(0); f.dropAura(this.rootKey); }
     this.updateMarks(t);
     this.updateTreants(t, dt);
   }
@@ -200,7 +209,9 @@ export class BandalarEncounter extends BruteEncounter {
         d.position.z += (dz / dist) * step;
         d.position.y = a.groundY(d.position.x, d.position.z);
         d.rotation.y = Math.atan2(dx, dz);
+        d.userData.walks = true; // its legs (arena.animateNpcs)
       } else {
+        d.userData.walks = false;
         f.woundTarget(tr.i, (tgt.maxHealth / TREANT.raidKills) * dt); // the raid's share, once they are gathered
         if (this.rnd() < dt / 2) d.userData.anim.mh = 1;
       }

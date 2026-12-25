@@ -155,7 +155,7 @@ export class Effects {
     this.flash = new THREE.PointLight(0xffd080, 0, 8, 2);
     scene.add(this.flash);
     this.flashLeft = 0;
-    // The floor's height at (x, z): the arena sets it to its layout's (a lair's slopes, Majordomo's terrace), so rings,
+    // The floor's height at (x, z): the arena sets it to its layout's (a lair's slopes, the Undergrove's shore), so rings,
     // fire and dust stand on the ground there and not under it.
     this.ground = () => 0;
   }

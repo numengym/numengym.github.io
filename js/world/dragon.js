@@ -90,8 +90,9 @@ function makeLeg(c, front) {
 }
 
 // A dragon at `scale` (1 = Onyxia). radius is its reach for melee range and the ground rings; height its top.
-export function makeDragon({ scale = 1, whelp = false } = {}) {
-  const c = whelp ? WHELP_COLORS : ONYXIA_COLORS;
+// colors: another dragon's own (Hyjal's: world/hyjal-bodies.js), as ONYXIA_COLORS.
+export function makeDragon({ scale = 1, whelp = false, colors = null } = {}) {
+  const c = colors || (whelp ? WHELP_COLORS : ONYXIA_COLORS);
   const root = new THREE.Group();
   const rig = new THREE.Group(); // tilts and lifts as one (flying, dying)
   root.add(rig);

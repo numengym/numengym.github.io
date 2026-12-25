@@ -20,7 +20,7 @@
     fight: any error on the way fails the run. Your settings are put back afterwards. <code>window.smokeResults</code>
     holds the rows; <code>await smoke({ specs, encounters, size })</code> runs a set (size: the NPC raid, 10 by default).</p>
   <div>
-    <button id="all-specs">Every spec at Lucifron</button>
+    <button id="all-specs">Every spec at Bandalar</button>
     <button id="all-encounters">Fury at every encounter</button>
     <span id="status" class="muted"></span>
   </div>
@@ -110,7 +110,7 @@
         <td>${esc(r.deaths.join(', ') || '–')}</td><td>${r.results ? 'opened' : 'no'}</td><td><pre>${esc(r.errors.join('\n'))}</pre></td></tr>`).join('');
     }
 
-    window.smoke = async ({ specs = Object.keys(SPECS), encounters = ['lucifron'], size = 10 } = {}) => {
+    window.smoke = async ({ specs = Object.keys(SPECS), encounters = ['bandalar'], size = 10 } = {}) => {
       const snap = snapshot();
       const base = JSON.parse(snap['furytrainer.settings'] || '{}');
       window.smokeDone = false;

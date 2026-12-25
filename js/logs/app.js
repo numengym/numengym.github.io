@@ -30,15 +30,15 @@ const externalsCell = (list) => (!Array.isArray(list) ? '<span class="muted">–
   : `<span class="exts">${list.map((e) => `<span class="ext" title="${esc(e.name)} ×${e.n}">${icon(e.icon, 'xi')}${e.n > 1 ? `<i>${e.n}</i>` : ''}</span>`).join('')}</span>`);
 
 const BOSS_ICONS = {
-  brute: 'spell_fire_incinerate', onyxia: 'inv_misc_head_dragon_black', lucifron: 'spell_shadow_nightofthedead', magmadar: 'ability_hunter_pet_corehound',
-  ragnaros: 'spell_fire_lavaspawn', broodlord: 'inv_misc_head_dragon_blue', patchwerk: 'spell_shadow_abominationexplosion', dummies: 'inv_misc_targetdummy',
-  venoxis: 'spell_nature_nullifypoison', jeklik: 'ability_hunter_pet_bat', marli: 'ability_hunter_pet_spider', thekal: 'ability_hunter_pet_cat',
-  mandokir: 'ability_mount_raptor', hakkar: 'spell_shadow_bloodboil',
+  brute: 'spell_fire_incinerate', onyxia: 'inv_misc_head_dragon_black', broodlord: 'inv_misc_head_dragon_blue', patchwerk: 'spell_shadow_abominationexplosion', dummies: 'inv_misc_targetdummy',
   kurinnaxx: 'inv_misc_ahnqirajtrinket_02', rajaxx: 'inv_misc_ahnqirajtrinket_01', moam: 'inv_misc_ahnqirajtrinket_03', buru: 'inv_misc_ahnqirajtrinket_04',
   ayamiss: 'inv_misc_ahnqirajtrinket_05', ossirian: 'inv_misc_ahnqirajtrinket_06',
-  geddon: 'spell_fire_incinerate', golemagg: 'inv_misc_monsterhead_03', vaelastrasz: 'inv_misc_head_dragon_red', chromaggus: 'inv_misc_head_dragon_bronze',
+  vaelastrasz: 'inv_misc_head_dragon_red', chromaggus: 'inv_misc_head_dragon_bronze',
   nefarian: 'inv_misc_head_dragon_black', grobbulus: 'inv_misc_slime_01', gluth: 'ability_hunter_pet_hyena', loatheb: 'inv_mushroom_11',
-  majordomo: 'spell_fire_sealoffire', sulfuron: 'spell_fire_fist',
+  // Hyjal Summit, by an ability of each (Warcraft Logs' icons).
+  bandalar: 'ability_druid_forceofnature', gloomlurker: 'ability_vanish', gharalis: 'ability_ironmaidens_corruptedblood', kathris: 'spell_shadow_haunting',
+  ancientOfDecay: 'inv_mushroom_09', battalion: 'ability_demonhunter_fierybrand', sylvestris: 'ability_hunter_zenarchery', anara: 'ability_druid_starfall',
+  minderel: 'ability_druid_cyclone', stillwind: 'ability_hunter_barbedshot', council: 'spell_nature_stranglevines', nythus: 'inv_misc_root_02', wildKing: 'achievement_dungeon_unboundabomination',
 };
 const bossIcon = (key) => BOSS_ICONS[key] || 'inv_misc_questionmark';
 // The real encounters: the classic bosses with a classic health.

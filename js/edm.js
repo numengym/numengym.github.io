@@ -12,10 +12,8 @@ const TRACKS = {
   dummies: { name: 'Training Floor', bpm: 124, root: 57, scale: 'minor', chords: [5, 3, 0, 4], bass: 'offbeat', lead: 'pluck', arp: true, seed: 3, level: 0.68 },
   ragefire: { name: 'Ragefire', bpm: 128, root: 50, scale: 'dorian', chords: [0, 6, 5, 6], bass: 'rolling', lead: 'square', arp: true, seed: 11, level: 0.65 },
   onyxia: { name: 'Broodmother', bpm: 140, root: 50, scale: 'minor', chords: [0, 5, 3, 4], bass: 'wobble', lead: 'saw', half: true, seed: 23, level: 0.61 },
-  moltenCore: { name: 'Core Meltdown', bpm: 128, root: 52, scale: 'phrygian', chords: [0, 1, 0, 6], bass: 'rolling', lead: 'saw', arp: true, seed: 31, level: 0.61 },
   blackwingLair: { name: 'Black Wing', bpm: 126, root: 48, scale: 'harmonic', chords: [0, 5, 3, 4], bass: 'offbeat', lead: 'square', arp: true, seed: 61, level: 0.65 },
   naxxramas: { name: 'Necropolis', bpm: 122, root: 47, scale: 'minor', chords: [0, 1, 0, 4], bass: 'rolling', lead: 'bell', arp: true, seed: 79, level: 0.68 },
-  zulGurub: { name: 'Jungle Heat', bpm: 112, root: 57, scale: 'pentaMinor', chords: [0, 3, 2, 3], bass: 'offbeat', lead: 'marimba', shaker: true, seed: 101, level: 0.68 },
   ruinsOfAhnQiraj: { name: 'Sandstorm Ruins', bpm: 124, root: 50, scale: 'hijaz', chords: [0, 1, 0, 6], bass: 'offbeat', lead: 'oud', shaker: true, seed: 131, level: 0.68 },
 };
 

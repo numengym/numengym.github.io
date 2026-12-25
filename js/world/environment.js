@@ -56,6 +56,29 @@ export const ZONE_LOOKS = {
     trees: 'none', horizonStyle: 'peaks', rockColor: 0x5a524c, wall: 0x6e655c, banner: 0x3a2266, emblem: 0xc0c8d0, torchColor: 0x9ad0ff,
     embers: true, wisps: true, worldTree: true, room: 'rootspire',
   },
+  // The Summit's other wings, each with a room of its own too: the Undergrove's swamp under a purple sky, the Verdant
+  // Labyrinth's ruins at dusk, and the Southern Peaks' snow at sunset.
+  undergrove: {
+    label: 'The Undergrove', top: 0x1c1430, horizon: 0x8a5a8a, bottom: 0x2a2838, fog: 0x4a4858, fogNear: 26, fogFar: 135,
+    sun: 0xe8c8e0, sunI: 1.9, sunPos: [25, 30, -35], hemiSky: 0xb0a4c8, hemiGround: 0x3c4a34, hemiI: 1.7, torch: 13, ground: 'forest', envI: 0.3,
+    sunDisc: 0xd890b8, clouds: 0.6, cloudColor: 0x5a3a60, rim: 0xb89aff, rimI: 0.55,
+    trees: 'none', horizonStyle: 'peaks', rockColor: 0x4a4a50, wall: 0x5a5a5c, banner: 0x3a2266, emblem: 0xc0c8d0, torchColor: 0x9affc0,
+    wisps: true, room: 'undergrove',
+  },
+  verdantLabyrinth: {
+    label: 'The Verdant Labyrinth', top: 0x2a1c50, horizon: 0xe0a060, bottom: 0x3a4030, fog: 0x7a6a78, fogNear: 60, fogFar: 230,
+    sun: 0xffd8a0, sunI: 1.4, sunPos: [-35, 28, -35], hemiSky: 0xb0a0c8, hemiGround: 0x2c3a1c, hemiI: 0.8, torch: 9, ground: 'forest', envI: 0.4,
+    sunDisc: 0xffb060, clouds: 0.5, cloudColor: 0x8a5a80, rim: 0xffc890, rimI: 0.5,
+    trees: 'none', horizonStyle: 'peaks', rockColor: 0x5c6860, wall: 0x8a8a98, banner: 0x3a2266, emblem: 0xc8d0e0, torchColor: 0xc8a0ff,
+    wisps: true, room: 'verdantLabyrinth',
+  },
+  southernPeaks: {
+    label: 'The Southern Peaks', top: 0x4a5a9a, horizon: 0xffb8a0, bottom: 0xb8b0c8, fog: 0xc8b0c0, fogNear: 70, fogFar: 260,
+    sun: 0xffe0c0, sunI: 1.3, sunPos: [35, 24, -40], hemiSky: 0xd0c8e8, hemiGround: 0x8a8aa0, hemiI: 0.75, torch: 7, ground: 'forest', envI: 0.45,
+    sunDisc: 0xffd890, clouds: 0.5, cloudColor: 0xe8a8b0, rim: 0xffc8b0, rimI: 0.5,
+    trees: 'none', horizonStyle: 'snowy', rockColor: 0x8a94a4, wall: 0x9a98a8, banner: 0x3a2266, emblem: 0xc8d0e0, torchColor: 0x9ad0ff,
+    snow: true, room: 'southernPeaks',
+  },
   // Night-elf forest under the moon: ancient trees, snowy peaks, wisps, moonwell-blue torches.
   mountHyjal: {
     label: 'Mount Hyjal', top: 0x0e1838, horizon: 0x6a7ab8, bottom: 0x1c2438, fog: 0x2a3458, fogNear: 45, fogFar: 170,
@@ -72,23 +95,8 @@ export const ZONE_LOOKS = {
     trees: 'none', horizonStyle: 'cave', rockColor: 0x3a3f44, wall: 0x4f5550, banner: 0x1e4a3a, emblem: 0x9ad8c8, torchColor: 0x5fe8d0,
     shrooms: true, wisps: true,
   },
-  // The classic bosses' raids (world/encounter.js area): Molten Core's lava-lit cavern, Blackwing Lair's dark halls and
+  // The classic bosses' raids (world/encounter.js area): Blackwing Lair's dark halls and
   // red-black banners, Naxxramas's cold necropolis in a sickly green.
-  moltenCore: {
-    label: 'Molten Core', top: 0x0a0302, horizon: 0x3a0f05, bottom: 0x0a0302, fog: 0x2a0c06, fogNear: 70, fogFar: 380,
-    sun: 0xff8040, sunI: 0.9, sunPos: [10, 45, 15], hemiSky: 0xc06040, hemiGround: 0x3a1408, hemiI: 1.0, torch: 10, ground: 'ash', envI: 0.35,
-    sunDisc: 0x000000, clouds: 0, cloudColor: 0x000000, rim: 0xff6a20, rimI: 0.6,
-    trees: 'none', horizonStyle: 'cave', rockColor: 0x3a2620, wall: 0x4a2a20, banner: 0x5a1408, emblem: 0xff9a3a, torchColor: 0xff6a20,
-    embers: true, room: 'moltenCore',
-  },
-  // Majordomo Executus's terrace in Molten Core (world/raid-rooms.js): the same lava light in a smaller cavern.
-  majordomosTerrace: {
-    label: 'Molten Core', top: 0x0a0302, horizon: 0x3a0f05, bottom: 0x0a0302, fog: 0x2a0c06, fogNear: 45, fogFar: 240,
-    sun: 0xff8040, sunI: 0.9, sunPos: [10, 45, 25], hemiSky: 0xc06040, hemiGround: 0x3a1408, hemiI: 1.0, torch: 10, ground: 'ash', envI: 0.35,
-    sunDisc: 0x000000, clouds: 0, cloudColor: 0x000000, rim: 0xff6a20, rimI: 0.6,
-    trees: 'none', horizonStyle: 'cave', rockColor: 0x3a2620, wall: 0x4a2a20, banner: 0x5a1408, emblem: 0xff9a3a, torchColor: 0xff6a20,
-    embers: true, room: 'majordomo',
-  },
   blackwingLair: {
     label: 'Blackwing Lair', top: 0x060408, horizon: 0x1c1018, bottom: 0x060408, fog: 0x140c14, fogNear: 70, fogFar: 380,
     sun: 0xd08060, sunI: 1.2, sunPos: [-10, 45, 20], hemiSky: 0xa07888, hemiGround: 0x2a1c22, hemiI: 1.5, torch: 12, ground: 'cave', envI: 0.25,
@@ -101,14 +109,6 @@ export const ZONE_LOOKS = {
     sunDisc: 0x000000, clouds: 0, cloudColor: 0x000000, rim: 0x6aff8a, rimI: 0.45,
     trees: 'none', horizonStyle: 'cave', rockColor: 0x3a4440, wall: 0x3a4440, banner: 0x1c2a22, emblem: 0x7aff9a, torchColor: 0x6aff8a,
     wisps: true, room: 'naxxramas',
-  },
-  // Zul'Gurub: the jungle at dusk under an open sky, a green haze and fireflies (world/raid-rooms.js builds the temple).
-  zulGurub: {
-    label: "Zul'Gurub", top: 0x0c1a2a, horizon: 0x7a8a4a, bottom: 0x1a2a18, fog: 0x2a3a24, fogNear: 70, fogFar: 380,
-    sun: 0xffc890, sunI: 1.3, sunPos: [-40, 30, 30], hemiSky: 0x9ac08a, hemiGround: 0x1a2a14, hemiI: 0.9, torch: 10, ground: 'forest', envI: 0.35,
-    sunDisc: 0xffa860, clouds: 0.45, cloudColor: 0x8a7a5a, rim: 0x9aff7a, rimI: 0.5,
-    trees: 'none', horizonStyle: 'peaks', rockColor: 0x4a5a3a, wall: 0x6a6a52, banner: 0x2a3a1a, emblem: 0x7aff4a, torchColor: 0x7aff4a,
-    wisps: true, room: 'zulGurub',
   },
   // The Ruins of Ahn'Qiraj: the desert at a hot dusk under an open sky, a golden haze (world/raid-rooms.js builds them).
   ruinsOfAhnQiraj: {
@@ -128,8 +128,6 @@ export const ZONE_LOOKS = {
 };
 
 // A look by key: a time of day or a zone.
-// Ragnaros's part of Molten Core: the same cavern, with his pool of lava (world/raid-rooms.js).
-ZONE_LOOKS.ragnarosLake = { ...ZONE_LOOKS.moltenCore, room: 'ragnaros' };
 
 export const lookFor = (key) => TIMES[key] || ZONE_LOOKS[key] || TIMES.sunset;
 

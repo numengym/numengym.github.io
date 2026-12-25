@@ -6,8 +6,8 @@ import { GFX_DEFAULTS, QUALITY, TIMES } from './world/environment.js';
 import { gearLook } from './world/models.js';
 import { BRUTE_INFO, BruteEncounter, ENCOUNTERS, dressBoss } from './world/encounter.js';
 import { OnyxiaEncounter } from './world/onyxia.js';
-import { PACK_ENCOUNTERS } from './world/majordomo.js';
 import { BandalarEncounter } from './world/bandalar.js';
+import { HyjalEncounter } from './world/hyjal.js';
 import { SOUND_DEFAULTS, Sound } from './audio.js';
 import { ALERT_KINDS, RAID_PACK_DEFAULTS, RaidPack } from './raid-pack.js';
 import { HudFrames } from './hud-frames.js';
@@ -1499,7 +1499,7 @@ function newFight() {
   if (state.sheet.swap) buildActionBar(); // the swap button shows your swap set again
   state.arena.setRace(state.sheet.race, handsLook(gearLook(state.gear)));
   // A boss has an NPC tank unless the targets hit back at players (you tank, or a tank is in your group).
-  state.arena.setScene({ boss: enc.boss || false, targets: targets + adds, npcTank: !opts.tank || !!opts.botTank });
+  state.arena.setScene({ boss: enc.boss || false, targets: targets + adds, npcTank: !opts.tank || !!opts.botTank, def: enc });
   // A classic boss: the Brute's body in its own colour and size, its NPC tank at its new front.
   if (enc.look) {
     dressBoss(state.arena.dummies[0], enc.look);
@@ -1514,11 +1514,12 @@ function newFight() {
   state.arena.clearTraps();
   state.arena.reset();
   if (state.ghostView) state.ghostView.placed = false; // back beside you
-  // A Flamewaker pack (Majordomo, Sulfuron: world/majordomo.js) also moves and hurts the NPC tank and raiders.
-  const Pack = enc.boss === 'bandalar' ? BandalarEncounter : PACK_ENCOUNTERS[enc.boss]; // Bandalar's Treants come and go (world/bandalar.js)
+  // Hyjal Summit's bosses: their adds come and go, and they also hurt the NPC tank and raiders (world/bandalar.js,
+  // world/hyjal.js). onPhase: the boss became someone else, so the frames take the new name.
+  const Hyjal = { bandalar: BandalarEncounter, hyjal: HyjalEncounter }[enc.boss];
   state.encounter = enc.boss === 'onyxia' ? new OnyxiaEncounter(state.fight, state.arena, raidWarning)
-    : Pack ? new Pack(state.fight, state.arena, raidWarning, bossAlert, enc, {
-      bots: () => ({ tank: state.tankBot, raiders: state.raidBots || [] }), flash: (id, text) => state.raidFrames.flash(id, text, ''), onLand: botsReact })
+    : Hyjal ? new Hyjal(state.fight, state.arena, raidWarning, bossAlert, enc, {
+      bots: () => ({ tank: state.tankBot, raiders: state.raidBots || [] }), flash: (id, text) => state.raidFrames.flash(id, text, ''), onLand: botsReact, onPhase: () => renameTarget(0) })
     : enc.boss ? new BruteEncounter(state.fight, state.arena, raidWarning, bossAlert, enc) : null;
   if (state.encounter instanceof BruteEncounter) state.encounter.onLand = botsReact;
   state.arena.bossRooted = !!enc.rooted;
@@ -1720,8 +1721,10 @@ function bossAlert(a) {
   const m = enc.mechanics[a.key];
   const icon = (a.info || {}).icon;
   if (a.phase === 'hit') { rp.line(`${a.key}Hit`, `Hit by ${m.name}`, { icon, duration: 2.5 }); return true; }
-  const call = { patch: ['MOVE OUT', 'move'], stomp: ['RUN OUT', 'run out'], fear: ['FEAR', 'fear'], nova: ['RAID DAMAGE', 'A O E'], berserk: ['BERSERK', 'berserk'],
-    reflect: ['STOP CASTING', 'stop casting'], heal: ['INTERRUPT', 'interrupt'], teleport: ['GET OUT OF THE FIRE', 'get out'], // the last three: Majordomo's
+  // you: it is on you now; what to do about it, for what only some get (tip), is said then and not at the cast.
+  if (a.phase === 'you') { rp.warn(`${(a.info || m).name.toUpperCase()} <i class="y">»</i> ${m.tip ? m.tip.toUpperCase() : 'ON YOU'}`, { icon, voice: m.tip && m.call ? m.call[1] : 'on you' }); return true; }
+  const call = m.tip ? null : m.call || { patch: ['MOVE OUT', 'move'], stomp: ['RUN OUT', 'run out'], fear: ['FEAR', 'fear'], nova: ['RAID DAMAGE', 'A O E'], berserk: ['BERSERK', 'berserk'],
+    interrupt: ['INTERRUPT', 'interrupt'], // call: a Hyjal boss's own words
     summon: ['TREANTS', 'adds'], roots: ['ROOTED', 'rooted'], mark: ['MARKED, MOVE OUT', 'move out'] }[m.kind]; // Bandalar's
   if (call) rp.warn(`${m.name.toUpperCase()} <i class="y">»</i> ${call[0]}`, { icon, voice: call[1] });
   else rp.line(a.key, m.name, { icon, duration: a.cast });
@@ -1790,7 +1793,7 @@ function press(id, mods = {}) {
   if (state.fight && state.fight.dead) { showError('You are dead'); return; } // nothing, macros included
   if (!state.fight || state.fight.over) newFight();
   const m = id.startsWith('macro:') ? macroOf(id) : replacingMacro(id);
-  // Feared (Onyxia's Bellowing Roar, Magmadar's Panic): nothing but what breaks fear (a macro only if it casts one).
+  // Feared (Onyxia's Bellowing Roar, Kathris's Aura of Fear): nothing but what breaks fear (a macro only if it casts one).
   const feared = !!state.arena.fearUntil;
   if (feared && !(m ? FEAR_BREAK_NAMES.test(m.text) : FEAR_BREAKERS.has(id))) { showError('You are feared'); return; }
   if (m) {
@@ -2084,6 +2087,7 @@ function buildTargets() {
   const enc = ENCOUNTERS[state.settings.encounter] || ENCOUNTERS.dummies;
   const names = f.targets.map((t, i) => {
     const addName = Array.isArray(enc.addName) ? enc.addName[i - 1] : enc.addName; // one name for all, or each its own
+    if (i === 0 && enc.boss && state.encounter && state.encounter.titleOf) return state.encounter.titleOf(0);
     return enc.boss ? (i > 0 && addName ? addName : enc.name) : `Training Dummy${f.targets.length > 1 ? ' ' + (i + 1) : ''}`;
   });
   buildBossFrames(f, enc, names);
@@ -2109,6 +2113,18 @@ function buildTargets() {
   });
   // The raid marks, after the plates so they are drawn over all of them.
   f.targets.forEach(() => dummies.insertAdjacentHTML('beforeend', '<div class="np-mark" style="display:none"></div>'));
+}
+
+// Target i's name now, on its frames and plate (a boss of a phase with another name: world/hyjal.js titleOf).
+function renameTarget(i) {
+  const name = state.encounter && state.encounter.titleOf && state.encounter.titleOf(i);
+  if (!name) return;
+  const label = $('#targets').children[i] && $('#targets').children[i].querySelector('.name span');
+  if (label) label.lastChild.textContent = name;
+  const plate = document.querySelectorAll('#dummies .nameplate')[i];
+  if (plate) plate.querySelector('span').textContent = name;
+  const bf = $(`#boss-frames .bf[data-i="${i}"]`);
+  if (bf) { bf.title = `Target ${name}`; bf.querySelector('.bf-name').textContent = name; }
 }
 
 const macroOf = (id) => state.macros.find((m) => `macro:${m.id}` === id);
@@ -2643,8 +2659,6 @@ function updateRaidBots(f, dt) {
     botReach(b, m);
     if (b.swung > b.drawnSwings) { b.drawnSwings = b.swung; if (b.melee) m.userData.anim.mh = 1; }
     m.userData.anim.dead = b.dead;
-    // An encounter that places its raid itself (Majordomo's ramp: world/majordomo.js) walks them there.
-    if (state.encounter && state.encounter.raidPlace) { state.encounter.raidPlace(b, m, dt); continue; }
     // Feared: off away from the boss until it breaks, then back to their place; the melee keep to the boss as it walks.
     const feared = !b.dead && b.fearedUntil > b.f.t;
     const c = b.melee && boss ? boss.position : { x: 0, z: 0 };
@@ -2766,7 +2780,7 @@ function drawNpcSuggest(f) {
   box.classList.toggle('hidden', !show);
   if (!show || box.dataset.enc === s.encounter) return;
   box.dataset.enc = s.encounter;
-  const size = /Zul'Gurub|Ahn'Qiraj/.test(enc.raid || '') ? 10 : 20; // the 20-player raids suggest 10, the 40-player ones 20
+  const size = /Hyjal|Ahn'Qiraj/.test(enc.raid || '') ? 10 : 20; // the 20-player raids suggest 10, the 40-player ones 20
   box.innerHTML = `<p><b>${esc(enc.name)}</b> is a raid boss. Fight it with a raid? NPCs fill it out: a tank, healers and DPS of every class
     on their wowsims presets, with their buffs, threat and damage on the meters.</p>
     <div class="row-btns"><button type="button" class="primary" data-fill="${size}">Fill to ${size}</button>
@@ -4369,7 +4383,7 @@ function draw(f, now) {
     const markEl = fr.querySelector('.raid-mark');
     if (markEl.dataset.mark !== mark) { markEl.dataset.mark = mark; markEl.innerHTML = mark ? RAID_MARKS[mark] : ''; }
     const castBar = fr.querySelector('.cast');
-    // Each target's own cast where an encounter has several casters (a Flamewaker pack), else the boss's.
+    // Each target's own cast where an encounter has several casters (the Council of Thorns), else the boss's.
     const c = state.encounter && (state.encounter.castOf ? state.encounter.castOf(i) : state.encounter.casting);
     castBar.classList.toggle('hidden', !c);
     if (c) {
@@ -4402,7 +4416,7 @@ function draw(f, now) {
 }
 
 // The debuffs on target i the frames show: the raid's (from other players, without a timer), yours, and the
-// encounter's own auras on it (Majordomo's shields on his guards). own: yours only (the boss frames).
+// encounter's own auras on it (Anara's Astral Bulwark). own: yours only (the boss frames).
 function targetDebuffList(f, i, { own = false } = {}) {
   const t = f.targets[i];
   const debuffs = !own && (i === 0 || !state.encounter) ? f.c.raidDebuffs.map((d) => ({ ...d, left: Infinity, n: 0, tt: `debuff:raid:${d.key}` })) : [];
@@ -6110,7 +6124,7 @@ function drawJournal() {
   }
   if (!ENCOUNTERS[sel.value]) sel.value = 'dummies';
   const p = journalOf(sel.value);
-  const sub = [p.raid, p.health ? `${fmtNum(p.health)} health (classic)` : ''].filter(Boolean).join(' · ');
+  const sub = [p.raid, p.health ? `${fmtNum(p.health)} health (${p.raid === 'Hyjal Summit' ? 'from raid logs' : 'classic'})` : ''].filter(Boolean).join(' · ');
   $('#journal-page').innerHTML = `<h2>${esc(p.name)}</h2>${sub ? `<p class="j-sub">${esc(sub)}</p>` : ''}<p class="j-overview">${esc(p.overview)}</p>`
     + (p.abilities.length ? `<ul>${p.abilities.map((ab) => `<li><img src="${iconUrl(ab.icon)}" alt=""><div><b>${esc(ab.name)}</b><span class="j-when">${esc(ab.when)}</span><p>${esc(ab.text)}</p></div></li>`).join('')}</ul>` : '');
 }
@@ -6502,6 +6516,8 @@ function init() {
     store.set('radioDefault1', true);
     store.set('settings', saved);
   }
+  // A saved encounter the gym no longer has (Molten Core's and Zul'Gurub's bosses): the training dummies.
+  if (!ENCOUNTERS[saved.encounter]) saved.encounter = 'dummies';
   if (saved.sound.musicStyle === 'audius') saved.sound.musicStyle = 'radio'; // its own style for a day: it is the radio now
   const rpSaved = saved.raidPack || {};
   saved.raidPack = { ...RAID_PACK_DEFAULTS, ...rpSaved, show: { ...RAID_PACK_DEFAULTS.show, ...(rpSaved.show || {}) }, pos: rpSaved.pos || {} };

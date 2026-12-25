@@ -3,6 +3,7 @@
 // and can proc Enrage. The Brute's damage is a share of your maximum health before armor and stance modifiers; the
 // classic bosses' is their abilities' own numbers.
 import { ONYXIA_WHELPS } from './onyxia.js';
+import { HYJAL_BOSSES } from './hyjal-bosses.js';
 import { dressBoss } from './raid-bosses.js';
 
 // Each mechanic: its kind, first cast, repeat interval, cast time (telegraph), and what happens when it lands.
@@ -25,54 +26,6 @@ export const BRUTE_INFO = {
   nova: { name: 'Fire Nova', icon: 'spell_fire_sealoffire' },
   stomp: { name: 'War Stomp', icon: 'ability_warstomp' },
 };
-
-// ---- Molten Core's Flamewaker packs (world/majordomo.js runs them) ----
-// Each mechanic: who casts it (majordomo, or an add type), its first cast after the pull (an add's later by `stagger`
-// for each one of its kind before it), how often, the cast (the telegraph and the cast bar) and what it does.
-//   reflect / shield: Majordomo's shields on all his living guards for `duration`; teleport: a raider into the fire pit,
-//   which burns `burn` a second while they stand in it; stomp: everyone within `radius` yards of the caster's edge;
-//   bolt: one raider within `range` of it; heal: the most hurt add (below `below`) gets `share` of its health back.
-// The kinds also pick the raid pack's call (main.js bossAlert).
-export const MAJORDOMO_MECH = {
-  magicReflection: { kind: 'reflect', name: 'Magic Reflection', who: 'majordomo', first: 15, every: 60, cast: 1.5, duration: 10, chance: 0.5 },
-  damageShield: { kind: 'shield', name: 'Damage Shield', who: 'majordomo', first: 45, every: 60, cast: 1.5, duration: 10, amount: 100, school: 'arcane' },
-  teleport: { kind: 'teleport', name: 'Teleport', who: 'majordomo', first: 25, every: 25, cast: 1, burn: 500, school: 'fire' },
-  blastWave: { kind: 'stomp', name: 'Blast Wave', who: 'elite', first: 12, every: 20, stagger: 5, cast: 1, radius: 8, amount: 750, school: 'fire' },
-  fireBlast: { kind: 'bolt', name: 'Fire Blast', who: 'elite', first: 7, every: 10, stagger: 2.5, cast: 0, range: 20, amount: 841, school: 'fire' },
-  shadowShock: { kind: 'stomp', name: 'Shadow Shock', who: 'healer', first: 9, every: 14, stagger: 3.5, cast: 1, radius: 8, amount: 700, school: 'shadow' },
-  shadowBolt: { kind: 'bolt', name: 'Shadow Bolt', who: 'healer', first: 5, every: 9, stagger: 2.2, cast: 2, range: 40, amount: 900, school: 'shadow' },
-  darkMending: { kind: 'heal', name: 'Dark Mending', who: 'healer', first: 10, every: 12, stagger: 3, cast: 2.5, below: 0.85, share: 0.08 },
-};
-export const MAJORDOMO_INFO = {
-  magicReflection: { name: 'Magic Reflection', icon: 'spell_frost_frostward' },
-  damageShield: { name: 'Damage Shield', icon: 'spell_nature_lightningshield' },
-  teleport: { name: 'Teleport', icon: 'spell_arcane_blink' },
-  blastWave: { name: 'Blast Wave', icon: 'spell_holy_excorcism_02' },
-  fireBlast: { name: 'Fire Blast', icon: 'spell_fire_fireball' },
-  shadowShock: { name: 'Shadow Shock', icon: 'spell_shadow_shadowwordpain' },
-  shadowBolt: { name: 'Shadow Bolt', icon: 'spell_shadow_shadowbolt' },
-  darkMending: { name: 'Dark Mending', icon: 'spell_shadow_chilltouch' },
-};
-
-// Sulfuron's own blows (BruteEncounter's kinds) and his priests' spells.
-export const SULFURON_BOSS_MECH = {
-  handOfRagnaros: { kind: 'stomp', name: 'Hand of Ragnaros', first: 12, every: 20, cast: 1, radius: 10, amount: 900, school: 'fire', knockback: 10 },
-  flameSpear: { kind: 'patch', name: 'Flame Spear', first: 8, every: 12, cast: 1.5, radius: 4, duration: 2, tick: 1, amount: 700, school: 'fire' },
-};
-export const SULFURON_MECH = {
-  ...SULFURON_BOSS_MECH,
-  shadowWordPain: { kind: 'bolt', name: 'Shadow Word: Pain', who: 'priest', first: 6, every: 12, stagger: 3, cast: 1.5, range: 40, amount: 800, school: 'shadow' },
-  immolate: { kind: 'bolt', name: 'Immolate', who: 'priest', first: 9, every: 12, stagger: 3, cast: 2, range: 40, amount: 700, school: 'fire' },
-  darkMending: { kind: 'heal', name: 'Dark Mending', who: 'priest', first: 8, every: 10, stagger: 2.5, cast: 2.5, below: 0.85, share: 0.06, boss: true },
-};
-export const SULFURON_INFO = {
-  handOfRagnaros: { name: 'Hand of Ragnaros', icon: 'spell_fire_fist' },
-  flameSpear: { name: 'Flame Spear', icon: 'spell_fire_flamebolt' },
-  shadowWordPain: { name: 'Shadow Word: Pain', icon: 'spell_shadow_shadowwordpain' },
-  immolate: { name: 'Immolate', icon: 'spell_fire_immolation' },
-  darkMending: { name: 'Dark Mending', icon: 'spell_shadow_chilltouch' },
-};
-
 
 // ---- Hyjal Summit: Bandalar, Summit Guardian (world/bandalar.js runs him) ----
 // first / every: when each lands after the pull, and again. Measured from two 20-player kills on Warcraft Logs, 16 and
@@ -136,72 +89,8 @@ export const ENCOUNTERS = {
     adds: 7, addName: 'Treant', mechanics: BANDALAR_MECH, info: BANDALAR_INFO, journal: BANDALAR_JOURNAL,
     description: 'Bandalar, Summit Guardian: stay behind him (Wild Slash). Force of Nature wakes Treants around the Rootspire: cleave them on him. Entangling Roots come just before Heaven\'s Wrath: marked, get 10 yards away from everyone before it goes off.',
   },
-  // ---- Molten Core ----
-  lucifron: {
-    name: 'Lucifron', raid: 'Molten Core', area: 'moltenCore', boss: true, health: 363000, look: { skin: 0x5a1612, scale: 2.5, shape: 'lucifron' },
-    mechanics: {
-      shadowShock: { kind: 'nova', name: 'Shadow Shock', first: 5, every: 9, cast: 0.5, amount: 700, school: 'shadow' },
-      // Impending Doom: 2000 Shadow to everyone near him (the debuff's 10 sec run as its cast).
-      doom: { kind: 'stomp', name: 'Impending Doom', first: 12, every: 20, cast: 3, radius: 20, amount: 2000, school: 'shadow', knockback: 0 },
-    },
-    info: { shadowShock: { name: 'Shadow Shock', icon: 'spell_shadow_shadowbolt' }, doom: { name: 'Impending Doom', icon: 'spell_shadow_nightofthedead' } },
-    description: 'Lucifron: Shadow Shock hits the raid; get 20 yards away from him before Impending Doom lands.',
-  },
-  magmadar: {
-    name: 'Magmadar', raid: 'Molten Core', area: 'moltenCore', boss: true, health: 798000, look: { skin: 0xc8601c, scale: 3.4, shape: 'magmadar' },
-    mechanics: {
-      lavaBomb: { kind: 'patch', name: 'Lava Bomb', first: 6, every: 12, cast: 1.5, radius: 3, duration: 8, tick: 1, amount: 450, school: 'fire' },
-      // Panic: everyone within 40 yards flees in fear for 8 sec (a Fear Ward or a tremor would save you).
-      panic: { kind: 'fear', name: 'Panic', first: 15, every: 30, cast: 1.5, radius: 40, duration: 8 },
-    },
-    info: { lavaBomb: { name: 'Lava Bomb', icon: 'spell_fire_selfdestruct' }, panic: { name: 'Panic', icon: 'spell_shadow_deathscream' } },
-    description: 'Magmadar: move out of Lava Bombs; Panic fears everyone near him every 30 sec.',
-  },
-  ragnaros: {
-    name: 'Ragnaros', raid: 'Molten Core', area: 'ragnarosLake', boss: true, rooted: true, health: 1099000, look: { skin: 0xff6a1c, scale: 5.2, shape: 'ragnaros' }, // rooted: he never leaves his lava
-    mechanics: {
-      // Wrath of Ragnaros: fire and a throw back for everyone in melee.
-      wrath: { kind: 'stomp', name: 'Wrath of Ragnaros', first: 25, every: 25, cast: 1.5, radius: 12, amount: 2300, school: 'fire', knockback: 16 },
-      lavaSplash: { kind: 'patch', name: 'Lava Splash', first: 8, every: 14, cast: 1.5, radius: 3.5, duration: 6, tick: 1, amount: 550, school: 'fire' },
-      magmaBlast: { kind: 'nova', name: 'Magma Blast', first: 40, every: 40, cast: 2, amount: 1200, school: 'fire' },
-    },
-    info: { wrath: { name: 'Wrath of Ragnaros', icon: 'spell_fire_soulburn' }, lavaSplash: { name: 'Lava Splash', icon: 'spell_fire_volcano' }, magmaBlast: { name: 'Magma Blast', icon: 'spell_fire_fireball02' } },
-    description: 'Ragnaros: melee get thrown back by Wrath of Ragnaros every 25 sec; step out of Lava Splash.',
-  },
-  geddon: {
-    name: 'Baron Geddon', raid: 'Molten Core', area: 'moltenCore', boss: true, health: 700000, look: { skin: 0xff7a2a, scale: 3.0, shape: 'geddon' },
-    mechanics: {
-      inferno: { kind: 'stomp', name: 'Inferno', first: 14, every: 25, cast: 2, radius: 10, amount: 1600, school: 'fire', knockback: 0 },
-      livingBomb: { kind: 'patch', name: 'Living Bomb', first: 9, every: 15, cast: 3, radius: 6, duration: 1, tick: 1, amount: 1800, school: 'fire' },
-      igniteMana: { kind: 'nova', name: 'Ignite Mana', first: 20, every: 30, cast: 0.5, amount: 400, school: 'fire' },
-    },
-    info: { inferno: { name: 'Inferno', icon: 'spell_fire_incinerate' }, livingBomb: { name: 'Living Bomb', icon: 'inv_enchant_essenceastralsmall' }, igniteMana: { name: 'Ignite Mana', icon: 'spell_fire_incinerate' } },
-    description: 'Baron Geddon: run out of Inferno, and when Living Bomb is on you, get away from the raid before it goes off.',
-  },
-  golemagg: {
-    name: 'Golemagg the Incinerator', raid: 'Molten Core', area: 'moltenCore', boss: true, health: 900000, look: { skin: 0x5a3a2a, scale: 3.8, shape: 'golemagg' },
-    mechanics: {
-      pyroblast: { kind: 'nova', name: 'Pyroblast', first: 7, every: 9, cast: 0.5, amount: 700, school: 'fire' },
-      earthquake: { kind: 'stomp', name: 'Earthquake', first: 12, every: 16, cast: 1, radius: 9, amount: 900, knockback: 0 },
-      magmaSplash: { kind: 'cleave', name: 'Magma Splash', first: 5, every: 7, cast: 0.5, radius: 9, halfAngle: Math.PI / 3, amount: 1200, school: 'fire' },
-    },
-    info: { pyroblast: { name: 'Pyroblast', icon: 'spell_fire_fireball02' }, earthquake: { name: 'Earthquake', icon: 'spell_nature_earthquake' }, magmaSplash: { name: 'Magma Splash', icon: 'spell_fire_immolation' } },
-    description: 'Golemagg the Incinerator: Pyroblast lands on the raid again and again; stay out of his front (Magma Splash) and his Earthquakes near him.',
-  },
-  // Sulfuron Harbinger and his four Flamewaker Priests (targets of their own: world/majordomo.js).
-  sulfuron: {
-    name: 'Sulfuron Harbinger', raid: 'Molten Core', area: 'moltenCore', boss: 'sulfuron', health: 650000, look: { skin: 0x6a1a10, scale: 3.0, shape: 'flamewakerElite' },
-    adds: 4, addName: Array(4).fill('Flamewaker Priest'), mechanics: SULFURON_MECH, info: SULFURON_INFO,
-    description: 'Sulfuron Harbinger: kill his four Flamewaker Priests first (they heal him and each other: interrupt Dark Mending), get out of Hand of Ragnaros near him and out of Flame Spear.',
-  },
-  // Majordomo Executus on his terrace (world/majordomo.js, the room in world/raid-rooms.js): his eight Flamewakers are
-  // the fight (targets 1-8, Healers and Elites in turn as PACKS.majordomo has them); he cannot be harmed and submits
-  // when they are dead. health: the eight together (APPROX).
-  majordomo: {
-    name: 'Majordomo Executus', raid: 'Molten Core', lair: 'majordomosTerrace', boss: 'majordomo', health: 620000, look: { skin: 0x7a1c10, scale: 3.0, shape: 'majordomo' },
-    adds: 8, addName: Array.from({ length: 8 }, (_, k) => (k % 2 ? 'Flamewaker Elite' : 'Flamewaker Healer')), mechanics: MAJORDOMO_MECH, info: MAJORDOMO_INFO,
-    description: 'Majordomo Executus: zone in at the foot of his ramp and go up. Kill his eight Flamewakers, Healers first (interrupt Dark Mending); stop casting at them under Magic Reflection, mind Damage Shield in melee, step away from Blast Wave and Shadow Shock, and run out of the fire pit when he teleports you. He submits when they are dead.',
-  },
+  // The raid's other twelve (world/hyjal-bosses.js, run by world/hyjal.js).
+  ...HYJAL_BOSSES,
   // ---- Blackwing Lair ----
   broodlord: {
     name: 'Broodlord Lashlayer', raid: 'Blackwing Lair', area: 'blackwingLair', boss: true, health: 1070000, look: { skin: 0x3a4aa0, scale: 2.8, shape: 'broodlord' },
@@ -282,67 +171,6 @@ export const ENCOUNTERS = {
     info: { poisonAura: { name: 'Poison Aura', icon: 'spell_nature_corrosivebreath' }, inevitableDoom: { name: 'Inevitable Doom', icon: 'spell_shadow_nightofthedead' }, enrage: { name: 'Berserk', icon: 'racial_troll_berserk' } },
     description: 'Loatheb: Poison Aura never stops; Inevitable Doom hits everyone every 30 seconds. Healing is scarce in the real fight (Corrupted Mind); here it is a damage race.',
   },
-  // ---- Zul'Gurub (20 players; health APPROX like the others) ----
-  venoxis: {
-    name: 'High Priest Venoxis', raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 210000, look: { skin: 0x4a7a5a, scale: 3.2, shape: 'venoxis' },
-    mechanics: {
-      holyNova: { kind: 'nova', name: 'Holy Nova', first: 8, every: 14, cast: 1.5, amount: 650, school: 'holy' },
-      poisonCloud: { kind: 'patch', name: 'Poison Cloud', first: 11, every: 16, cast: 1.5, radius: 4, duration: 10, tick: 1, amount: 320, school: 'nature' },
-    },
-    info: { holyNova: { name: 'Holy Nova', icon: 'spell_holy_holynova' }, poisonCloud: { name: 'Poison Cloud', icon: 'spell_nature_acid_01' } },
-    description: 'High Priest Venoxis: Holy Nova hits the whole raid; step out of the Poison Clouds he leaves under you.',
-  },
-  jeklik: {
-    name: 'High Priestess Jeklik', raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 240000, look: { skin: 0x5a6a7a, scale: 3.0, shape: 'jeklik' },
-    mechanics: {
-      sonicBurst: { kind: 'stomp', name: 'Sonic Burst', first: 8, every: 20, cast: 2, radius: 12, amount: 900, school: 'nature', knockback: 0 },
-      screech: { kind: 'fear', name: 'Terrifying Screech', first: 16, every: 30, cast: 1.5, radius: 25, duration: 4 },
-      fireBomb: { kind: 'patch', name: 'Bat Rider Bomb', first: 12, every: 14, cast: 1.5, radius: 4, duration: 8, tick: 1, amount: 450, school: 'fire' },
-    },
-    info: { sonicBurst: { name: 'Sonic Burst', icon: 'spell_holy_silence' }, screech: { name: 'Terrifying Screech', icon: 'spell_shadow_psychicscream' }, fireBomb: { name: 'Bat Rider Bomb', icon: 'spell_fire_selfdestruct' } },
-    description: 'High Priestess Jeklik: get out of Sonic Burst\'s reach, live through Terrifying Screech, and out of the bat riders\' fire.',
-  },
-  marli: {
-    name: "High Priestess Mar'li", raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 260000, look: { skin: 0x4a6a8a, scale: 3.0, shape: 'marli' },
-    mechanics: {
-      poisonVolley: { kind: 'nova', name: 'Poison Bolt Volley', first: 6, every: 12, cast: 1, amount: 550, school: 'nature' },
-      webs: { kind: 'stomp', name: 'Enveloping Webs', first: 15, every: 25, cast: 2, radius: 10, amount: 300, school: 'nature', knockback: 0 },
-    },
-    info: { poisonVolley: { name: 'Poison Bolt Volley', icon: 'spell_nature_corrosivebreath' }, webs: { name: 'Enveloping Webs', icon: 'spell_nature_web' } },
-    description: "High Priestess Mar'li: Poison Bolt Volley hits the raid over and over; get away from her before Enveloping Webs land.",
-  },
-  thekal: {
-    name: 'High Priest Thekal', raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 260000, look: { skin: 0xc87a3a, scale: 3.1, shape: 'thekal' },
-    mechanics: {
-      mortalCleave: { kind: 'cleave', name: 'Mortal Cleave', first: 6, every: 9, cast: 1, radius: 9, halfAngle: Math.PI / 3, amount: 1800 },
-      forcePunch: { kind: 'stomp', name: 'Force Punch', first: 14, every: 22, cast: 1.5, radius: 8, amount: 1000, knockback: 14 },
-    },
-    info: { mortalCleave: { name: 'Mortal Cleave', icon: 'ability_warrior_savageblow' }, forcePunch: { name: 'Force Punch', icon: 'ability_gouge' } },
-    description: 'High Priest Thekal: stay out of his front (Mortal Cleave); Force Punch throws everyone near him back.',
-  },
-  mandokir: {
-    name: 'Bloodlord Mandokir', raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 300000, look: { skin: 0x3a6a8a, scale: 3.6, shape: 'mandokir' },
-    mechanics: {
-      cleave: { kind: 'cleave', name: 'Cleave', first: 5, every: 8, cast: 1, radius: 9, halfAngle: Math.PI / 3, amount: 1600 },
-      whirlwind: { kind: 'stomp', name: 'Whirlwind', first: 12, every: 20, cast: 2, radius: 9, amount: 1400, knockback: 0 },
-    },
-    info: { cleave: { name: 'Cleave', icon: 'ability_warrior_cleave' }, whirlwind: { name: 'Whirlwind', icon: 'ability_whirlwind' } },
-    description: 'Bloodlord Mandokir: never in front of him (Cleave), and out of reach when he starts to Whirlwind.',
-  },
-  hakkar: {
-    name: 'Hakkar the Soulflayer', raid: "Zul'Gurub", area: 'zulGurub', boss: true, health: 550000, look: { skin: 0x9a1e1e, scale: 4.4, shape: 'hakkar' },
-    mechanics: {
-      corruptedBlood: { kind: 'nova', name: 'Corrupted Blood', first: 10, every: 10, cast: 0.5, amount: 350, school: 'shadow' },
-      causeInsanity: { kind: 'fear', name: 'Cause Insanity', first: 30, every: 35, cast: 1.5, radius: 30, duration: 6 },
-      bloodSiphon: { kind: 'nova', name: 'Blood Siphon', first: 90, every: 90, cast: 5, amount: 2400, school: 'shadow' },
-      enrage: { kind: 'berserk', name: 'Enrage', first: 600, every: 2, cast: 0, amount: 6000 },
-    },
-    info: {
-      corruptedBlood: { name: 'Corrupted Blood', icon: 'spell_shadow_shadowwordpain' }, causeInsanity: { name: 'Cause Insanity', icon: 'spell_shadow_shadowworddominate' },
-      bloodSiphon: { name: 'Blood Siphon', icon: 'spell_shadow_lifedrain02' }, enrage: { name: 'Enrage', icon: 'racial_troll_berserk' },
-    },
-    description: 'Hakkar the Soulflayer: Corrupted Blood ticks on the raid, Cause Insanity takes someone for a while, and every 90 seconds Blood Siphon drains everyone: be healed up for it. He enrages at 10 minutes.',
-  },
   // ---- Ruins of Ahn'Qiraj (20 players; health APPROX) ----
   kurinnaxx: {
     name: 'Kurinnaxx', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 300000, look: { skin: 0x9a7a4a, scale: 3.4, shape: 'kurinnaxx' },
@@ -404,7 +232,7 @@ export const ENCOUNTERS = {
 const HEALING_PER_SECOND = 0.03; // your healers, as a share of maximum health
 
 // A classic boss's body: the Brute's, in its own skin colour, size and pieces (world/raid-bosses.js, where it lives so
-// the Flamewakers' module can dress its adds too). area: the raid it is fought in (world/environment.js ZONE_LOOKS).
+// Bandalar's module can dress its Treants too). area: the raid it is fought in (world/environment.js ZONE_LOOKS).
 export { dressBoss };
 
 export class BruteEncounter {
@@ -430,7 +258,17 @@ export class BruteEncounter {
     const f = this.f;
     if (!f.started || f.over) return;
     const t = f.t;
+    this.upkeep(t);
+    for (const [key, m] of Object.entries(this.mech)) {
+      if (t >= this.next[key] - m.cast && !this.pending(key)) this.begin(key, m);
+    }
+    this.resolve(t);
+    this.burn(t);
+  }
 
+  // What goes on whatever the boss does: your healers, and his blows at the NPC tank.
+  upkeep(t) {
+    const f = this.f;
     // Healers keep you up.
     while (this.lastHeal + 1 <= t) {
       this.lastHeal += 1;
@@ -441,12 +279,6 @@ export class BruteEncounter {
       this.lastTankSwing = t;
       if (!this.casting) this.a.bossSwing(false);
     }
-
-    for (const [key, m] of Object.entries(this.mech)) {
-      if (t >= this.next[key] - m.cast && !this.pending(key)) this.begin(key, m);
-    }
-    this.resolve(t);
-    this.burn(t);
   }
 
   pending(key) { return this.casting && this.casting.key === key; }
@@ -521,7 +353,7 @@ export class BruteEncounter {
         this.notify(c.key, 'hit', `You were hit by ${m.name} - stand behind the boss!`);
       }
     } else if (m.kind === 'patch') {
-      this.patches.push({ x: c.x, z: c.z, radius: m.radius, m, end: t + m.duration, nextTick: t, effect: this.a.groundCircle(c.x, c.z, m.radius, m.duration, 'fire') });
+      this.patches.push({ x: c.x, z: c.z, radius: m.radius, m, end: t + m.duration, nextTick: t, effect: this.a.groundCircle(c.x, c.z, m.radius, m.duration, 'fire', m.color) });
     } else if (m.kind === 'nova' || m.kind === 'berserk') {
       this.a.ring(30, 0.8, school === 'shadow' ? 0x8a4cff : 0xff5a1a);
       this.a.shake(0.12);
@@ -551,9 +383,11 @@ export class BruteEncounter {
     for (const patch of this.patches) {
       if (t < patch.nextTick) continue;
       patch.nextTick = t + patch.m.tick;
+      if (patch.m.amount === 0) continue; // it does something else than burn (a whirlwind)
       if (Math.hypot(p.x - patch.x, p.z - patch.z) <= patch.radius) {
         this.f.takeDamage(this.dmg(patch.m), { school: patch.m.school || 'fire', name: patch.m.name });
       }
+      if (patch.m.then) patch.m = { ...patch.m, amount: patch.m.then, then: 0 }; // then: what lands hits harder than the pool it leaves
     }
   }
 }

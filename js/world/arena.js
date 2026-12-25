@@ -20,8 +20,8 @@ import { animateCompanion, disposeCompanion, makeCompanion, TOTEM_RACES } from '
 import { buildDruidForm, veilModel } from './druid-forms.js';
 import { holdWeapons } from './character-body.js';
 import { animateDragon, makeDragon } from './dragon.js';
-import { PACKS, makePackAdds } from './majordomo.js';
 import { makeTreants } from './bandalar.js';
+import { animateBody, makeHyjalScene } from './hyjal.js';
 
 // Where a new totem stands, from the player: [side, forward] in yards, out to the sides so the camera keeps a clear view.
 const TOTEM_SPOTS = { earth: [-1.6, 0.6], fire: [1.6, 0.6], water: [-1.9, -0.4], air: [1.9, -0.4] };
@@ -308,15 +308,18 @@ export class Arena {
   }
 
   // Dummies in a row, or one boss, held by an NPC tank standing in front of it unless a player tanks (npcTank false).
-  setScene({ boss = false, targets = 1, npcTank = true }) {
-    this.lastScene = { boss, targets, npcTank };
+  // def: the encounter, for a boss whose bodies are its own (the Hyjal Summit ones).
+  setScene({ boss = false, targets = 1, npcTank = true, def = null }) {
+    this.lastScene = { boss, targets, npcTank, def };
     for (const o of [...this.dummies, ...this.extras]) this.scene.remove(o);
     this.clearEffects();
     this.extras = [];
+    this.props = {}; // models that are part of the scene but no target (world/hyjal.js moves them)
     this.boss = boss;
     if (boss) {
       // Onyxia and her whelps (targets past the first, hidden until they come); any other boss is the Brute.
-      const b = boss === 'onyxia' ? makeDragon({ scale: 1.2 }) : this.makeBoss();
+      const hyjal = boss === 'hyjal' ? makeHyjalScene(def, () => this.makeBoss()) : null;
+      const b = hyjal ? hyjal.boss : boss === 'onyxia' ? makeDragon({ scale: 1.2 }) : this.makeBoss();
       this.dummies = [b];
       if (boss === 'onyxia') {
         for (let i = 1; i < targets; i++) {
@@ -326,8 +329,12 @@ export class Arena {
           this.dummies.push(w);
         }
       }
-      // A Flamewaker pack (Majordomo's guards, Sulfuron's priests: world/majordomo.js): there from the start, on their spots.
-      if (PACKS[boss]) this.dummies.push(...makePackAdds(boss, () => this.makeBoss()).slice(0, targets - 1));
+      // The other Hyjal Summit bosses: whoever fights beside them, and their adds, out of reach until they come.
+      if (hyjal) {
+        this.dummies.push(...hyjal.others.slice(0, targets - 1));
+        this.props = hyjal.props;
+        this.extras.push(...Object.values(hyjal.props));
+      }
       // Bandalar's Treants (world/bandalar.js): asleep, out of reach, until he calls them.
       if (boss === 'bandalar') this.dummies.push(...makeTreants(targets - 1, () => this.makeBoss()));
       this.tank = null;
@@ -351,8 +358,6 @@ export class Arena {
       this.extras.push(addTargetMarks(d, d.userData.radius));
     }
     this.bossScripted = false;
-    this.tankWalk = false;
-    this.tankIdle = false;
     this.groundDummies();
     for (const d of this.dummies) this.followMarks(d); // their ground marks at their feet (a raised floor too)
     for (const o of this.extras) if (!o.parent) this.scene.add(o);
@@ -363,14 +368,11 @@ export class Arena {
   reset() {
     this.reviveTargets();
     const lair = this.boss === 'onyxia' && this.env.layout;
-    // A room you walk into (Majordomo's terrace): where you zone in, at the foot of the ramp, facing up it.
-    const zoneIn = this.boss && this.env.layout && this.env.layout.zoneIn;
     // In a lair: at the boss's side, or in front of it when you tank it (no NPC tank).
     const spot = lair && (this.tank ? lair.start : { x: 0, z: this.dummies[0].userData.radius + 1.5 });
-    if (zoneIn) this.player.position.set(zoneIn.x, this.groundY(zoneIn.x, zoneIn.z), zoneIn.z);
-    else if (lair) this.player.position.set(spot.x, 0, spot.z);
+    if (lair) this.player.position.set(spot.x, 0, spot.z);
     else this.player.position.set(START.x, 0, this.boss ? -START.z : START.z);
-    this.yaw = zoneIn ? zoneIn.yaw : lair ? Math.atan2(-spot.x, -spot.z) : this.boss ? 0 : Math.PI;
+    this.yaw = lair ? Math.atan2(-spot.x, -spot.z) : this.boss ? 0 : Math.PI;
     this.jumpY = 0;
     this.fearUntil = 0;
     this.rootUntil = 0;
@@ -684,20 +686,21 @@ export class Arena {
     });
   }
 
-  // A circle on the ground: a warning (fills up) or a burning patch (flickers, embers and smoke).
-  groundCircle(x, z, radius, seconds, kind) {
+  // A circle on the ground: a warning (fills up) or a burning patch (flickers, embers and smoke). color: a patch of
+  // something else than fire (poison, shadow, starlight): it flickers in that colour, with no embers.
+  groundCircle(x, z, radius, seconds, kind, color = null) {
     const fire = kind === 'fire';
     const g = new THREE.Group();
     const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, 48),
-      new THREE.MeshBasicMaterial({ color: fire ? 0xff3b10 : 0xffa020, transparent: true, opacity: fire ? 0.5 : 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+      new THREE.MeshBasicMaterial({ color: fire ? color ?? 0xff3b10 : 0xffa020, transparent: true, opacity: fire ? 0.5 : 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
     disc.rotation.x = -Math.PI / 2;
     const rim = new THREE.Mesh(new THREE.RingGeometry(radius - 0.18, radius, 48),
-      new THREE.MeshBasicMaterial({ color: fire ? 0xffc040 : 0xffd080, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+      new THREE.MeshBasicMaterial({ color: fire ? color ?? 0xffc040 : 0xffd080, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
     rim.rotation.x = -Math.PI / 2;
     g.add(disc, rim);
     g.position.set(x, this.groundY(x, z) + 0.06, z);
     if (fire) {
-      const light = new THREE.PointLight(0xff6020, 5, radius * 3, 2);
+      const light = new THREE.PointLight(color ?? 0xff6020, 5, radius * 3, 2);
       light.position.y = 0.8;
       g.add(light);
     }
@@ -709,7 +712,7 @@ export class Arena {
         disc.scale.setScalar(0.25 + 0.75 * Math.min(1, (this.time - e.start) / seconds));
         rim.material.opacity = 0.5 + Math.sin(this.time * 16) * 0.3;
       }
-    }, fire ? { x, z, r: radius } : null);
+    }, fire && color == null ? { x, z, r: radius } : null);
   }
 
   // A band on the ground from (x, z) along angle (radians from +Z), length by width, that fills up while the boss
@@ -1268,7 +1271,7 @@ export class Arena {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       b.rotation.y += Math.sign(diff) * Math.min(Math.abs(diff), BOSS_TURN * dt);
       const reach = b.userData.radius + 1.5;
-      if (dist > reach && !this.bossRooted) { // a rooted boss (Ragnaros) only turns
+      if (dist > reach && !this.bossRooted) { // a rooted boss (Nythus) only turns
         b.position.addScaledVector(to.normalize(), Math.min(BOSS_SPEED * dt, dist - reach));
         walked = true;
       }
@@ -1291,16 +1294,21 @@ export class Arena {
     if (!boss) return;
     for (const d of this.dummies) if (d.userData.dragon && d.visible !== false) animateDragon(d, { dt });
     // Once the fight is over (or it is dead) the boss stands down.
-    if (!boss.userData.dragon) animateCharacter(boss, { dt, speed: bossMoving ? 1 : 0, air: false, combat: this.combat && boss.userData.diedAt == null });
-    // A Flamewaker pack's adds breathe, cast, swing and fall as the boss does.
-    for (const d of this.dummies) if (d !== boss && d.userData.flamewaker && d.visible !== false) animateCharacter(d, { dt, speed: 0, air: false, combat: true });
+    if (boss.userData.hyjalBody) animateBody(boss, { dt, speed: bossMoving ? 1 : 0, combat: this.combat && boss.userData.diedAt == null });
+    else if (!boss.userData.dragon) animateCharacter(boss, { dt, speed: bossMoving ? 1 : 0, air: false, combat: this.combat && boss.userData.diedAt == null });
+    // His adds breathe, walk, cast, swing and fall as the boss does (walks: their encounter moved them this frame), and
+    // the scene's other models breathe.
+    for (const d of this.dummies) {
+      if (d === boss || d.visible === false) continue;
+      if (d.userData.hyjalBody) animateBody(d, { dt, speed: d.userData.walks ? 1 : 0, combat: this.combat });
+      else if (d.userData.treant) animateCharacter(d, { dt, speed: d.userData.walks ? 1 : 0, air: false, combat: true });
+    }
+    for (const p of Object.values(this.props || {})) if (p.visible) animateBody(p, { dt, speed: p.position.y > 3 ? 1 : 0, combat: false });
     if (this.tank) {
-      // tankWalk: an encounter walks the NPC tank to its place (Majordomo's ramp); tankIdle: it waits there for the
-      // pull. Either way it does not swing.
-      const away = this.tankWalk || this.tankIdle || !this.combat; // nothing to swing at once the fight is over
+      const away = !this.combat; // nothing to swing at once the fight is over
       this.tankSwing = (this.tankSwing || 0) - dt;
       if (this.tankSwing <= 0 && !away) { this.tank.userData.anim.mh = 1; this.tankSwing = 1.8; }
-      animateCharacter(this.tank, { dt, speed: this.tankWalk ? 1 : 0, air: false, combat: !away });
+      animateCharacter(this.tank, { dt, speed: 0, air: false, combat: !away });
     }
   }
 
