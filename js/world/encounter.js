@@ -1,7 +1,7 @@
 // Boss encounters. As a DPS an NPC tank holds the boss, so it faces away from you and its melee goes to the
 // tank; when a player tanks there is no NPC tank and the boss turns to and follows whoever has aggro. The mechanics hit whoever stands in the wrong place, and every hit you take gives rage
 // and can proc Enrage. The Brute's damage is a share of your maximum health before armor and stance modifiers; the
-// classic bosses' is their abilities' own numbers.
+// raid bosses' is their abilities' own numbers.
 import { ONYXIA_WHELPS } from './onyxia.js';
 import { HYJAL_BOSSES } from './hyjal-bosses.js';
 import { dressBoss } from './raid-bosses.js';
@@ -10,8 +10,8 @@ import { dressBoss } from './raid-bosses.js';
 //   cleave: a cone in front of the boss; patch: fire on the ground where you stand, burning while you stay; nova: the
 //   whole raid; stomp: everyone near the boss, thrown back; fear: everyone near the boss runs in fear (no casting or
 //   attacking); berserk: the boss's enrage timer, a blow every few seconds that ends the raid.
-//   damage: a share of your maximum health (the Brute); amount: the ability's damage (the classic bosses).
-//   quiet: a steady pulse (Loatheb's Poison Aura) that is not announced each time.
+//   damage: a share of your maximum health (the Brute); amount: the ability's damage (the raid bosses).
+//   quiet: a steady pulse (Nythus's Dreamfall) that is not announced each time.
 const BRUTE = {
   cleave: { kind: 'cleave', name: 'Cleave', first: 6, every: 8, cast: 1.5, radius: 9, halfAngle: Math.PI / 3, damage: 0.9 },
   patch: { kind: 'patch', name: 'Flame Patch', first: 9, every: 15, cast: 1.5, radius: 3, duration: 10, tick: 1, damage: 0.1 },
@@ -91,147 +91,11 @@ export const ENCOUNTERS = {
   },
   // The raid's other twelve (world/hyjal-bosses.js, run by world/hyjal.js).
   ...HYJAL_BOSSES,
-  // ---- Blackwing Lair ----
-  broodlord: {
-    name: 'Broodlord Lashlayer', raid: 'Blackwing Lair', area: 'blackwingLair', boss: true, health: 1070000, look: { skin: 0x3a4aa0, scale: 2.8, shape: 'broodlord' },
-    mechanics: {
-      blastWave: { kind: 'stomp', name: 'Blast Wave', first: 10, every: 20, cast: 1, radius: 10, amount: 1300, school: 'fire', knockback: 6 },
-      cleave: { kind: 'cleave', name: 'Cleave', first: 6, every: 9, cast: 1, radius: 9, halfAngle: Math.PI / 3, amount: 1800 },
-    },
-    info: { blastWave: { name: 'Blast Wave', icon: 'spell_holy_excorcism_02' }, cleave: { name: 'Cleave', icon: 'ability_warrior_cleave' } },
-    description: 'Broodlord Lashlayer: stay out of his front (Cleave); Blast Wave hits everyone near him every 20 sec.',
-  },
-  vaelastrasz: {
-    name: 'Vaelastrasz the Corrupt', raid: 'Blackwing Lair', area: 'blackwingLair', boss: true, health: 1000000, look: { skin: 0x9a2a1a, scale: 3.4, shape: 'vaelastrasz' },
-    mechanics: {
-      flameBreath: { kind: 'cleave', name: 'Flame Breath', first: 6, every: 11, cast: 1.5, radius: 14, halfAngle: Math.PI / 4, amount: 2200, school: 'fire' },
-      fireNova: { kind: 'nova', name: 'Fire Nova', first: 4, every: 6, cast: 0.5, amount: 300, school: 'fire', quiet: true },
-      burningAdrenaline: { kind: 'patch', name: 'Burning Adrenaline', first: 15, every: 15, cast: 1, radius: 5, duration: 3, tick: 1, amount: 900, school: 'fire' },
-    },
-    info: { flameBreath: { name: 'Flame Breath', icon: 'spell_fire_fire' }, fireNova: { name: 'Fire Nova', icon: 'spell_fire_sealoffire' }, burningAdrenaline: { name: 'Burning Adrenaline', icon: 'inv_gauntlets_03' } },
-    description: 'Vaelastrasz the Corrupt: a race, Fire Nova never stops; never in front of him (Flame Breath), and away from the raid with Burning Adrenaline.',
-  },
-  chromaggus: {
-    name: 'Chromaggus', raid: 'Blackwing Lair', area: 'blackwingLair', boss: true, health: 1500000, look: { skin: 0x8a5a2a, scale: 3.6, shape: 'chromaggus' },
-    mechanics: {
-      incinerate: { kind: 'nova', name: 'Incinerate', first: 30, every: 60, cast: 2, amount: 1500, school: 'fire' },
-      corrosiveAcid: { kind: 'nova', name: 'Corrosive Acid', first: 60, every: 60, cast: 2, amount: 1200, school: 'nature' },
-      frenzy: { kind: 'cleave', name: 'Frenzied Bite', first: 6, every: 8, cast: 0.5, radius: 9, halfAngle: Math.PI / 3, amount: 1400 },
-    },
-    info: { incinerate: { name: 'Incinerate', icon: 'spell_fire_flameshock' }, corrosiveAcid: { name: 'Corrosive Acid', icon: 'spell_nature_acid_01' }, frenzy: { name: 'Frenzied Bite', icon: 'ability_druid_ferociousbite' } },
-    description: 'Chromaggus: his breaths (Incinerate, Corrosive Acid) hit the whole raid every 30 seconds in turn; keep out of his front.',
-  },
-  nefarian: {
-    name: 'Nefarian', raid: 'Blackwing Lair', area: 'blackwingLair', boss: true, health: 2000000, look: { skin: 0x1a1418, scale: 3.8, shape: 'nefarian' },
-    mechanics: {
-      shadowFlame: { kind: 'cleave', name: 'Shadow Flame', first: 10, every: 14, cast: 2, radius: 15, halfAngle: Math.PI / 4, amount: 2600, school: 'shadow' },
-      bellowingRoar: { kind: 'fear', name: 'Bellowing Roar', first: 18, every: 30, cast: 1.5, radius: 40, duration: 3 },
-      veilOfShadow: { kind: 'nova', name: 'Veil of Shadow', first: 14, every: 16, cast: 0.5, amount: 500, school: 'shadow' },
-    },
-    info: { shadowFlame: { name: 'Shadow Flame', icon: 'spell_fire_incinerate' }, bellowingRoar: { name: 'Bellowing Roar', icon: 'spell_shadow_psychicscream' }, veilOfShadow: { name: 'Veil of Shadow', icon: 'spell_shadow_gathershadows' } },
-    description: 'Nefarian: never in front of him (Shadow Flame); Bellowing Roar fears everyone; Veil of Shadow hits the raid.',
-  },
-  // ---- Naxxramas ----
-  patchwerk: {
-    name: 'Patchwerk', raid: 'Naxxramas', area: 'naxxramas', boss: true, health: 4264000, look: { skin: 0x8c9a72, scale: 4.2, width: 1.3, shape: 'patchwerk' },
-    mechanics: {
-      // A tank-and-spank: Hateful Strike is the tanks' worry; at 7 min he goes berserk and the raid dies.
-      berserk: { kind: 'berserk', name: 'Berserk', first: 420, every: 2, cast: 0, amount: 6000 },
-    },
-    info: { berserk: { name: 'Berserk', icon: 'racial_troll_berserk' } },
-    description: 'Patchwerk: a pure damage race. Kill him before he goes berserk at 7 minutes.',
-  },
-  grobbulus: {
-    name: 'Grobbulus', raid: 'Naxxramas', area: 'naxxramas', boss: true, health: 1800000, look: { skin: 0x5a8a4a, scale: 3.8, width: 1.25, shape: 'grobbulus' },
-    mechanics: {
-      slimeSpray: { kind: 'cleave', name: 'Slime Spray', first: 8, every: 15, cast: 1, radius: 12, halfAngle: Math.PI / 3, amount: 1500, school: 'nature' },
-      poisonCloud: { kind: 'patch', name: 'Poison Cloud', first: 12, every: 15, cast: 1.5, radius: 5, duration: 15, tick: 1, amount: 450, school: 'nature' },
-      injection: { kind: 'nova', name: 'Mutating Injection', first: 18, every: 20, cast: 1, amount: 600, school: 'nature' },
-    },
-    info: { slimeSpray: { name: 'Slime Spray', icon: 'inv_misc_slime_01' }, poisonCloud: { name: 'Poison Cloud', icon: 'spell_nature_abolishmagic' }, injection: { name: 'Mutating Injection', icon: 'spell_shadow_callofbone' } },
-    description: 'Grobbulus: out of his front (Slime Spray) and out of the Poison Clouds he leaves behind him.',
-  },
-  gluth: {
-    name: 'Gluth', raid: 'Naxxramas', area: 'naxxramas', boss: true, health: 1700000, look: { skin: 0x6a7a5a, scale: 3.6, shape: 'gluth' },
-    mechanics: {
-      roar: { kind: 'fear', name: 'Terrifying Roar', first: 12, every: 20, cast: 1, radius: 20, duration: 3 },
-      decimate: { kind: 'nova', name: 'Decimate', first: 105, every: 105, cast: 3, amount: 2600 },
-      enrage: { kind: 'berserk', name: 'Berserk', first: 480, every: 2, cast: 0, amount: 6000 },
-    },
-    info: { roar: { name: 'Terrifying Roar', icon: 'ability_devour' }, decimate: { name: 'Decimate', icon: 'inv_shield_01' }, enrage: { name: 'Berserk', icon: 'racial_troll_berserk' } },
-    description: 'Gluth: Terrifying Roar fears those near him; every 105 seconds Decimate tears into the whole raid: be healed up for it. Berserk at 8 minutes.',
-  },
-  loatheb: {
-    name: 'Loatheb', raid: 'Naxxramas', area: 'naxxramas', boss: true, health: 2500000, look: { skin: 0x6a7a4a, scale: 3.6, shape: 'loatheb' },
-    mechanics: {
-      poisonAura: { kind: 'nova', name: 'Poison Aura', first: 3, every: 3, cast: 0, amount: 120, school: 'nature', quiet: true },
-      inevitableDoom: { kind: 'nova', name: 'Inevitable Doom', first: 30, every: 30, cast: 1, amount: 1600, school: 'shadow' },
-      enrage: { kind: 'berserk', name: 'Berserk', first: 600, every: 2, cast: 0, amount: 6000 },
-    },
-    info: { poisonAura: { name: 'Poison Aura', icon: 'spell_nature_corrosivebreath' }, inevitableDoom: { name: 'Inevitable Doom', icon: 'spell_shadow_nightofthedead' }, enrage: { name: 'Berserk', icon: 'racial_troll_berserk' } },
-    description: 'Loatheb: Poison Aura never stops; Inevitable Doom hits everyone every 30 seconds. Healing is scarce in the real fight (Corrupted Mind); here it is a damage race.',
-  },
-  // ---- Ruins of Ahn'Qiraj (20 players; health APPROX) ----
-  kurinnaxx: {
-    name: 'Kurinnaxx', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 300000, look: { skin: 0x9a7a4a, scale: 3.4, shape: 'kurinnaxx' },
-    mechanics: {
-      wideSlash: { kind: 'cleave', name: 'Wide Slash', first: 6, every: 10, cast: 1, radius: 9, halfAngle: Math.PI / 3, amount: 1500 },
-      sandTrap: { kind: 'patch', name: 'Sand Trap', first: 10, every: 15, cast: 1.5, radius: 4, duration: 8, tick: 1, amount: 400, school: 'nature' },
-    },
-    info: { wideSlash: { name: 'Wide Slash', icon: 'ability_warrior_cleave' }, sandTrap: { name: 'Sand Trap', icon: 'ability_hunter_snaketrap' } },
-    description: 'Kurinnaxx: stay out of his front (Wide Slash) and out of the Sand Traps that open under you.',
-  },
-  rajaxx: {
-    name: 'General Rajaxx', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 350000, look: { skin: 0x7a5a3a, scale: 3.2, shape: 'rajaxx' },
-    mechanics: {
-      thundercrash: { kind: 'nova', name: 'Thundercrash', first: 12, every: 20, cast: 1.5, amount: 1100 },
-      thunderclap: { kind: 'stomp', name: 'Thunderclap', first: 7, every: 14, cast: 1, radius: 10, amount: 700, knockback: 0 },
-    },
-    info: { thundercrash: { name: 'Thundercrash', icon: 'spell_nature_thunderclap' }, thunderclap: { name: 'Thunderclap', icon: 'ability_thunderclap' } },
-    description: 'General Rajaxx: Thundercrash hits the whole raid hard; get out of Thunderclap\'s reach.',
-  },
-  moam: {
-    name: 'Moam', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 400000, look: { skin: 0x2a2a34, scale: 3.8, shape: 'moam' },
-    mechanics: {
-      trample: { kind: 'stomp', name: 'Trample', first: 9, every: 16, cast: 1.5, radius: 8, amount: 900, knockback: 6 },
-      arcaneEruption: { kind: 'nova', name: 'Arcane Eruption', first: 50, every: 50, cast: 3, amount: 1700, school: 'arcane' },
-    },
-    info: { trample: { name: 'Trample', icon: 'ability_warstomp' }, arcaneEruption: { name: 'Arcane Eruption', icon: 'spell_nature_wispsplode' } },
-    description: 'Moam: Trample throws back everyone near him; when his mana fills (every 50 seconds here) Arcane Eruption hits the whole raid: be healed up for it.',
-  },
-  buru: {
-    name: 'Buru the Gorger', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 500000, look: { skin: 0x6a5a3a, scale: 3.4, shape: 'buru' },
-    mechanics: {
-      eggs: { kind: 'patch', name: 'Exploding Egg', first: 12, every: 18, cast: 2, radius: 5, duration: 3, tick: 1, amount: 700, school: 'physical' },
-      creepingPlague: { kind: 'nova', name: 'Creeping Plague', first: 20, every: 12, cast: 1, amount: 400, school: 'nature' },
-    },
-    info: { eggs: { name: 'Exploding Egg', icon: 'inv_egg_02' }, creepingPlague: { name: 'Creeping Plague', icon: 'spell_shadow_creepingplague' } },
-    description: 'Buru the Gorger: get away from the eggs before they burst; Creeping Plague eats at the whole raid.',
-  },
-  ayamiss: {
-    name: 'Ayamiss the Hunter', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 330000, look: { skin: 0x8a6a1a, scale: 3.0, shape: 'ayamiss' },
-    mechanics: {
-      stingerSpray: { kind: 'nova', name: 'Stinger Spray', first: 8, every: 12, cast: 1, amount: 550, school: 'nature' },
-      swarm: { kind: 'patch', name: 'Hive Zara Swarm', first: 14, every: 18, cast: 1.5, radius: 4.5, duration: 6, tick: 1, amount: 350, school: 'nature' },
-    },
-    info: { stingerSpray: { name: 'Stinger Spray', icon: 'inv_misc_monsterspidercarapace_01' }, swarm: { name: 'Hive Zara Swarm', icon: 'spell_nature_insectswarm' } },
-    description: 'Ayamiss the Hunter: Stinger Spray hits the whole raid; step out of her larvae\'s swarm.',
-  },
-  ossirian: {
-    name: 'Ossirian the Unscarred', raid: "Ruins of Ahn'Qiraj", area: 'ruinsOfAhnQiraj', boss: true, health: 650000, look: { skin: 0x8a6a4a, scale: 3.9, shape: 'ossirian' },
-    mechanics: {
-      warStomp: { kind: 'stomp', name: 'War Stomp', first: 10, every: 18, cast: 1.5, radius: 10, amount: 1000, knockback: 6 },
-      sandVortex: { kind: 'patch', name: 'Sand Vortex', first: 14, every: 16, cast: 1.5, radius: 5, duration: 8, tick: 1, amount: 500 },
-      supreme: { kind: 'berserk', name: 'Supreme Mode', first: 480, every: 2, cast: 0, amount: 6000 },
-    },
-    info: { warStomp: { name: 'War Stomp', icon: 'ability_warstomp' }, sandVortex: { name: 'Sand Vortex', icon: 'spell_nature_cyclone' }, supreme: { name: 'Supreme Mode', icon: 'spell_nature_unrelentingstorm' } },
-    description: 'Ossirian the Unscarred: get out of War Stomp\'s reach and the Sand Vortexes; kill him before he turns supreme (here at 8 minutes, without the crystals to weaken him).',
-  },
 };
 
 const HEALING_PER_SECOND = 0.03; // your healers, as a share of maximum health
 
-// A classic boss's body: the Brute's, in its own skin colour, size and pieces (world/raid-bosses.js, where it lives so
+// A body on the Brute's rig (Bandalar): the Brute's, in its own skin colour, size and pieces (world/raid-bosses.js, where it lives so
 // Bandalar's module can dress its Treants too). area: the raid it is fought in (world/environment.js ZONE_LOOKS).
 export { dressBoss };
 

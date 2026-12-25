@@ -384,7 +384,7 @@ const conditionsOf = (s) => { const enc = ENCOUNTERS[s.encounter] || {}; return 
 
 function fightOpts(s, targets) {
   const g = state.group;
-  // A classic boss at its real health: the fight lasts until it dies or you do (in a group its health is shared, and a
+  // A raid boss at its real health: the fight lasts until it dies or you do (in a group its health is shared, and a
   // group always fights at it: raid testing). Boss health: the real one or 75, 50 or 25% of it.
   const enc = ENCOUNTERS[s.encounter] || ENCOUNTERS.dummies;
   const real = !!(enc.health && (s.realBoss || (g && g.active)));
@@ -1500,7 +1500,7 @@ function newFight() {
   state.arena.setRace(state.sheet.race, handsLook(gearLook(state.gear)));
   // A boss has an NPC tank unless the targets hit back at players (you tank, or a tank is in your group).
   state.arena.setScene({ boss: enc.boss || false, targets: targets + adds, npcTank: !opts.tank || !!opts.botTank, def: enc });
-  // A classic boss: the Brute's body in its own colour and size, its NPC tank at its new front.
+  // Bandalar: the Brute's body in his own colour and size, his NPC tank at his new front.
   if (enc.look) {
     dressBoss(state.arena.dummies[0], enc.look);
     if (state.arena.tank) state.arena.tank.position.z = state.arena.dummies[0].userData.radius + 0.9;
@@ -1711,7 +1711,7 @@ function aggroAlert(ev) {
   else rp.line('aggro', 'Aggro back on the tank', { icon: 'ability_warrior_defensivestance', duration: 2 });
 }
 
-// A classic boss's mechanics as raid pack alerts by their kind (the Brute has its own below). Returns false when the
+// A raid boss's mechanics as raid pack alerts by their kind (the Brute has its own below). Returns false when the
 // raid pack is off (the plain raid warning shows instead).
 function bossAlert(a) {
   const enc = ENCOUNTERS[state.settings.encounter] || ENCOUNTERS.brute;
@@ -2155,7 +2155,7 @@ function currentApl() {
 // A boss with a lair of its own (Onyxia) is fought there.
 const lookKey = () => {
   const enc = ENCOUNTERS[state.settings.encounter];
-  if (enc && (enc.lair || enc.area)) return enc.lair || enc.area; // and a classic boss in its raid
+  if (enc && (enc.lair || enc.area)) return enc.lair || enc.area; // and Hyjal Summit's bosses in their wing
   return state.settings.zone === 'trainingGrounds' || !ZONES[state.settings.zone] ? state.settings.timeOfDay : state.settings.zone;
 };
 
@@ -2780,7 +2780,7 @@ function drawNpcSuggest(f) {
   box.classList.toggle('hidden', !show);
   if (!show || box.dataset.enc === s.encounter) return;
   box.dataset.enc = s.encounter;
-  const size = /Hyjal|Ahn'Qiraj/.test(enc.raid || '') ? 10 : 20; // the 20-player raids suggest 10, the 40-player ones 20
+  const size = /Hyjal/.test(enc.raid || '') ? 10 : 20; // the 20-player raid suggests 10, Onyxia's 40-player one 20
   box.innerHTML = `<p><b>${esc(enc.name)}</b> is a raid boss. Fight it with a raid? NPCs fill it out: a tank, healers and DPS of every class
     on their wowsims presets, with their buffs, threat and damage on the meters.</p>
     <div class="row-btns"><button type="button" class="primary" data-fill="${size}">Fill to ${size}</button>
@@ -5267,7 +5267,7 @@ async function scoreResults(r, f) {
 // ---- fight history (history.js) and Numen Logs (logs.html) ------------------------------------------
 
 // A finished fight kept in your history: the results and log, who fought it with what, and what it was. A real
-// encounter is a classic boss at its full classic health, fought to the death; at less of it, it is practice. The
+// encounter is a raid boss at its full health, fought to the death; at less of it, it is practice. The
 // training dummies count as real too (uploaded and ranked) when fought on the clock to its end: see dummyBracket.
 function fightReport(r, f) {
   const s = state.settings;
@@ -6516,7 +6516,7 @@ function init() {
     store.set('radioDefault1', true);
     store.set('settings', saved);
   }
-  // A saved encounter the gym no longer has (Molten Core's and Zul'Gurub's bosses): the training dummies.
+  // A saved encounter the gym no longer has (the classic raids' bosses): the training dummies.
   if (!ENCOUNTERS[saved.encounter]) saved.encounter = 'dummies';
   if (saved.sound.musicStyle === 'audius') saved.sound.musicStyle = 'radio'; // its own style for a day: it is the radio now
   const rpSaved = saved.raidPack || {};

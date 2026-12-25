@@ -40,30 +40,6 @@ const RAIDS = {
     drums: { taiko: 'x.....x...x.....', tom: '........x.....x.', hat: '..x...x...x...x.' },
     busy: 0.35, drone: 0.05,
   },
-  // Blackwing Lair: dark and draconic, harmonic minor, a gothic organ and a choir, a march underneath.
-  blackwingLair: {
-    bpm: 88, root: 36, scale: 'harmonic', chords: [0, 5, 3, 4], barsPerChord: 2,
-    pad: { wave: 'square', gain: 0.022, cutoff: 1300, organ: true }, bass: { wave: 'sawtooth', gain: 0.15, cutoff: 380, pattern: 'x...x...x...x...' },
-    lead: { voice: 'brass', gain: 0.065, octave: 2 }, choir: 0.035,
-    drums: { kick: 'x.......x.......', snare: '....x.......x.x.', taiko: 'x...........x...', hat: 'x...x...x...x...' },
-    busy: 0.4, drone: 0.04,
-  },
-  // Naxxramas: cold and dead. A music box over a low drone, sparse ticking, wind.
-  naxxramas: {
-    bpm: 66, root: 35, scale: 'locrian', chords: [0, 1, 0, 4], barsPerChord: 2,
-    pad: { wave: 'triangle', gain: 0.035, cutoff: 1600 }, bass: { wave: 'sine', gain: 0.18, pattern: 'x...............' },
-    lead: { voice: 'bell', gain: 0.06, octave: 3 },
-    drums: { tick: 'x...x...x...x...', tom: 'x...............' },
-    busy: 0.4, drone: 0.06, wind: 0.02,
-  },
-  // Ruins of Ahn'Qiraj: the desert. Phrygian dominant, an oud over a darbuka's groove and a drone, wind in the sand.
-  ruinsOfAhnQiraj: {
-    bpm: 92, root: 38, scale: 'hijaz', chords: [0, 1, 0, 6], barsPerChord: 2,
-    pad: { wave: 'sawtooth', gain: 0.022, cutoff: 1000 }, bass: { wave: 'triangle', gain: 0.18, pattern: 'x.....x...x.....' },
-    lead: { voice: 'oud', gain: 0.075, octave: 1 },
-    drums: { doum: 'x.....x.........', tek: '...x....x.x.x...', shaker: '..x...x...x...x.', taiko: 'x...............' },
-    busy: 0.5, drone: 0.05, wind: 0.012,
-  },
 };
 
 // ---- the encounters' songs --------------------------------------------------------------------------------------
@@ -72,27 +48,6 @@ const RAIDS = {
 export const SONGS = {
   brute: { raid: 'ragefire', seed: 11 },
   onyxia: { raid: 'onyxia', seed: 23, level: 1.1 },
-  // Blackwing Lair
-  broodlord: { raid: 'blackwingLair', seed: 61, level: 0.9, bpm: 100, drums: { kick: 'x...x...x...x...', snare: '..x...x...x...xx', taiko: 'x.......x.......', hat: 'x.x.x.x.x.x.x.x.' } },
-  vaelastrasz: { raid: 'blackwingLair', seed: 67, level: 1.3, bpm: 64, shift: 3, scale: 'minor', chords: [0, 5, 2, 6], busy: 0.3, drums: { taiko: 'x.......x.......', hat: '....x.......x...' } },
-  chromaggus: { raid: 'blackwingLair', seed: 71, bpm: 92, shift: 1, scale: 'locrian', chords: [0, 1, 0, 2], lead: { voice: 'brass', octave: 2, chromatic: true } },
-  nefarian: { raid: 'blackwingLair', seed: 73, level: 0.68, bpm: 120, choir: 0.045, busy: 0.6, bass: { pattern: 'x.x.x.x.x.x.x.x.' },
-    drums: { kick: 'x.x.x...x.x.x...', snare: '....x.......x.x.', taiko: 'x.....x.x.......', hat: 'x.x.x.x.x.x.x.x.', tom: '............xxxx' } },
-  // Naxxramas
-  patchwerk: { raid: 'naxxramas', seed: 79, bpm: 132, steps: 12, chords: [0, 4, 0, 1], bass: { pattern: 'x.....x.....' },
-    drums: { kick: 'x...........', tick: '....x...x...', tom: 'x...........' }, lead: { voice: 'bell', octave: 2 }, busy: 0.5 },
-  grobbulus: { raid: 'naxxramas', seed: 83, level: 1.6, bpm: 78, shift: 2, scale: 'phrygian', pad: { wave: 'sawtooth', gain: 0.025, cutoff: 900, wobble: true }, lead: { voice: 'pluck', octave: 2 } },
-  gluth: { raid: 'naxxramas', seed: 89, level: 0.78, bpm: 140, scale: 'harmonic', bass: { pattern: 'x.x.x.x.x.x.x.x.' },
-    drums: { kick: 'x...x...x...x...', tick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...', tom: '..............xx' }, busy: 0.55 },
-  loatheb: { raid: 'naxxramas', seed: 97, level: 1.2, bpm: 60, shift: -1, chords: [0, 1, 6, 1], drone: 0.08, wind: 0.03, busy: 0.25 },
-  // Ruins of Ahn'Qiraj
-  kurinnaxx: { raid: 'ruinsOfAhnQiraj', seed: 131, level: 1.25, bpm: 80, wind: 0.025, busy: 0.4 },
-  rajaxx: { raid: 'ruinsOfAhnQiraj', seed: 137, bpm: 104, shift: 2, drums: { kick: 'x...x...x...x...', snare: '....x.......x.xx', doum: 'x.....x.........', tek: '...x....x.x.x...' } },
-  moam: { raid: 'ruinsOfAhnQiraj', seed: 139, level: 1.15, bpm: 70, shift: -2, pad: { wave: 'triangle', gain: 0.035, cutoff: 1800 }, lead: { voice: 'bell', octave: 2 }, busy: 0.35 },
-  buru: { raid: 'ruinsOfAhnQiraj', seed: 149, level: 1.2, bpm: 68, shift: -3, drums: { taiko: 'x.......x.......', doum: '....x.......x...', tek: '..........x.....' }, busy: 0.3 },
-  ayamiss: { raid: 'ruinsOfAhnQiraj', seed: 151, level: 1.6, bpm: 124, shift: 5, lead: { voice: 'oud', octave: 2 }, drums: { tek: 'x.xx.xx.x.xx.xxx', shaker: 'xxxxxxxxxxxxxxxx' } },
-  ossirian: { raid: 'ruinsOfAhnQiraj', seed: 157, level: 0.85, bpm: 112, choir: 0.03, busy: 0.6,
-    drums: { doum: 'x.....x...x.....', tek: '...x....x.x.x.xx', shaker: 'x.x.x.x.x.x.x.x.', taiko: 'x.......x.....x.', tom: '............xxxx' } },
 };
 
 // The full song for an encounter: its raid's sound with the boss's changes (an object field merges, null drops it).

@@ -482,7 +482,7 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
 - Numen Logs (`logs.html`, the side menu's Logs): reports (every fight, marked Kill, Wipe, Practice at less than full
   boss health, or Training), a report page (who, the boss, kill or wipe, DPS, the score, deaths, the raid, the gear, and
   the deep dive: damage, threat, auras, casts, resources, timeline, damage taken and the searchable combat log), and
-  rankings per real encounter (a classic boss at its full classic health, killed): by spec, best per player, with a
+  rankings per real encounter (a raid boss at its full health, killed): by spec, best per player, with a
   parse (the share of the ranked players beaten) and the score against wowsims. With a server set (`js/logs/remote.js`,
   Supabase, `tools/numen-logs-schema.sql`) real encounters are uploaded (Settings → Fight can keep them local) and the
   rankings are everyone's; without one they are yours. The server is set: the Supabase project numen-logs (its
@@ -548,7 +548,7 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   health, external healing,
   NPC tank, NPC raiders and raid buffs and debuffs. The host pulls once everyone is ready; the setup is kept per
   encounter for the next pull. The host is the party leader (raid leader past five players): only they
-  change the encounter, zone, fight length and targets. In a group the classic bosses always have their real health (shared, fought to the
+  change the encounter, zone, fight length and targets. In a group the raid bosses always have their real health (shared, fought to the
   death), or 75%, 50% or 25% of it: raid testing. The tracker sits left of your frame, under open panels. The pull
   timer counts 15 in a group (5 alone), and during it everyone buffs what their class can: whatever the raid's players
   and NPCs bring (Gift of the Wild, Prayer of Fortitude, the totems, the blessings, Battle Shout from another warrior,
@@ -580,26 +580,8 @@ python3 tools/build-conditions.py ../forever/assets/database/db.json ../forever/
   a minute and a pop-up offers Use Soulstone, Ask <druid> for Rebirth (a player in a group gets the request, the
   trainer's druid gives it) or Release. Both bring you back with 2200 health and 2800 mana (Rebirth rank 5, Major
   Soulstone). A soulstone is placed before the pull and stays on you from fight to fight until it is used. The dead cannot cast or swing.
-- Classic bosses (`js/world/encounter.js`, on the Brute's body in their own colour and size): Broodlord Lashlayer (Cleave in front, Blast Wave) and
-  Patchwerk (a damage race; Berserk at 7 minutes); Vaelastrasz (Flame Breath, a constant Fire Nova, Burning Adrenaline),
-  Chromaggus (Incinerate and Corrosive Acid in turn, Frenzied Bite) and Nefarian (Shadow Flame, Bellowing Roar, Veil of
-  Shadow) in Blackwing Lair; Grobbulus (Slime Spray, Poison Clouds, Mutating Injection), Gluth (Terrifying Roar, Decimate
-  every 105 s, Berserk at 8 minutes) and Loatheb (Poison Aura, Inevitable Doom, Berserk at 10 minutes) in Naxxramas; and the Ruins of Ahn'Qiraj's Kurinnaxx (Wide Slash, Sand Traps), General Rajaxx (Thundercrash, Thunderclap),
-  Moam (Trample, Arcane Eruption every 50 s), Buru the Gorger (exploding eggs, Creeping Plague), Ayamiss the Hunter
-  (Stinger Spray, her larvae's swarm) and Ossirian the Unscarred (War Stomp, Sand Vortexes, Supreme at 8 minutes; APPROX
-  20-man health). Their abilities deal their own damage. Each is fought in its raid's own room
-  (`js/world/raid-rooms.js`, about fifty times the training ring's floor): Blackwing Lair's hall (columns, red
-  banners, forge grates, iron chandeliers, a black dragon's bones, egg clutches) and Naxxramas's Construct Quarter
-  (iron grates, slime pools and falls, cages, chains and meat hooks, gothic vaults, green fire) and the Ruins of Ahn'Qiraj in
-  the open desert (sand over old paving, broken walls and toppled pillars, glyph-carved obelisks with Ossirian's glowing
-  crystals, the gate of Ahn'Qiraj between two colossal qiraji statues, dunes around). The bosses are shaped
-  on the Brute's rig (`js/world/raid-bosses.js`): Patchwerk a stitched abomination with a hook and a cleaver, Broodlord a winged
-  dragonkin; Kurinnaxx and Ayamiss silithid on six legs, Rajaxx a plated qiraji general,
-  Moam an obsidian giant glowing with arcane, Buru a bloated beetle-worm and Ossirian grown with crystals;
-  Vaelastrasz and Nefarian great winged dragons, Chromaggus a two-headed hound of
-  many colours, Gluth a rotting hound, Grobbulus a slime abomination and Loatheb a fungal giant under its cap. Settings → Fight (or the
-  host's raid setup): Bosses at their real health, fought to the death (APPROX: the classic ones' 40-man health;
-  in a group the health is shared).
+- Settings → Fight (or the host's raid setup): Bosses at their real health, fought to the death (Hyjal Summit's from the
+  logs, Onyxia's her classic 40-man health; in a group the health is shared).
 - Spell pushback: a hit while you cast delays the cast by 1 sec, 0.2 sec less for each hit after; a hit while you
   channel cuts 25% of the channel's full length off it (Mind Flay, Drain Life, Arcane Missiles, Evocation...; Shoot is
   not pushed back). Less of it with the pushback talents, at the wowsims Forever values (they add up, to none at most):

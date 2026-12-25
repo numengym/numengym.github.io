@@ -95,29 +95,6 @@ export const ZONE_LOOKS = {
     trees: 'none', horizonStyle: 'cave', rockColor: 0x3a3f44, wall: 0x4f5550, banner: 0x1e4a3a, emblem: 0x9ad8c8, torchColor: 0x5fe8d0,
     shrooms: true, wisps: true,
   },
-  // The classic bosses' raids (world/encounter.js area): Blackwing Lair's dark halls and
-  // red-black banners, Naxxramas's cold necropolis in a sickly green.
-  blackwingLair: {
-    label: 'Blackwing Lair', top: 0x060408, horizon: 0x1c1018, bottom: 0x060408, fog: 0x140c14, fogNear: 70, fogFar: 380,
-    sun: 0xd08060, sunI: 1.2, sunPos: [-10, 45, 20], hemiSky: 0xa07888, hemiGround: 0x2a1c22, hemiI: 1.5, torch: 12, ground: 'cave', envI: 0.25,
-    sunDisc: 0x000000, clouds: 0, cloudColor: 0x000000, rim: 0xff5a40, rimI: 0.5,
-    trees: 'none', horizonStyle: 'cave', rockColor: 0x2a2428, wall: 0x3a3238, banner: 0x161212, emblem: 0xc02020, torchColor: 0xff5030, room: 'blackwingLair',
-  },
-  naxxramas: {
-    label: 'Naxxramas', top: 0x030806, horizon: 0x0e2018, bottom: 0x030806, fog: 0x0c1a14, fogNear: 70, fogFar: 380,
-    sun: 0x9adf9a, sunI: 0.7, sunPos: [10, 50, 5], hemiSky: 0x5a8a6a, hemiGround: 0x101a14, hemiI: 0.9, torch: 14, ground: 'cave', envI: 0.2,
-    sunDisc: 0x000000, clouds: 0, cloudColor: 0x000000, rim: 0x6aff8a, rimI: 0.45,
-    trees: 'none', horizonStyle: 'cave', rockColor: 0x3a4440, wall: 0x3a4440, banner: 0x1c2a22, emblem: 0x7aff9a, torchColor: 0x6aff8a,
-    wisps: true, room: 'naxxramas',
-  },
-  // The Ruins of Ahn'Qiraj: the desert at a hot dusk under an open sky, a golden haze (world/raid-rooms.js builds them).
-  ruinsOfAhnQiraj: {
-    label: "Ruins of Ahn'Qiraj", top: 0x2a5a9a, horizon: 0xf0b870, bottom: 0xc89a60, fog: 0xd8b07a, fogNear: 130, fogFar: 560,
-    sun: 0xffd8a0, sunI: 1.8, sunPos: [40, 35, -30], hemiSky: 0xffe0b0, hemiGround: 0x8a6a3a, hemiI: 0.8, torch: 6, ground: 'grass', envI: 0.6,
-    sunDisc: 0xffc070, clouds: 0.2, cloudColor: 0xf0c890, rim: 0xffc080, rimI: 0.6,
-    trees: 'none', horizonStyle: 'peaks', rockColor: 0xa07a4a, wall: 0xb08a5a, banner: 0x6a3a1a, emblem: 0x5ac8ff, torchColor: 0xffb040,
-    room: 'ruinsOfAhnQiraj',
-  },
   // Onyxia's Lair: a lava cave under a dark ceiling, lit by the lava and braziers (js/world/lair.js builds it).
   onyxiasLair: {
     label: "Onyxia's Lair", top: 0x0a0505, horizon: 0x2a0d06, bottom: 0x0a0505, fog: 0x1a0c08, fogNear: 30, fogFar: 110,
@@ -197,7 +174,7 @@ export class Environment {
 
     this.buildSkyAndLights();
     // The ground the fight stands on: the ring arena, a lair with its own shape and slopes (layout: heightAt, clamp), or
-    // a classic boss's raid room (world/raid-rooms.js).
+    // one of Hyjal Summit's rooms (world/raid-rooms.js).
     const room = this.t.room ? RAID_ROOMS[this.t.room] : null;
     this.layout = room ? room.layout : this.t.lair ? LAIR : null;
     if (room) {

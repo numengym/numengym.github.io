@@ -2,7 +2,7 @@
 //   #/                 reports: yours (this browser's history.js), and the newest uploads when a server is set
 //   #report/<id>       one report: who, what, kill or wipe, the parse, the raid and gear, and the deep dive (the
 //                      game's results tabs: damage, threat, auras, casts, resources, timeline, damage taken, log)
-//   #rankings/<boss>   the parses of a real encounter (a classic boss at full health, killed), by spec
+//   #rankings/<boss>   the parses of a real encounter (a raid boss at full health, killed), by spec
 //   #rankings/dummies?<bracket>  the training dummies' parses, each fight only against its bracket's (the same
 //                      length and number of targets: main.js dummyBracket)
 // Real encounters are uploaded by the game when a server is set (remote.js); without one the rankings are yours.
@@ -30,18 +30,14 @@ const externalsCell = (list) => (!Array.isArray(list) ? '<span class="muted">–
   : `<span class="exts">${list.map((e) => `<span class="ext" title="${esc(e.name)} ×${e.n}">${icon(e.icon, 'xi')}${e.n > 1 ? `<i>${e.n}</i>` : ''}</span>`).join('')}</span>`);
 
 const BOSS_ICONS = {
-  brute: 'spell_fire_incinerate', onyxia: 'inv_misc_head_dragon_black', broodlord: 'inv_misc_head_dragon_blue', patchwerk: 'spell_shadow_abominationexplosion', dummies: 'inv_misc_targetdummy',
-  kurinnaxx: 'inv_misc_ahnqirajtrinket_02', rajaxx: 'inv_misc_ahnqirajtrinket_01', moam: 'inv_misc_ahnqirajtrinket_03', buru: 'inv_misc_ahnqirajtrinket_04',
-  ayamiss: 'inv_misc_ahnqirajtrinket_05', ossirian: 'inv_misc_ahnqirajtrinket_06',
-  vaelastrasz: 'inv_misc_head_dragon_red', chromaggus: 'inv_misc_head_dragon_bronze',
-  nefarian: 'inv_misc_head_dragon_black', grobbulus: 'inv_misc_slime_01', gluth: 'ability_hunter_pet_hyena', loatheb: 'inv_mushroom_11',
+  brute: 'spell_fire_incinerate', onyxia: 'inv_misc_head_dragon_black', dummies: 'inv_misc_targetdummy',
   // Hyjal Summit, by an ability of each (Warcraft Logs' icons).
   bandalar: 'ability_druid_forceofnature', gloomlurker: 'ability_vanish', gharalis: 'ability_ironmaidens_corruptedblood', kathris: 'spell_shadow_haunting',
   ancientOfDecay: 'inv_mushroom_09', battalion: 'ability_demonhunter_fierybrand', sylvestris: 'ability_hunter_zenarchery', anara: 'ability_druid_starfall',
   minderel: 'ability_druid_cyclone', stillwind: 'ability_hunter_barbedshot', council: 'spell_nature_stranglevines', nythus: 'inv_misc_root_02', wildKing: 'achievement_dungeon_unboundabomination',
 };
 const bossIcon = (key) => BOSS_ICONS[key] || 'inv_misc_questionmark';
-// The real encounters: the classic bosses with a classic health.
+// The real encounters: the raid bosses, with a real health.
 const RANKED = Object.entries(ENCOUNTERS).filter(([, e]) => e.health);
 
 // The training dummies' brackets, ranked apart: the default one (2:00, one target) is always offered.
@@ -346,7 +342,7 @@ async function rankingsPage(enc, wanted = '') {
     }).join('')}</tbody></table>
     <p class="muted">Parse: the share of the ranked ${spec === 'all' ? 'players' : 'players of this spec'} you beat (100 is the top). Score: the fight against the wowsims sim on the same setup, as in the game.</p>`
     : dummies ? `<p class="muted">No training dummies fights of ${esc(bracketLabel(bracket))} yet. In Numen Gym, fight the training dummies on the clock (Fight and Targets on the bar) and play it to the end: it is ranked here against fights of the same length and number of targets.</p>`
-    : '<p class="muted">No kills of this boss at its full classic health yet. In Numen Gym, a group always fights it at its real health; alone, turn on "Classic bosses at their real health" in Settings → Fight.</p>';
+    : '<p class="muted">No kills of this boss at its full health yet. In Numen Gym, a group always fights it at its real health; alone, turn on "Bosses at their real health" in Settings → Fight.</p>';
   bindRows($('#rk-table'));
 }
 

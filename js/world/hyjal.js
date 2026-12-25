@@ -27,7 +27,7 @@ const EDGE = 27;                  // where adds come in from, yards from the mid
 const ROOTED = 0.5;               // how long a stunned boss's next swing is held off, seconds, renewed every frame
 // What a fight in 'never ends' mode does with a phase that waits for the boss's health: it moves on after this long.
 const UNTIMED_PHASE = 45;
-// The kinds of this file's that the classic bosses' begin says nothing about.
+// The kinds of this file's that the encounter list's (world/encounter.js) begin says nothing about.
 const OWN_KINDS = new Set(['strike', 'train', 'summon', 'tornado', 'shield', 'gust', 'enrage', 'cast']);
 // Your abilities that interrupt a cast (the damage event each gives).
 const INTERRUPTS = new Set(['kick', 'pummel', 'shieldBash', 'earthShock', 'counterspell', 'feralCharge']);
