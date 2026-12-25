@@ -8,7 +8,7 @@ import { conditionsOfExport } from './conditions.js';
 import { parseWowsimsExport } from './wowsims.js';
 
 // Each trainer spec's sim (wowsims' ui/specs folder).
-const SIM_OF = {
+export const SIM_OF = {
   fury: 'warrior/dps', fury2h: 'warrior/dps', arms: 'warrior/dps', prot: 'warrior/protection',
   assassination: 'rogue/dps', combat: 'rogue/dps', subtlety: 'rogue/dps', combatBs: 'rogue/dps', combatVenom: 'rogue/dps', hemoSf: 'rogue/dps',
   arcane: 'mage/dps', fire: 'mage/dps', frost: 'mage/dps', arcaneFire: 'mage/dps', ffb: 'mage/dps',

@@ -79,6 +79,14 @@ const COUNTS_WITH_ELIXIRS = new Set([5206, 12451, 12460]);
 // whose Intellect stacks with Elixir of Intellect and Arcane Intellect (wowsims #1739 9617514/842c2c9, EV-0329:
 // overrides.go ScrollsStackWithElixirs, db.json stacks_with_elixirs, consumable_stats.go countsWithElixirs).
 const STACKS_WITH_ELIXIRS = new Set([277493]);
+// Whether only the strongest source of each of its stats counts, elixirs, scrolls and the Jujus together.
+export const countsWithElixirs = (c) => c.ty === ELIXIR_TYPE || (c.ty === SCROLL_TYPE && !STACKS_WITH_ELIXIRS.has(c.id)) || COUNTS_WITH_ELIXIRS.has(c.id);
+// The crit percent an elixir's spell gives (it is not among its stats).
+export const elixirCrit = (c) => Math.max(0, ...(c.fx || []).flatMap((fx) => ((DB.spells[fx.b] || {}).fx || []).filter((e) => e.a === 'A_MOD_CRIT_PCT').map((e) => e.bp || 0)));
+// The raid buffs that overwrite the elixirs and scrolls of their stat, with what they give, where they are on.
+export const raidElixirStats = (loadout) => [['arcaneBrilliance', 'int'], ['prayerOfSpirit', 'spi'], ['prayerOfFortitude', 'sta']]
+  .filter(([key]) => effectLevel((loadout.raidBuffs || {})[key]))
+  .map(([key, stat]) => ({ name: BUFF_GROUPS[0].buffs[key].name, stats: { [STAT[stat]]: BUFF_GROUPS[0].buffs[key].stats[0][stat] } }));
 
 // Percentage effects a consumable's spell grants that the wowsims stats list does not carry.
 function spellPercentExtras(spellId, out) {
@@ -336,7 +344,7 @@ export function computeSheet(loadout, opts = {}) {
   for (const id of consIds) {
     const c = consumablesById.get(id);
     if (!c) { notes.push(`Consumable ${id} is not in the database.`); continue; }
-    if (c.ty === ELIXIR_TYPE || (c.ty === SCROLL_TYPE && !STACKS_WITH_ELIXIRS.has(id)) || COUNTS_WITH_ELIXIRS.has(id)) bestOf(elixirBest, c.s);
+    if (countsWithElixirs(c)) bestOf(elixirBest, c.s);
     else addStats(s, c.s);
     if (NATURAL_FLASKS.has(id)) {
       naturalFlaskBonus(c, pct, cond.flaskBonus);
@@ -402,11 +410,7 @@ export function computeSheet(loadout, opts = {}) {
   // Arcane Intellect, Prayer of Spirit and Power Word: Fortitude overwrite the elixirs and scrolls of their stat (wowsims
   // #1185/#1192 buffs_auto_gen.go ElixirCategory "ElixirStat", spelldata.Overwrites): an elixir's or scroll's Intellect,
   // Spirit or Stamina counts only above the raid buff's (none grants as much, so under it they add nothing).
-  const raidStat = {
-    [STAT.int]: effectLevel((loadout.raidBuffs || {}).arcaneBrilliance) ? BUFF_GROUPS[0].buffs.arcaneBrilliance.stats[0].int : 0,
-    [STAT.spi]: effectLevel((loadout.raidBuffs || {}).prayerOfSpirit) ? BUFF_GROUPS[0].buffs.prayerOfSpirit.stats[0].spi : 0,
-    [STAT.sta]: effectLevel((loadout.raidBuffs || {}).prayerOfFortitude) ? BUFF_GROUPS[0].buffs.prayerOfFortitude.stats[0].sta : 0,
-  };
+  const raidStat = Object.assign({}, ...raidElixirStats(loadout).map((r) => r.stats));
   for (const [k, v] of Object.entries(elixirBest)) if (v > (raidStat[k] || 0)) s[k] = (s[k] || 0) + v;
   // An elixir's 2% crit stacks with Moonkin Aura and Leader of the Pack (wowsims 490b3bc, #1192: the druid rows lose
   // their ElixirCategory); only one elixir's crit counts (ElixirCrit).

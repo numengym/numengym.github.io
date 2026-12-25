@@ -530,7 +530,7 @@ export class Unit {
 
   // Physical damage you take is reduced by your armor, against a level 63 attacker.
   armorTakenMult() {
-    const armor = this.c.armor + this.bonusArmor();
+    const armor = this.c.armor + this.bonusArmor() + (this.tempStats().potionArmor || 0); // Greater Stoneshield Potion
     return 1 - Math.min(0.75, armor / (armor + ARMOR_CONSTANT_63));
   }
   // Armor and resistances from the class's own buffs (a paladin's Devotion and resistance auras).
@@ -1429,6 +1429,25 @@ export class Unit {
     // A consumable's spell (wowsims registers them from their rows, consumable_potion.go) may restart the swing timer.
     if (use.consumable) this.instantRestartsSwing(use.fx.b);
     this.applyEffect(use.fx, id, use.name, use.icon);
+    if (use.consumable) this.consumableEffect(use, id);
+  }
+
+  // What a consumable's spell does beside applyEffect's stats, damage and flat mana or energy: spell damage and healing
+  // for its duration (Spellblasting and Mender's Potions), armor (Greater Stoneshield), health at once (healing potions,
+  // healthstones) and a share of your mana (Restored Mana Potion). A shield against one school is not simulated.
+  consumableEffect(use, key) {
+    const sp = DB.spells[use.fx.b];
+    if (!sp) return;
+    const stats = {};
+    for (const e of sp.fx || []) {
+      if (e.t === 'E_HEAL') this.selfHeal(e.bp * (1 + (this.rng() - 0.5) * (e.v || 0)));
+      else if (e.t === 'E_HEAL_PCT') this.selfHeal(this.maxHealth * e.bp / 100);
+      else if (e.t === 'E_ENERGIZE_PCT' && this.maxMana) this.energize(0, this.maxMana * e.bp / 100, use.name);
+      else if (e.a === 'A_MOD_DAMAGE_DONE' && (e.m || 0) & 126) stats.spellPower = e.bp;
+      else if (e.a === 'A_MOD_HEALING_DONE') stats.healing = e.bp;
+      else if (e.a === 'A_MOD_ARMOR_NO_MODS' && e.bp > 0) stats.potionArmor = e.bp;
+    }
+    if (Object.keys(stats).length && sp.d > 0) this.setAura(key, sp.d / 1000, 0, { stats, name: use.name, icon: use.icon });
   }
 
   // ---- attacks -----------------------------------------------------------------------------

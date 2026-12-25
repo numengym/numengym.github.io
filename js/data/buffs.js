@@ -190,22 +190,6 @@ export function levelValue(levels, level, numeric = false) {
   return level === 2 ? 'TristateEffectImproved' : 'TristateEffectRegular';
 }
 
-// Consumable pickers: wowsims ConsumesSpec field, label and the wowsims ConsumableType it lists.
-export const CONSUMABLE_SLOTS = [
-  { field: 'flaskId', label: 'Flask', type: 2 },
-  { field: 'foodId', label: 'Food', type: 3 },
-  { field: 'elixirIds', index: 0, label: 'Elixir 1', type: 11 },
-  { field: 'elixirIds', index: 1, label: 'Elixir 2', type: 11 },
-  { field: 'elixirIds', index: 2, label: 'Elixir 3', type: 11 },
-  { field: 'mhImbueId', label: 'Main-hand stone', type: 6 },
-  { field: 'ohImbueId', label: 'Off-hand stone', type: 6 },
-  // wowsims' three potion pickers, each offering the potions of its class (potion-classes.js).
-  { field: 'offensivePotId', label: 'Offensive potion', type: 1, potionClass: 3 },
-  { field: 'defensivePotId', label: 'Defensive potion', type: 1, potionClass: 2 },
-  { field: 'resourcePotId', label: 'Resource potion', type: 1, potionClass: 1 },
-  { field: 'explosiveId', label: 'Explosive', type: 5 },
-];
-
 // Weapon stones and oils whose effect wowsims applies in code rather than as stats (APPROX).
 export const IMBUE_EXTRAS = {
   18262: { critPct: 2 }, // Elemental Sharpening Stone: melee crit for both hands, a stone on each stacking (wowsims #1647, EV-0310)

@@ -81,9 +81,11 @@ const HUD = { rogue: ROGUE_HUD, mage: MAGE_HUD, paladin: PALADIN_HUD, priest: PR
 document.body.classList.add(`cls-${CLASS_ID}`);
 // Melee range abilities (their icons take Fojji's red out-of-range tint).
 const isMelee = (id) => MELEE_ACTIONS.has(id) || !!(ABILITIES[id] && ABILITIES[id].melee);
-import { ARMOR_DEBUFFS, BUFF_CATEGORIES, BUFF_GROUPS, CONSUMABLE_SLOTS, armorDebuffOf, effectLevel, levelValue } from './data/buffs.js';
-import { DEFAULT_LOADOUT, MH_SLOT, OH_SLOT, RANGED_SLOT, SLOT_NAMES, computeSheet, consumableIcon, consumableOptions, imbueFits, lookupConsumable, lookupItem, potionOptions, weaponOptions } from './character.js';
+import { ARMOR_DEBUFFS, BUFF_CATEGORIES, BUFF_GROUPS, armorDebuffOf, effectLevel, levelValue } from './data/buffs.js';
+import { DEFAULT_LOADOUT, MH_SLOT, OH_SLOT, RANGED_SLOT, SLOT_NAMES, computeSheet, consumableIcon, consumableOptions, elixirCrit, imbueFits, lookupConsumable, lookupItem, potionOptions, weaponOptions } from './character.js';
 import { PRESET_KINDS, presetsOf, withPreset } from './wowsims-presets.js';
+import { CONSUMABLE_INFO } from './data/wowsims-consumables.js';
+import { NOT_IN_FIGHT, consumableSections, coveredBy, isPicked, swapImbues, toggleConsumable } from './consumables.js';
 import { parseWowsimsExport, PROFESSIONS, toWowsimsExport } from './wowsims.js';
 import { importFromOldAddress } from './moved-import.js';
 
@@ -1039,15 +1041,16 @@ function drawSwapSet() {
       const fits = enchantsFor(item, { scopes: CLASS_ID === 'hunter' });
       if (fits.length) row.appendChild(enchantSelect(fits, spec, '', SLOT_NAMES[slot]));
     }
-    // A stone for a weapon of the set (a shield or a held off hand takes none).
+    // The stone and the poison or imbue for a weapon of the set (a shield or a held off hand takes none).
     if (item && item.sp && SWAP_IMBUES[slot]) {
-      const field = SWAP_IMBUES[slot][0][1];
-      const options = consumableOptions(6);
-      const known = options.find((c) => c.id === cons[field]);
-      row.appendChild(consumablePicker({ type: 6 }, options, cons[field] ? { id: cons[field], n: known ? known.n : `Item ${cons[field]}` } : null, (v) => {
-        if (v) (lo.consumables ||= {})[field] = v; else delete lo.consumables[field];
-        rebuild();
-      }));
+      SWAP_IMBUES[slot].forEach(([, field], i) => {
+        const options = swapImbues(SPEC, item, i ? 'poison' : 'stone');
+        if (!options.length && !cons[field]) return;
+        row.appendChild(consumablePicker({ label: i ? 'Weapon imbue' : 'Stone or oil', options, ids: cons[field] ? [cons[field]] : [] }, (v) => {
+          if (v) (lo.consumables ||= {})[field] = v; else delete lo.consumables[field];
+          rebuild();
+        }));
+      });
     }
     box.appendChild(row);
   }
@@ -1311,53 +1314,96 @@ function buildRaidSetup(root = $('#raid-setup'), { consumables = true } = {}) {
   if (!consumables) return;
 
   root.insertAdjacentHTML('beforeend', '<h2>Consumables</h2>');
-  const box = document.createElement('div');
-  box.className = 'raid-group';
-  const cons = lo.consumables || (lo.consumables = {});
-  for (const slot of CONSUMABLE_SLOTS) {
-    const options = slot.potionClass ? potionOptions(slot.potionClass) : consumableOptions(slot.type);
-    const current = slot.index != null ? (cons[slot.field] || [])[slot.index] : cons[slot.field];
-    const choose = (v) => {
-      if (slot.index != null) {
-        const arr = [...(cons[slot.field] || [])];
-        arr[slot.index] = v;
-        cons[slot.field] = arr.filter(Boolean);
-      } else {
-        cons[slot.field] = v;
-      }
-      rebuild();
-      buildRaidSetup();
-    };
-    const known = options.find((c) => c.id === current);
-    const row = document.createElement('div');
-    row.className = 'raid-row';
-    row.insertAdjacentHTML('beforeend', `<span>${slot.label}</span>`);
-    row.appendChild(consumablePicker(slot, options, current ? { id: current, n: known ? known.n : `Item ${current}` } : null, choose));
-    box.appendChild(row);
-  }
-  root.appendChild(box);
+  buildConsumables(root);
 }
 
-// A dropdown with icons (a <select> cannot show them): the chosen item, and a list to pick from.
-function consumablePicker(slot, options, current, choose) {
+// The consumables in wowsims' sections (js/consumables.js): a list for each slot, icon toggles for what is used beside them.
+function buildConsumables(root) {
+  const lo = state.loadout;
+  const changed = () => { rebuild(); buildRaidSetup(); };
+  for (const section of consumableSections(SPEC, lo, { allFood: !!state.settings.allFood })) {
+    const box = document.createElement('div');
+    box.className = 'cons-section';
+    box.insertAdjacentHTML('beforeend', `<h3>${esc(section.title)}</h3>`);
+    const slots = document.createElement('div');
+    slots.className = 'cons-slots';
+    for (const slot of section.slots) slots.appendChild(consumablePicker(slot, (id) => { slot.set(id); changed(); }));
+    const flip = (id) => { toggleConsumable(lo, id); changed(); };
+    // The rarely used ones share one list; those that are on show as tiles.
+    const more = section.add.filter((id) => !isPicked(lo, id));
+    if (more.length) slots.appendChild(consumablePicker({ label: 'Add a consumable', options: more, ids: [], add: true }, (id) => id && flip(id)));
+    if (slots.childNodes.length) box.appendChild(slots);
+    const tiles = [...section.toggles, ...section.add.filter((id) => isPicked(lo, id))];
+    if (tiles.length) {
+      const grid = document.createElement('div');
+      grid.className = 'buff-tiles';
+      for (const id of tiles) {
+        const c = lookupConsumable(id);
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = `buff-tile${isPicked(lo, id) ? ' on' : ''}`;
+        tile.dataset.tt = `cons:${id}`;
+        tile.appendChild(iconImg(consumableIcon(c || { id }), ''));
+        tile.insertAdjacentHTML('beforeend', `<span class="bname">${esc(c ? c.n : `Item ${id}`)}</span>`);
+        tile.addEventListener('click', () => flip(id));
+        grid.appendChild(tile);
+      }
+      box.appendChild(grid);
+    }
+    // The foods another one beats at everything are hidden, as in wowsims.
+    if (section.food) {
+      const all = document.createElement('label');
+      all.className = 'cons-all';
+      all.innerHTML = `<input type="checkbox"${state.settings.allFood ? ' checked' : ''}> Show all food`;
+      all.querySelector('input').addEventListener('change', (e) => { state.settings.allFood = e.target.checked; store.set('settings', state.settings); buildRaidSetup(); });
+      box.appendChild(all);
+    }
+    root.appendChild(box);
+  }
+}
+
+// What a consumable gives, on one line under its name.
+function consumableDetail(id) {
+  const c = lookupConsumable(id);
+  if (!c) return '';
+  const stats = [...(c.wd ? [`+${c.wd} weapon damage`] : []), ...sparseStatText(c.s)];
+  const crit = elixirCrit(c);
+  if (crit) stats.push(`+${crit}% crit`);
+  const effects = (c.fx || []).flatMap((fx) => effectText(fx)).filter((t) => t !== `${c.n}.`);
+  return stats.length ? stats.join(', ') : effects.join(' ');
+}
+
+// A dropdown with icons (a <select> cannot show them): the chosen item, or the slot's name while nothing is picked, and a
+// list to pick from. slot: { label, options (ids), ids (picked), stat: an elixir slot, add: a list that only adds }.
+function consumablePicker(slot, choose) {
+  const nameOf = (id) => (lookupConsumable(id) || { n: `Item ${id}` }).n;
+  const iconOf = (id) => consumableIcon(lookupConsumable(id) || { id });
+  const current = slot.ids[0] || 0;
+  // An elixir or scroll that would add nothing beside your other picks and the raid buffs goes last, dimmed.
+  const cover = new Map(slot.stat ? slot.options.map((id) => [id, coveredBy(state.loadout, id, slot.ids)]) : []);
   const wrap = document.createElement('div');
   wrap.className = 'cons-pick';
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = `cons-current${current ? '' : ' none'}`;
-  btn.appendChild(iconImg(current ? consumableIcon({ id: current.id }, slot.type) : 'inv_misc_questionmark', ''));
-  btn.insertAdjacentHTML('beforeend', `<span>${esc(current ? current.n : 'None')}</span><span class="caret">▾</span>`);
-  if (current) btn.dataset.tt = `cons:${current.id}`;
+  btn.className = `cons-current${current ? '' : ' none'}${cover.get(current) ? ' covered' : ''}`;
+  btn.setAttribute('aria-label', current ? `${slot.label}: ${nameOf(current)}` : slot.label);
+  btn.appendChild(iconImg(current ? iconOf(current) : 'inv_misc_questionmark', ''));
+  btn.insertAdjacentHTML('beforeend', current
+    ? `<span><small>${esc(slot.label)}</small>${esc(slot.ids.map(nameOf).join(', '))}</span><span class="caret">▾</span>`
+    : `<span>${esc(slot.label)}</span><span class="caret">${slot.add ? '+' : '▾'}</span>`);
+  if (current) btn.dataset.tt = `cons:${current}`;
   const menu = document.createElement('div');
   menu.className = 'cons-menu hidden';
-  for (const c of [null, ...options]) {
+  const options = [...slot.options.filter((id) => !cover.get(id)), ...slot.options.filter((id) => cover.get(id))];
+  for (const id of slot.add ? options : [0, ...options]) {
     const opt = document.createElement('button');
     opt.type = 'button';
-    opt.className = `cons-opt${(c ? c.id : 0) === (current ? current.id : 0) ? ' active' : ''}`;
-    opt.appendChild(iconImg(c ? consumableIcon(c, slot.type) : 'inv_misc_questionmark', ''));
-    opt.insertAdjacentHTML('beforeend', `<span>${esc(c ? c.n : 'None')}</span>`);
-    if (c) opt.dataset.tt = `cons:${c.id}`;
-    opt.addEventListener('click', () => choose(c ? c.id : 0));
+    opt.className = `cons-opt${id === current ? ' active' : ''}${cover.get(id) ? ' covered' : ''}`;
+    opt.appendChild(iconImg(id ? iconOf(id) : 'inv_misc_questionmark', ''));
+    const detail = !id ? '' : cover.get(id) ? `Covered by ${cover.get(id)}` : NOT_IN_FIGHT.has(id) ? 'Only in the wowsims sim' : consumableDetail(id);
+    opt.insertAdjacentHTML('beforeend', `<span>${esc(id ? nameOf(id) : 'None')}${detail ? `<small>${esc(detail)}</small>` : ''}</span>`);
+    if (id) opt.dataset.tt = `cons:${id}`;
+    opt.addEventListener('click', () => choose(id));
     menu.appendChild(opt);
   }
   btn.addEventListener('click', (e) => {
@@ -4802,7 +4848,7 @@ function staticBuffs() {
     }
   }
   const cons = lo.consumables || {};
-  for (const id of [cons.flaskId, ...(cons.elixirIds || []), cons.foodId, cons.mhImbueId, cons.ohImbueId]) {
+  for (const id of [cons.flaskId, ...(cons.elixirIds || []), ...(cons.extraIds || []).filter((x) => !NOT_IN_FIGHT.has(x)), cons.foodId, cons.mhImbueId, cons.ohImbueId, cons.mhWeaponImbueId, cons.ohWeaponImbueId]) {
     const c = id && DB.consumables.find((x) => x.id === id);
     if (c) list.push({ icon: consumableIcon(c), name: c.n, text: '', tt: `cons:${c.id}` });
   }
@@ -5603,6 +5649,9 @@ function consumableTip(id) {
   const effects = (c.fx || []).flatMap((fx) => effectText(fx));
   const lines = [...sparseStatText(c.s).filter((s) => !effects.some((e) => e.toLowerCase().includes(s.toLowerCase()))), ...effects];
   if (c.wd) lines.unshift(`+${c.wd} weapon damage`);
+  const { prof } = CONSUMABLE_INFO[c.id] || {};
+  if (prof) lines.push(`Requires ${prof[0]} (${prof[1]})`);
+  if (NOT_IN_FIGHT.has(c.id)) lines.push('The trainer\'s fight does not have this one: it only counts in the wowsims sim.');
   return `<div class="tt-name uncommon">${ttEsc(c.n)}</div>${lines.map((l) => `<div class="tt-desc">${ttEsc(l)}</div>`).join('')}`;
 }
 

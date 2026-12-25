@@ -1,8 +1,7 @@
 // The main menu, in two steps like the game's character screen: first the class (a card per class with its specs,
 // laid out like the wowsims Forever start page), then the race, body type, role (Tank, DPS or Healer), the
 // spec for that role and the name the others see in a group, beside your character on a stage with its looks (hair,
-// eyes, skin, face, beard, markings, jewelry, horns, tusks or ears), a Randomize and a Reset. Classes without a
-// playable spec are listed for what comes next. Check new talents shows the announced trees (js/new-talents.js).
+// eyes, skin, face, beard, markings, jewelry, horns, tusks or ears), a Randomize and a Reset.
 import { iconUrl } from './data/warrior.js';
 import { CLASS_COLORS } from './raid-frames.js';
 import { SPECS, baseSpec, buildsOf } from './data/specs.js';
@@ -64,7 +63,7 @@ const RACE_ICONS = {
 };
 const raceIcon = (race, bodyType) => (RACE_ICONS[race] ? `${RACE_ICONS[race]}_${bodyType === 'body2' ? 'female' : 'male'}` : 'ability_druid_flightform');
 const BODY_TYPES = [['body1', 'Body 1'], ['body2', 'Body 2']];
-// Roles: a tank has the targets hit them (no NPC tank); healing is not in the trainer yet.
+// Roles: a tank has the targets hit them (no NPC tank); a healer keeps a raid alive.
 const ROLES = [
   { id: 'tank', name: 'Tank', icon: 'inv_shield_06' },
   { id: 'dps', name: 'DPS', icon: 'inv_sword_04' },
@@ -74,17 +73,17 @@ const roleOf = (spec) => (MENU_CLASSES.flatMap((c) => c.specs).find((s) => s.spe
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Specs whose rotation (APL) is behind wowsims or in doubt: a note on the class card, the spec's button and tooltip, and
-// under the specs while it is picked. Empty once they are current again.
+// Every spec is playable. Where a spec's rotation helper still does something other than wowsims' APL, its tooltip and the
+// spec step say what, in a line of its own. Remove an entry once the trainer follows wowsims there.
 export const SPEC_NOTES = {
   // wowsims 84d67ad, 202831a: Aff (Wrack) cuts Wrack after two ticks (its interruptIf); the bots channel it to its end.
-  affliction: 'Aff (Wrack): wowsims now cuts Wrack early (after two ticks, when Corruption or Bane of Agony falls off); the trainer\'s bots still channel it to its end.',
+  affliction: 'the wowsims rotation cuts Wrack after two ticks when Corruption or Bane of Agony falls off; the rotation helper here channels it to its end.',
   // wowsims PR 1323 (4c9d0d0): Restoration's raw-healing sim and APLs (chain_heal, mana_first), Healing Stream Totem.
   // wowsims 87a2622, c36977f (#1773): on exactly two targets the bear also keeps five Lacerates on the second target.
-  feralBear: 'Bear: on exactly two targets wowsims now also keeps five Lacerates on the second target (cast on the next target); the trainer\'s rotation helper cannot cast on another target yet, so it keeps them on the main target only.',
+  feralBear: 'on exactly two targets the wowsims rotation also keeps five Lacerates on the second one; the rotation helper here keeps them on your main target only.',
   // wowsims 73b7c4c: Shadow keeps Shadow Word: Pain on up to five targets (multidot).
-  shadow: 'Shadow: on several targets wowsims now keeps Shadow Word: Pain on up to five of them; the trainer\'s rotation helper cannot cast on another target yet, so it keeps it on the main target only.',
-  restoShaman: 'Restoration: wowsims now sims raw healing (Chain Heal rank 2 spam with Riptide ranks 3 and 2 kept rolling side by side, and Healing Stream Totem); the trainer has no lower Riptide ranks, Healing Stream Totem or healer rotation helper yet.',
+  shadow: 'on several targets the wowsims rotation keeps Shadow Word: Pain on up to five; the rotation helper here keeps it on your main target only.',
+  restoShaman: 'wowsims sims raw healing with lower Riptide ranks and Healing Stream Totem; those are not here, and there is no rotation helper for healers.',
 };
 const noteOf = (spec) => SPEC_NOTES[spec] || SPEC_NOTES[baseSpec(spec)] || null;
 
@@ -98,7 +97,7 @@ const specTip = (spec, title) => {
     : sim == null ? 'wowsims: not simmed yet.'
       : `wowsims: <b>${sim.tps ? `${fmt(sim.tps)} TPS` : `${fmt(sim)} DPS`}</b> <small>3:00, 1 target, preset gear and raid buffs</small>`;
   const note = noteOf(spec);
-  return `<span class="mm-tip" role="tooltip"><b class="mm-tip-title">${esc(title)}</b>${intro ? `<span>${intro.text}</span>` : ''}${note ? `<span class="mm-note">⚠ ${esc(note)}</span>` : ''}<span class="mm-tip-sim">${number}</span></span>`;
+  return `<span class="mm-tip" role="tooltip"><b class="mm-tip-title">${esc(title)}</b>${intro ? `<span>${intro.text}</span>` : ''}${note ? `<span class="mm-differs">Differs from wowsims: ${esc(note)}</span>` : ''}<span class="mm-tip-sim">${number}</span></span>`;
 };
 
 // el: the menu's container. races: { RaceOrc: { name }, ... }; classRaces: { warrior: ['RaceHuman', ...] }, the races each class can be.
@@ -145,18 +144,16 @@ export function buildMainMenu(el, { races, classRaces = {}, current, looks = nul
 
   const classStep = () => {
     const cards = MENU_CLASSES.map((c) => {
-      const playable = c.specs.some((s) => s.spec);
-      const specs = c.specs.map((s) => `<span class="mm-spec${s.spec ? '' : ' soon'}${s.spec && s.spec === baseSpec(current.spec) ? ' current' : ''}"
-          ${s.spec ? `data-spec="${s.spec}"` : ''}><img src="${iconUrl(s.icon)}" alt="">${esc(s.name)}${s.spec ? specTip(s.spec, `${s.name} ${c.name}`) : ''}</span>`).join('');
-      return `<div class="mm-card${playable ? ' playable' : ' soon'}" ${playable ? `data-class="${c.id}" role="button" tabindex="0"` : 'title="Not in the trainer yet"'}
+      const specs = c.specs.map((s) => `<span class="mm-spec${s.spec === baseSpec(current.spec) ? ' current' : ''}"
+          data-spec="${s.spec}"><img src="${iconUrl(s.icon)}" alt="">${esc(s.name)}${specTip(s.spec, `${s.name} ${c.name}`)}</span>`).join('');
+      return `<div class="mm-card playable" data-class="${c.id}" role="button" tabindex="0"
           style="--c:${CLASS_COLORS[c.id]}">
-          <div class="mm-class"><img src="${iconUrl(c.icon)}" alt=""><div><b>${c.name}</b><small>${playable ? 'Playable' : 'Coming later'}</small>${c.specs.some((s) => s.spec && noteOf(s.spec)) ? '<small class="mm-note">⚠ Rotation being updated</small>' : ''}</div></div>
+          <div class="mm-class"><img src="${iconUrl(c.icon)}" alt=""><b>${c.name}</b></div>
           <div class="mm-specs">${specs}</div>
         </div>`;
     }).join('');
     return `<header class="mm-head"><img src="assets/numen-gym-logo.png" alt="Numen Gym">
-        <div><h1>Numen Gym</h1><p>WoW Forever rotation practice. Choose your class.</p></div>
-        <button type="button" class="primary mm-new-talents" data-new-talents>Check new talents</button></header>
+        <div><h1>Numen Gym</h1><p>WoW Forever rotation practice. Choose your class.</p></div></header>
       <div class="mm-grid">${cards}</div>
       <p class="mm-foot">Each spec keeps its own character, talents, keys and bars. Numbers from <a href="https://www.wowsims.com/forever/" target="_blank" rel="noopener">wowsims Forever</a>.</p>`;
   };
@@ -174,7 +171,7 @@ export function buildMainMenu(el, { races, classRaces = {}, current, looks = nul
         <img src="${iconUrl(r.icon)}" alt="">${r.name}</button>`;
     }).join('');
     const specButtons = c.specs.filter((s) => s.spec && s.role === pick.role).map((s) => `<button type="button" class="mm-spec${s.spec === baseSpec(pick.spec) ? ' current' : ''}" data-pick-spec="${s.spec}">
-        <img src="${iconUrl(s.icon)}" alt="">${esc(s.name)}${noteOf(s.spec) ? ' <span class="mm-warn" aria-label="Rotation being updated">⚠</span>' : ''}${specTip(s.spec, `${s.name} ${c.name}`)}</button>`).join('');
+        <img src="${iconUrl(s.icon)}" alt="">${esc(s.name)}${specTip(s.spec, `${s.name} ${c.name}`)}</button>`).join('');
     // The spec's wowsims preset builds (talents, gear and rotation), when it has more than one.
     const builds = pick.spec ? buildsOf(baseSpec(pick.spec)) : [];
     const buildButtons = builds.map((k) => `<button type="button" class="mm-spec mm-build${k === pick.spec ? ' current' : ''}" data-pick-build="${k}">${esc(SPECS[k].build || SPECS[k].name)}${specTip(k, `${SPECS[k].build || SPECS[k].name} (${SPECS[k].name} ${c.name})`)}</button>`).join('');
@@ -188,7 +185,7 @@ export function buildMainMenu(el, { races, classRaces = {}, current, looks = nul
         <h2>Role</h2><div class="mm-specs">${roleButtons}</div>
         <p class="mm-hint">${pick.role === 'tank' ? 'You tank: the target attacks you, and a boss follows whoever has its aggro.' : 'A tank holds the target: alone, an NPC tanks a boss for you; in a group, the group\'s tank does.'}</p>
         <h2>Spec</h2><div class="mm-specs">${specButtons}</div>
-        ${pick.spec && noteOf(pick.spec) ? `<p class="mm-hint mm-note">⚠ ${esc(noteOf(pick.spec))}</p>` : ''}
+        ${pick.spec && noteOf(pick.spec) ? `<p class="mm-hint">Differs from wowsims: ${esc(noteOf(pick.spec))}</p>` : ''}
         ${builds.length > 1 ? `<h2>Build <small class="mm-hint">the wowsims presets: talents, gear and rotation</small></h2><div class="mm-specs">${buildButtons}</div>` : ''}
       </section>
       ${looksHtml()}
@@ -199,26 +196,9 @@ export function buildMainMenu(el, { races, classRaces = {}, current, looks = nul
       </div>`;
   };
 
-  const newTalentsStep = () => `<header class="mm-head"><img src="assets/numen-gym-logo.png" alt="Numen Gym">
-        <div><h1>New talents</h1><p>Blizzard's announced trees, to look through and try builds on. The trainer still plays on today's.</p></div>
-        <button type="button" class="ghost mm-back" data-back>← Classes</button></header>
-      <div data-new-talents-body></div>`;
-
-  let closeNewTalents = null;
   const render = () => {
-    if (closeNewTalents) { closeNewTalents(); closeNewTalents = null; }
-    el.innerHTML = `<div class="mm-box">${pick.newTalents ? newTalentsStep() : pick.cls ? characterStep() : classStep()}</div>`;
-    if (pick.newTalents) {
-      el.querySelector('[data-back]').addEventListener('click', () => { pick.newTalents = false; render(); });
-      const body = el.querySelector('[data-new-talents-body]');
-      const spec = SPECS[baseSpec(current.spec)];
-      import('./new-talents.js').then(({ mountNewTalents }) => {
-        if (body.isConnected) closeNewTalents = mountNewTalents(body, spec && spec.classId);
-      });
-      return;
-    }
+    el.innerHTML = `<div class="mm-box">${pick.cls ? characterStep() : classStep()}</div>`;
     if (!pick.cls) {
-      el.querySelector('[data-new-talents]').addEventListener('click', () => { pick.newTalents = true; render(); });
       el.querySelectorAll('[data-class]').forEach((card) => {
         const open = (spec) => {
           pick.cls = card.dataset.class;
@@ -291,5 +271,5 @@ export function buildMainMenu(el, { races, classRaces = {}, current, looks = nul
   };
 
   // Opening the menu starts at the classes.
-  return { reset: () => { Object.assign(pick, current, { cls: null, custom: {}, newTalents: false }); render(); }, set: (cur) => Object.assign(current, cur) };
+  return { reset: () => { Object.assign(pick, current, { cls: null, custom: {} }); render(); }, set: (cur) => Object.assign(current, cur) };
 }
