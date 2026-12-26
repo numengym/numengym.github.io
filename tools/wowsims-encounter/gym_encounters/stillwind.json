@@ -1,0 +1,190 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "stillwind",
+  "raid": "Hyjal Summit",
+  "name": "Tracker Stillwind",
+  "npcId": 250074,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1613704,
+  "melee": {
+    "minBaseDamage": 2061.9,
+    "swingSeconds": 1.1,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "fire",
+      "name": "Tracker Stillwind",
+      "lastsSeconds": 45.1,
+      "next": "frost"
+    },
+    {
+      "key": "frost",
+      "name": "Tracker Stillwind",
+      "lastsSeconds": 46.2,
+      "next": "fire"
+    }
+  ],
+  "enrage": {
+    "atHealth": 0.17,
+    "damage": 1.25
+  },
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1289053,
+      "name": "Multi-Shot",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "fire",
+          "landsAt": [
+            11.4
+          ],
+          "thenEvery": 21
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1294269,
+      "name": "Burning Blade",
+      "target": "tank",
+      "school": "fire",
+      "damage": 3622,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "fire",
+          "landsAt": [
+            1.5
+          ],
+          "thenEvery": 6.8
+        }
+      ]
+    },
+    {
+      "spellId": 1287976,
+      "name": "Serrated Barb",
+      "target": "raid",
+      "school": "physical",
+      "damage": 2099,
+      "castSeconds": 0.5,
+      "timers": [
+        {
+          "landsAt": [
+            16.8,
+            62.6,
+            83.3,
+            107.9,
+            153.7,
+            174.3
+          ],
+          "thenEvery": 21
+        }
+      ],
+      "raiders": 4.5,
+      "ignoresArmor": true,
+      "dot": {
+        "damage": 841,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "spellId": 1294273,
+      "name": "Chilling Blade",
+      "target": "tank",
+      "school": "frost",
+      "damage": 421,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "frost",
+          "landsAt": [
+            4
+          ],
+          "thenEvery": 2
+        }
+      ],
+      "growsTo": 11,
+      "growsEvery": 2
+    },
+    {
+      "spellId": 1288847,
+      "name": "Freezing Arrow",
+      "target": "raid",
+      "school": "frost",
+      "damage": 1302,
+      "castSeconds": 1,
+      "timers": [
+        {
+          "phase": "frost",
+          "landsAt": [
+            10.7
+          ],
+          "thenEvery": 17.1
+        }
+      ],
+      "raiders": 3
+    },
+    {
+      "spellId": 1285990,
+      "name": "Howling Wind",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "phase": "frost",
+          "landsAt": [
+            13.9
+          ],
+          "thenEvery": 29.2
+        }
+      ]
+    },
+    {
+      "spellId": 1288908,
+      "name": "Pierce Armor",
+      "target": "tank",
+      "school": "physical",
+      "damage": 1302,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "frost",
+          "landsAt": [
+            15.8
+          ],
+          "thenEvery": 21.9
+        }
+      ]
+    }
+  ],
+  "pulses": [],
+  "adds": [],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Cast, but it hits nobody, for everyone steps out of it: Multi-Shot.",
+    "Its damage to those near its target is avoided: Burning Blade.",
+    "What it leaves on the ground is avoided: Freezing Trap.",
+    "Knockbacks are left out: Howling Wind.",
+    "Two tanks take turns on him; here one takes it all: Tracker Stillwind."
+  ]
+}

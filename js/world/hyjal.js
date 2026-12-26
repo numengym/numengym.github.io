@@ -351,8 +351,9 @@ export class HyjalEncounter extends BandalarEncounter {
     if (!who) return;
     const f = who === 'me' ? this.f : who.f;
     if (who !== 'me' && who.dead) return;
-    // A bleed goes through armor.
-    const bleed = m.bleed && periodic && f.armorTakenMult ? 1 / f.armorTakenMult() : 1;
+    // A bleed goes through armor, its first hit as well (the log's Serrated Barb, Rake and Rip; the others it calls
+    // bleeds do not, and are not marked as one).
+    const bleed = m.bleed && f.armorTakenMult ? 1 / f.armorTakenMult() : 1;
     const took = f.takeDamage(amount * bleed, { school: m.school || 'physical', name: m.name, periodic });
     if (who !== 'me' && took > 0) this.flash(who.id, `-${Math.round(took)}`);
   }
@@ -371,10 +372,10 @@ export class HyjalEncounter extends BandalarEncounter {
   strike(key, m, t) {
     const list = m.on === 'tank' ? [this.tankOf(this.who)] : m.on === 'all' ? ['me', this.bots().tank, ...this.raiders()].filter(Boolean) : this.victims(m);
     if (!this.who && !m.quiet) this.a.bossSwing(m.on === 'tank');
-    // grows: harder each time in this phase, up to so many times (stacks).
-    if (m.grows) this.stack = this.stacked === this.phaseAt ? Math.min(m.grows, this.stack + 1) : 1;
+    // grows: harder in this phase, up to so many times (stacks), each time or every growsEvery times.
+    if (m.grows) this.landed = this.stacked === this.phaseAt ? this.landed + 1 : 1;
     this.stacked = m.grows ? this.phaseAt : this.stacked;
-    const amount = (m.amount || 0) * (m.grows ? this.stack : 1);
+    const amount = (m.amount || 0) * (m.grows ? Math.min(m.grows, Math.ceil(this.landed / (m.growsEvery || 1))) : 1);
     for (const who of list) {
       if (amount) this.hurt(who, amount, m);
       if (m.fear) { if (who === 'me') this.a.fear(m.fear); else who.fearedUntil = who.f.t + m.fear; }
@@ -463,7 +464,9 @@ export class HyjalEncounter extends BandalarEncounter {
       if (!x.m.on) this.a.fx.ring(b.position.x, b.position.z, 1, 28, x.m.color || 0xffb040, 0.7);
       if (x.m.on === 'zone') { this.spray(x.m); continue; }
       if (x.m.on === 'mushroom') { this.sprout(x.m, t); continue; }
-      this.hitRaid(x.m, x.m.amount, true);
+      // count: so many of the raid each time, not all of it.
+      if (x.m.count) for (const who of this.victims(x.m)) this.hurt(who, x.m.amount, x.m, true);
+      else this.hitRaid(x.m, x.m.amount, true);
       if (x.m.knockback) this.a.knockback(x.m.knockback);
     }
     this.trains = this.trains.filter((x) => x.left > 0);

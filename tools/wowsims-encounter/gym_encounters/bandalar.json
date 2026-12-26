@@ -1,0 +1,130 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "bandalar",
+  "raid": "Hyjal Summit",
+  "name": "Bandalar, Summit Guardian",
+  "npcId": 249790,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1505108,
+  "melee": {
+    "minBaseDamage": 2491.4,
+    "swingSeconds": 2,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1250494,
+      "name": "Wild Slash",
+      "target": "tank",
+      "school": "nature",
+      "damage": 5377,
+      "castSeconds": 1,
+      "timers": [
+        {
+          "landsAt": [
+            13.4
+          ],
+          "thenEvery": 20
+        }
+      ]
+    },
+    {
+      "spellId": 1250316,
+      "name": "Force of Nature",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 10,
+      "timers": [
+        {
+          "landsAt": [
+            30.3
+          ],
+          "thenEvery": 60.6
+        }
+      ],
+      "summons": {
+        "treant": [
+          7
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1250381,
+      "name": "Entangling Roots",
+      "target": "none",
+      "school": "nature",
+      "damage": 0,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "landsAt": [
+            48.8
+          ],
+          "thenEvery": 60.6
+        }
+      ]
+    },
+    {
+      "spellId": 1250396,
+      "name": "Heaven's Wrath",
+      "target": "raid",
+      "school": "nature",
+      "damage": 0,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "landsAt": [
+            51.4
+          ],
+          "thenEvery": 60.7
+        }
+      ],
+      "raiders": 3,
+      "dot": {
+        "damage": 0,
+        "everySeconds": 6,
+        "lastsSeconds": [
+          6,
+          6
+        ],
+        "burst": {
+          "spellId": 0,
+          "damage": 2450
+        }
+      }
+    }
+  ],
+  "pulses": [],
+  "adds": [
+    {
+      "key": "treant",
+      "name": "Treant",
+      "npcId": 249823,
+      "mobType": "MobTypeElemental",
+      "creatureFamily": "CreatureFamilyPlant",
+      "count": 7,
+      "health": 28634,
+      "lifeSeconds": 25,
+      "inReach": true
+    }
+  ],
+  "notes": [
+    "Measured from two kills on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "In front of him only the tank is hit: Wild Slash.",
+    "Roots are left out (a rooted raider attacks on): Entangling Roots.",
+    "Its burst hits its carrier alone (the others keep away): Heaven's Wrath.",
+    "Its 80 Nature damage to whoever hits him in melee is left out: Thorns Aura."
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "gharalis",
+  "raid": "Hyjal Summit",
+  "name": "Gharalis the Abyssal",
+  "npcId": 250075,
+  "mobType": "MobTypeUndead",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1583857,
+  "melee": {
+    "minBaseDamage": 2582.9,
+    "swingSeconds": 1.5,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "beast",
+      "name": "Gharalis the Abyssal",
+      "untilHealth": 0.621
+    },
+    {
+      "key": "ghost",
+      "name": "Kathris",
+      "untilHealth": 0.4647,
+      "melee": {
+        "minBaseDamage": 2697.1,
+        "swingSeconds": 2
+      }
+    },
+    {
+      "key": "possessed",
+      "name": "Gharalis the Abyssal",
+      "untilHealth": 0.0858,
+      "melee": {
+        "minBaseDamage": 2712.4,
+        "swingSeconds": 1.5
+      },
+      "damageTaken": 1.2
+    },
+    {
+      "key": "flees",
+      "name": "Kathris",
+      "melee": {
+        "minBaseDamage": 2697.1,
+        "swingSeconds": 2
+      }
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1263738,
+      "name": "Rotting Spit",
+      "target": "none",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "phase": "beast",
+          "landsAt": [
+            11.5
+          ],
+          "thenEvery": 17.5
+        },
+        {
+          "phase": "possessed",
+          "landsAt": [
+            6.2
+          ],
+          "thenEvery": 17.5
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1263086,
+      "name": "Boiling Scream",
+      "target": "raid",
+      "school": "physical",
+      "damage": 957,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "phase": "beast",
+          "landsAt": [
+            14.2
+          ],
+          "thenEvery": 34
+        },
+        {
+          "phase": "possessed",
+          "landsAt": [
+            11.3
+          ],
+          "thenEvery": 34
+        }
+      ],
+      "dot": {
+        "damage": 157,
+        "everySeconds": 2,
+        "lastsSeconds": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "spellId": 1298627,
+      "name": "Reeking Miasma",
+      "target": "raid",
+      "school": "nature",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "beast",
+          "landsAt": [
+            14.6
+          ],
+          "thenEvery": 18.8
+        },
+        {
+          "phase": "possessed",
+          "landsAt": [
+            8
+          ],
+          "thenEvery": 18.8
+        }
+      ],
+      "raiders": 3,
+      "dot": {
+        "damage": 343,
+        "everySeconds": 2,
+        "lastsSeconds": [
+          3,
+          7.5
+        ]
+      }
+    },
+    {
+      "spellId": 1263129,
+      "name": "Vicious Bite",
+      "target": "tank",
+      "school": "physical",
+      "damage": 7244,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "beast",
+          "landsAt": [
+            20.6
+          ],
+          "thenEvery": 21
+        },
+        {
+          "phase": "possessed",
+          "landsAt": [
+            6.8
+          ],
+          "thenEvery": 21
+        }
+      ],
+      "dot": {
+        "damage": 707,
+        "everySeconds": 1,
+        "lastsSeconds": [
+          20,
+          20
+        ]
+      }
+    }
+  ],
+  "pulses": [],
+  "adds": [],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Cast, but it hits nobody, for everyone steps out of it: Rotting Spit.",
+    "Its damage to those near its carrier is avoided: Reeking Miasma."
+  ]
+}

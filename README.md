@@ -141,7 +141,7 @@ visitors on and hands their saved settings and reports to the new address (`js/m
 | `tools/build-db.py` | The same as `build-db.ps1` for a machine without PowerShell, byte for byte; it takes local copies of wowsims' `db.json` and `spells_auto_gen.go` |
 | `js/conditions.js`, `js/data/conditions-data.js` | Where, when and against what a fight is: zone, areas, time of day, season, creature type and family, and what items and spells gain from them |
 | `tools/build-conditions.py` | Regenerates `js/data/conditions-data.js` from the same two wowsims files as `build-db.py` |
-| `tools/export-encounter.mjs`, `tools/wowsims-encounter/` | Exports a Hyjal boss as data for wowsims, and the Go boss AI (with its test) that plays such a file there. To use it, copy the folder's contents into wowsims' `sim/encounters/`, call `addGymEncounters()` in `register_all.go`'s `init()`, and run `make db` to get the boss into the encounter picker. Old Gloomlurker is the only one so far |
+| `tools/export-encounter.mjs`, `tools/wowsims-encounter/` | Exports the 13 Hyjal bosses as data for wowsims (no argument writes them all, a boss's key prints one), and the Go boss AI (with its test) that plays those files there. To use it, copy the folder's contents into wowsims' `sim/encounters/`, call `addGymEncounters()` in `register_all.go`'s `init()`, and run `make db` to get the boss into the encounter picker. Run the export again after changing a boss. What each file leaves out or estimates is in its `notes` |
 
 Refresh the item database after a wowsims update:
 

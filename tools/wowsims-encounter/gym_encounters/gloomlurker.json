@@ -1,21 +1,24 @@
 {
   "format": "numen-gym-encounter",
-  "version": 1,
+  "version": 2,
   "source": "https://numengym.github.io",
   "key": "gloomlurker",
   "raid": "Hyjal Summit",
   "name": "Old Gloomlurker",
   "npcId": 250070,
-  "mobType": "MobTypeUnknown",
+  "mobType": "MobTypeElemental",
   "level": 63,
   "mapDifficulty": 6007,
+  "raidSize": 20,
   "health": 1428900,
   "melee": {
-    "minBaseDamage": 2498,
+    "minBaseDamage": 2498.1,
+    "swingSeconds": 2,
     "spread": 0.116,
-    "attackPower": 321.4,
-    "swingSeconds": 2
+    "attackPower": 321.4
   },
+  "phases": [],
+  "mates": [],
   "abilities": [
     {
       "spellId": 1271848,
@@ -24,16 +27,20 @@
       "school": "physical",
       "damage": 1507,
       "castSeconds": 0,
-      "landsAt": [
-        20.6,
-        41.2,
-        58.3,
-        77.7,
-        95.9,
-        116.6,
-        134.8
-      ],
-      "thenEvery": 19
+      "timers": [
+        {
+          "landsAt": [
+            20.6,
+            41.2,
+            58.3,
+            77.7,
+            95.9,
+            116.6,
+            134.8
+          ],
+          "thenEvery": 19
+        }
+      ]
     },
     {
       "spellId": 1315307,
@@ -42,12 +49,18 @@
       "school": "physical",
       "damage": 0,
       "castSeconds": 3,
-      "landsAt": [
-        33.4
+      "timers": [
+        {
+          "landsAt": [
+            33.4
+          ],
+          "thenEvery": 43.7
+        }
       ],
-      "thenEvery": 43.7,
       "summons": {
-        "horror": 1
+        "horror": [
+          1
+        ]
       },
       "summonDelay": 0
     },
@@ -58,34 +71,41 @@
       "school": "physical",
       "damage": 6475,
       "castSeconds": 0,
-      "landsAt": [
-        35.2
-      ],
-      "thenEvery": 35.2
+      "timers": [
+        {
+          "landsAt": [
+            35.2
+          ],
+          "thenEvery": 35.2
+        }
+      ]
     }
   ],
+  "pulses": [],
   "adds": [
     {
       "key": "horror",
       "name": "Mist-Forgotten Horror",
-      "npcId": 990001,
+      "npcId": 257495,
       "count": 2,
       "health": 39416,
       "lifeSeconds": 30,
+      "inReach": false,
       "pulse": {
-        "spellId": 1271868,
+        "spellId": 1271867,
         "name": "Writhing Agony",
         "school": "nature",
         "damage": 343,
+        "on": "all",
         "firstSeconds": 3,
         "everySeconds": 3
       }
     }
   ],
   "notes": [
-    "Measured from one kill on Warcraft Logs (21 December 2026), so the timers are the same every pull.",
-    "Damage is before armor and resistances. Every hit lands: positions are not modelled, so nobody dodges one by moving.",
-    "In the sim a cleave always reaches the adds, which overstates it: in the raid they come at random spots.",
-    "Mournful Blow: the knockback is left out."
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Knockbacks are left out: Mournful Blow.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Mist-Forgotten Horror."
   ]
 }

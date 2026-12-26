@@ -1,0 +1,275 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "minderel",
+  "raid": "Hyjal Summit",
+  "name": "Elder Minderel",
+  "npcId": 253861,
+  "mobType": "MobTypeUnknown",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 914496,
+  "melee": {
+    "minBaseDamage": 2893.3,
+    "swingSeconds": 2,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "guarded",
+      "name": "Elder Minderel",
+      "untilDead": "huntress",
+      "stunned": true,
+      "away": true
+    },
+    {
+      "key": "freed",
+      "name": "Elder Minderel"
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1306794,
+      "name": "Lunar Rage",
+      "caster": "huntress",
+      "casterSlot": 0,
+      "target": "raid",
+      "school": "arcane",
+      "damage": 3163,
+      "castSeconds": 5,
+      "timers": [
+        {
+          "phase": "guarded",
+          "landsAt": [
+            29.9,
+            38.4
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "raiders": 4
+    },
+    {
+      "spellId": 1300821,
+      "name": "Lucent Beam",
+      "caster": "huntress",
+      "casterSlot": 1,
+      "target": "none",
+      "school": "arcane",
+      "damage": 0,
+      "castSeconds": 1,
+      "timers": [
+        {
+          "phase": "guarded",
+          "landsAt": [
+            17.4,
+            34.5,
+            55.1
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 0,
+      "name": "Blackthorne Sentinels",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            24,
+            46,
+            65,
+            88,
+            107,
+            150
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "sentinel": [
+          2
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 0,
+      "name": "Druids of the Talon",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            37,
+            67,
+            99,
+            130,
+            162
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "talon": [
+          2
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 0,
+      "name": "Druid of the Claw",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            66.6,
+            130
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "claw": [
+          1
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1331079,
+      "name": "Moonfire",
+      "target": "raid",
+      "school": "arcane",
+      "damage": 1321,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "freed",
+          "landsAt": [
+            13.7
+          ],
+          "thenEvery": 25.3
+        }
+      ],
+      "raiders": 7,
+      "dot": {
+        "damage": 842,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "spellId": 1289916,
+      "name": "Cyclone",
+      "target": "none",
+      "school": "nature",
+      "damage": 0,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "phase": "freed",
+          "landsAt": [
+            16.6
+          ],
+          "thenEvery": 42.6
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1289452,
+      "name": "Faerie Fire",
+      "target": "tank",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "freed",
+          "landsAt": [
+            18.3
+          ],
+          "thenEvery": 33
+        }
+      ]
+    }
+  ],
+  "pulses": [],
+  "adds": [
+    {
+      "key": "huntress",
+      "name": "Huntress Sylandris",
+      "npcId": 254161,
+      "count": 2,
+      "health": 251486,
+      "lifeSeconds": 75,
+      "inReach": true,
+      "atPull": true,
+      "pulse": {
+        "spellId": 1288471,
+        "name": "Glaive",
+        "school": "physical",
+        "damage": 1270,
+        "on": "some",
+        "raiders": 1,
+        "firstSeconds": 3,
+        "everySeconds": 4.8
+      }
+    },
+    {
+      "key": "sentinel",
+      "name": "Blackthorne Sentinel",
+      "npcId": 270731,
+      "count": 2,
+      "health": 8795,
+      "lifeSeconds": 16,
+      "inReach": true,
+      "runSeconds": 3
+    },
+    {
+      "key": "talon",
+      "name": "Druid of the Talon",
+      "npcId": 270764,
+      "count": 2,
+      "health": 18516,
+      "lifeSeconds": 20,
+      "inReach": false
+    },
+    {
+      "key": "claw",
+      "name": "Druid of the Claw",
+      "npcId": 270765,
+      "count": 1,
+      "health": 27774,
+      "lifeSeconds": 15,
+      "inReach": true,
+      "runSeconds": 2.6
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Cast, but it hits nobody, for everyone steps out of it: Lucent Beam, Cyclone.",
+    "The log shows no damage from it: Faerie Fire.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Druid of the Talon."
+  ]
+}

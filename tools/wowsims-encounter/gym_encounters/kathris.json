@@ -1,0 +1,203 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "kathris",
+  "raid": "Hyjal Summit",
+  "name": "Kathris the Haunted",
+  "npcId": 250077,
+  "mobType": "MobTypeUndead",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1300317,
+  "melee": {
+    "minBaseDamage": 3568.6,
+    "swingSeconds": 2,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1270498,
+      "name": "Soul Tether",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 3,
+      "atHealth": [
+        0.828,
+        0.552,
+        0.276
+      ],
+      "timers": [],
+      "summons": {
+        "soul": [
+          5,
+          8,
+          10
+        ]
+      },
+      "summonDelay": 5
+    },
+    {
+      "spellId": 1286298,
+      "name": "Fractured Soul",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 0,
+      "atHealth": [
+        0.828,
+        0.552,
+        0.276
+      ],
+      "timers": [],
+      "raiders": 8,
+      "dot": {
+        "damage": 0,
+        "everySeconds": 5,
+        "lastsSeconds": [
+          5,
+          5
+        ],
+        "burst": {
+          "spellId": 0,
+          "damage": 2054
+        }
+      }
+    },
+    {
+      "spellId": 1289433,
+      "name": "Shadow Vent",
+      "target": "none",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 0,
+      "atHealth": [
+        0.828,
+        0.552,
+        0.276
+      ],
+      "timers": [],
+      "channelSeconds": 0,
+      "avoided": true
+    },
+    {
+      "spellId": 1269404,
+      "name": "Shrouding Bolt",
+      "target": "tank",
+      "school": "shadow",
+      "damage": 3652,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "landsAt": [
+            7.3,
+            29.1,
+            111.9
+          ],
+          "thenEvery": 40
+        }
+      ]
+    },
+    {
+      "spellId": 1289435,
+      "name": "Tortured Mind",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 1729,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            15.5
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "raiders": 5
+    },
+    {
+      "spellId": 1269554,
+      "name": "Haunt",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "landsAt": [
+            21.8,
+            114.1
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "channelSeconds": 5,
+      "ticks": {
+        "count": 5,
+        "damage": 779,
+        "raiders": 10,
+        "firstSeconds": 1,
+        "everySeconds": 1
+      }
+    },
+    {
+      "spellId": 1294620,
+      "name": "Aura of Fear",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            49,
+            57,
+            60,
+            88,
+            104,
+            108,
+            138,
+            143
+          ],
+          "thenEvery": 11
+        }
+      ],
+      "raiders": 1,
+      "dot": {
+        "damage": 635,
+        "everySeconds": 1,
+        "lastsSeconds": [
+          3,
+          3
+        ]
+      }
+    }
+  ],
+  "pulses": [],
+  "adds": [
+    {
+      "key": "soul",
+      "name": "Fragmented Soul",
+      "npcId": 256819,
+      "count": 10,
+      "health": 9258,
+      "lifeSeconds": 14,
+      "inReach": false
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Its burst hits its carrier alone (the others keep away): Fractured Soul.",
+    "Cast, but it hits nobody, for everyone steps out of it: Shadow Vent.",
+    "Interrupted in time, so left out: Shriek.",
+    "The fear is left out: Aura of Fear.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Fragmented Soul.",
+    "Killed before it gets where it is going: Fragmented Soul."
+  ]
+}

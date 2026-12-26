@@ -1,0 +1,292 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "council",
+  "raid": "Hyjal Summit",
+  "name": "Council of Thorns",
+  "npcId": 250084,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 2125489,
+  "melee": {
+    "minBaseDamage": 2306.7,
+    "swingSeconds": 1.4,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "elf",
+      "name": "Council of Thorns",
+      "lastsSeconds": 6.1
+    },
+    {
+      "key": "cat",
+      "name": "Council of Thorns",
+      "lastsSeconds": 30
+    },
+    {
+      "key": "bear",
+      "name": "Council of Thorns",
+      "lastsSeconds": 30,
+      "melee": {
+        "minBaseDamage": 2999,
+        "swingSeconds": 2
+      }
+    },
+    {
+      "key": "spent",
+      "name": "Council of Thorns",
+      "lastsSeconds": 10.4,
+      "next": "cat",
+      "stunned": true,
+      "damageTaken": 1.25
+    }
+  ],
+  "mates": [
+    {
+      "key": "mave-whisperwind",
+      "name": "Mave Whisperwind",
+      "npcId": 250085
+    },
+    {
+      "key": "lady-starsong",
+      "name": "Lady Starsong",
+      "npcId": 250083
+    },
+    {
+      "key": "elder-sendariel",
+      "name": "Elder Sendariel",
+      "npcId": 250082
+    }
+  ],
+  "abilities": [
+    {
+      "spellId": 1280669,
+      "name": "Sunfire",
+      "caster": "mave-whisperwind",
+      "target": "tank",
+      "school": "fire",
+      "damage": 1140,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "landsAt": [
+            5.1
+          ],
+          "thenEvery": 6.1
+        }
+      ]
+    },
+    {
+      "spellId": 1280472,
+      "name": "Starsurge",
+      "caster": "lady-starsong",
+      "target": "tank",
+      "school": "arcane",
+      "damage": 3746,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "landsAt": [
+            20
+          ],
+          "thenEvery": 23
+        }
+      ]
+    },
+    {
+      "spellId": 1289133,
+      "name": "Mass Insect Swarm",
+      "caster": "lady-starsong",
+      "target": "raid",
+      "school": "nature",
+      "damage": 1150,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            46.2
+          ],
+          "thenEvery": 46.1
+        }
+      ],
+      "raiders": 5,
+      "dot": {
+        "damage": 1150,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          0.4,
+          4
+        ]
+      }
+    },
+    {
+      "spellId": 1280471,
+      "name": "Arcane Wrath",
+      "caster": "lady-starsong",
+      "target": "tank",
+      "school": "arcane",
+      "damage": 1002,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "landsAt": [
+            3.9
+          ],
+          "thenEvery": 2.4
+        }
+      ]
+    },
+    {
+      "spellId": 1281765,
+      "name": "Force of Nature",
+      "caster": "elder-sendariel",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            15.8
+          ],
+          "thenEvery": 35.2
+        }
+      ],
+      "summons": {
+        "treant": [
+          4
+        ]
+      },
+      "summonDelay": 6
+    },
+    {
+      "spellId": 1289130,
+      "name": "Hurricane",
+      "caster": "elder-sendariel",
+      "target": "none",
+      "school": "nature",
+      "damage": 0,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "landsAt": [
+            33.4
+          ],
+          "thenEvery": 48.5
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1289140,
+      "name": "Rake",
+      "target": "tank",
+      "school": "physical",
+      "damage": 507,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "cat",
+          "landsAt": [
+            4.8
+          ],
+          "thenEvery": 15.8
+        }
+      ],
+      "ignoresArmor": true,
+      "dot": {
+        "damage": 344,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "spellId": 1289142,
+      "name": "Ferocious Bite",
+      "target": "tank",
+      "school": "physical",
+      "damage": 902,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "cat",
+          "landsAt": [
+            6
+          ],
+          "thenEvery": 9.8
+        }
+      ]
+    },
+    {
+      "spellId": 1289141,
+      "name": "Rip",
+      "target": "tank",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "cat",
+          "landsAt": [
+            10.9
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "ignoresArmor": true,
+      "dot": {
+        "damage": 548,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "spellId": 1289144,
+      "name": "Maul",
+      "target": "tank",
+      "school": "physical",
+      "damage": 11023,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "bear",
+          "landsAt": [
+            5.2
+          ],
+          "thenEvery": 6.1
+        }
+      ]
+    }
+  ],
+  "pulses": [],
+  "adds": [
+    {
+      "key": "treant",
+      "name": "Treant",
+      "npcId": 275929,
+      "count": 6,
+      "health": 21825,
+      "lifeSeconds": 32,
+      "inReach": true,
+      "runSeconds": 3.5
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "Interrupted in time, so left out: Tranquility.",
+    "Cast, but it hits nobody, for everyone steps out of it: Hurricane."
+  ]
+}

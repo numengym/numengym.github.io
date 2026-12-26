@@ -1,0 +1,472 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "battalion",
+  "raid": "Hyjal Summit",
+  "name": "Time-Lost Battalion",
+  "npcId": 250081,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1443189,
+  "melee": {
+    "minBaseDamage": 2521,
+    "swingSeconds": 1.5,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "v1",
+      "name": "Vaelorian",
+      "untilHealth": 0.798
+    },
+    {
+      "key": "b1",
+      "name": "Basaltus",
+      "untilHealth": 0.578,
+      "melee": {
+        "minBaseDamage": 4651.4,
+        "swingSeconds": 2
+      }
+    },
+    {
+      "key": "a1",
+      "name": "Astraea",
+      "untilHealth": 0.4,
+      "melee": {
+        "minBaseDamage": 1933.3,
+        "swingSeconds": 2
+      }
+    },
+    {
+      "key": "v2",
+      "name": "Vaelorian",
+      "untilHealth": 0.265
+    },
+    {
+      "key": "b2",
+      "name": "Basaltus",
+      "untilHealth": 0.119,
+      "melee": {
+        "minBaseDamage": 4651.4,
+        "swingSeconds": 2
+      }
+    },
+    {
+      "key": "a2",
+      "name": "Astraea",
+      "melee": {
+        "minBaseDamage": 1933.3,
+        "swingSeconds": 2
+      }
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 0,
+      "name": "Reinforcements",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            22
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "archer": [
+          1
+        ],
+        "huntress": [
+          1
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 0,
+      "name": "Reinforcements",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            83
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "archer": [
+          1
+        ],
+        "dryad": [
+          1
+        ],
+        "sapling": [
+          1
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 0,
+      "name": "Reinforcements",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            141
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "archer": [
+          2
+        ],
+        "huntress": [
+          1
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1290793,
+      "name": "Chaos Brand",
+      "target": "tank",
+      "school": "fire",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "v1",
+          "landsAt": [
+            6
+          ],
+          "thenEvery": 15.8
+        },
+        {
+          "phase": "v2",
+          "landsAt": [
+            6
+          ],
+          "thenEvery": 15.8
+        }
+      ],
+      "dot": {
+        "damage": 687,
+        "everySeconds": 1,
+        "lastsSeconds": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "spellId": 1290729,
+      "name": "Fel Kindling",
+      "target": "raid",
+      "school": "fire",
+      "damage": 344,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "v1",
+          "landsAt": [
+            12.4
+          ],
+          "thenEvery": 30
+        },
+        {
+          "phase": "v2",
+          "landsAt": [
+            14
+          ],
+          "thenEvery": 30
+        }
+      ],
+      "raiders": 4.5,
+      "dot": {
+        "damage": 344,
+        "everySeconds": 1,
+        "lastsSeconds": [
+          1.3,
+          7.7
+        ]
+      }
+    },
+    {
+      "spellId": 1313152,
+      "name": "Curse of the Mountain",
+      "target": "raid",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "b1",
+          "landsAt": [
+            2
+          ],
+          "thenEvery": 17
+        },
+        {
+          "phase": "b2",
+          "landsAt": [
+            2
+          ],
+          "thenEvery": 17
+        }
+      ],
+      "raiders": 1
+    },
+    {
+      "spellId": 1291080,
+      "name": "Boulder Toss",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "phase": "b1",
+          "landsAt": [
+            14
+          ],
+          "thenEvery": 24.2
+        },
+        {
+          "phase": "b2",
+          "landsAt": [
+            14
+          ],
+          "thenEvery": 24.2
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1291107,
+      "name": "Avalanche Wave",
+      "target": "raid",
+      "school": "physical",
+      "damage": 1007,
+      "castSeconds": 4,
+      "timers": [
+        {
+          "phase": "b1",
+          "landsAt": [
+            31
+          ],
+          "thenEvery": 40
+        },
+        {
+          "phase": "b2",
+          "landsAt": [
+            31
+          ],
+          "thenEvery": 40
+        }
+      ]
+    },
+    {
+      "spellId": 1291146,
+      "name": "Phasic Rend",
+      "target": "tank",
+      "school": "arcane",
+      "damage": 865,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "a1",
+          "landsAt": [
+            5
+          ],
+          "thenEvery": 10
+        },
+        {
+          "phase": "a2",
+          "landsAt": [
+            2
+          ],
+          "thenEvery": 10
+        }
+      ],
+      "dot": {
+        "damage": 0,
+        "everySeconds": 10,
+        "lastsSeconds": [
+          10,
+          10
+        ],
+        "burst": {
+          "spellId": 1294938,
+          "damage": 871,
+          "raid": true
+        }
+      }
+    },
+    {
+      "spellId": 1291383,
+      "name": "Arcane Bloom",
+      "target": "raid",
+      "school": "arcane",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "a1",
+          "landsAt": [
+            18
+          ],
+          "thenEvery": 30
+        },
+        {
+          "phase": "a2",
+          "landsAt": [
+            6.6
+          ],
+          "thenEvery": 30
+        }
+      ],
+      "raiders": 1.5,
+      "dot": {
+        "damage": 0,
+        "everySeconds": 5,
+        "lastsSeconds": [
+          5,
+          5
+        ],
+        "burst": {
+          "spellId": 0,
+          "damage": 2977
+        }
+      }
+    },
+    {
+      "spellId": 1291149,
+      "name": "Prismatic Aegis",
+      "target": "none",
+      "school": "arcane",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "a1",
+          "landsAt": [
+            29
+          ],
+          "thenEvery": 40
+        },
+        {
+          "phase": "a2",
+          "landsAt": [
+            29
+          ],
+          "thenEvery": 40
+        }
+      ],
+      "channelSeconds": 0,
+      "avoided": true
+    }
+  ],
+  "pulses": [],
+  "adds": [
+    {
+      "key": "archer",
+      "name": "Archer",
+      "npcId": 264137,
+      "count": 2,
+      "health": 8991,
+      "lifeSeconds": 12,
+      "inReach": false,
+      "pulse": {
+        "spellId": 1294122,
+        "name": "Time-Lost Arrow",
+        "school": "physical",
+        "damage": 533,
+        "on": "some",
+        "raiders": 1,
+        "firstSeconds": 3,
+        "everySeconds": 2.4
+      }
+    },
+    {
+      "key": "huntress",
+      "name": "Huntress",
+      "npcId": 264133,
+      "count": 1,
+      "health": 18516,
+      "lifeSeconds": 18,
+      "inReach": true,
+      "runSeconds": 3,
+      "pulse": {
+        "spellId": 1289449,
+        "name": "Glaive",
+        "school": "physical",
+        "damage": 1105,
+        "on": "some",
+        "raiders": 3,
+        "firstSeconds": 3,
+        "everySeconds": 7.5
+      }
+    },
+    {
+      "key": "dryad",
+      "name": "Dryad",
+      "npcId": 264134,
+      "count": 1,
+      "health": 18516,
+      "lifeSeconds": 18,
+      "inReach": false,
+      "pulse": {
+        "spellId": 1294189,
+        "name": "Poison Spear",
+        "school": "nature",
+        "damage": 1087,
+        "on": "some",
+        "raiders": 6,
+        "firstSeconds": 2,
+        "everySeconds": 13
+      }
+    },
+    {
+      "key": "sapling",
+      "name": "Treant Sapling",
+      "npcId": 264138,
+      "count": 1,
+      "health": 8991,
+      "lifeSeconds": 8,
+      "inReach": true,
+      "runSeconds": 3.5
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "What it leaves on the ground is avoided: Fel Fire.",
+    "Its damage to those near its carrier is avoided: Fel Kindling.",
+    "Roots are left out (a rooted raider attacks on): Curse of the Mountain.",
+    "The log shows no damage from it: Curse of the Mountain.",
+    "Cast, but it hits nobody, for everyone steps out of it: Boulder Toss, Prismatic Aegis.",
+    "Knockbacks are left out: Avalanche Wave.",
+    "Its burst hits its carrier alone (the others keep away): Arcane Bloom.",
+    "The shield is left out (what it absorbs counts as damage done): Prismatic Aegis.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Archer, Dryad."
+  ]
+}

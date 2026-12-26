@@ -1,0 +1,208 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "anara",
+  "raid": "Hyjal Summit",
+  "name": "Anara Chillwind",
+  "npcId": 249787,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "armorClass": "ClassPaladin",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 1159124,
+  "melee": {
+    "minBaseDamage": 2843.8,
+    "swingSeconds": 2,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "lunar",
+      "name": "Anara Chillwind",
+      "untilHealth": 0.4
+    },
+    {
+      "key": "bulwark",
+      "name": "Anara Chillwind",
+      "lastsSeconds": 11.3
+    },
+    {
+      "key": "umbral",
+      "name": "Anara Chillwind"
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1271351,
+      "name": "Lunar Mark",
+      "target": "raid",
+      "school": "arcane",
+      "damage": 702,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "lunar",
+          "landsAt": [
+            15.1,
+            37,
+            61.3
+          ],
+          "thenEvery": 24
+        }
+      ],
+      "raiders": 3,
+      "dot": {
+        "damage": 702,
+        "everySeconds": 1,
+        "lastsSeconds": [
+          2.3,
+          7.9
+        ]
+      }
+    },
+    {
+      "spellId": 1270650,
+      "name": "Lunar Fire",
+      "target": "tank",
+      "school": "arcane",
+      "damage": 2400,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "lunar",
+          "landsAt": [
+            9.9
+          ],
+          "thenEvery": 32.8
+        }
+      ],
+      "dot": {
+        "damage": 0,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          2.7,
+          2.7
+        ],
+        "burst": {
+          "spellId": 1270830,
+          "damage": 2971
+        }
+      }
+    },
+    {
+      "spellId": 1286114,
+      "name": "Starfall",
+      "target": "none",
+      "school": "arcane",
+      "damage": 0,
+      "castSeconds": 2.5,
+      "timers": [
+        {
+          "phase": "lunar",
+          "landsAt": [
+            20.6,
+            40.4,
+            58.7
+          ],
+          "thenEvery": 19
+        }
+      ],
+      "avoided": true
+    },
+    {
+      "spellId": 1294848,
+      "name": "Lunar Cascade",
+      "target": "raid",
+      "school": "arcane",
+      "damage": 0,
+      "castSeconds": 1,
+      "timers": [
+        {
+          "phase": "bulwark",
+          "landsAt": [
+            2.2
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "channelSeconds": 9,
+      "ticks": {
+        "count": 3,
+        "damage": 1487,
+        "firstSeconds": 4,
+        "everySeconds": 3
+      }
+    },
+    {
+      "spellId": 1271352,
+      "name": "Umbral Mark",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "umbral",
+          "landsAt": [
+            7.6
+          ],
+          "thenEvery": 23
+        }
+      ],
+      "raiders": 3,
+      "dot": {
+        "damage": 1211,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          4.7,
+          5.6
+        ]
+      }
+    },
+    {
+      "spellId": 1270651,
+      "name": "Umbral Fire",
+      "target": "tank",
+      "school": "shadow",
+      "damage": 2400,
+      "castSeconds": 1.5,
+      "timers": [
+        {
+          "phase": "umbral",
+          "landsAt": [
+            17.3
+          ],
+          "thenEvery": 32.8
+        }
+      ],
+      "dot": {
+        "damage": 0,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          2.7,
+          2.7
+        ],
+        "burst": {
+          "spellId": 0,
+          "damage": 2971
+        }
+      }
+    }
+  ],
+  "pulses": [],
+  "adds": [],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "What it leaves on the ground is avoided: Collapsing Star, Umbral Collapse.",
+    "Its burst hits its carrier alone (the others keep away): Lunar Expulsion, Umbral Expulsion.",
+    "Cast, but it hits nobody, for everyone steps out of it: Starfall.",
+    "The shield is left out (what it absorbs counts as damage done): Astral Bulwark.",
+    "Knockbacks are left out: Lunar Cascade."
+  ]
+}

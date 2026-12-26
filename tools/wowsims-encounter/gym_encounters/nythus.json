@@ -1,0 +1,153 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "nythus",
+  "raid": "Hyjal Summit",
+  "name": "Nythus the Dreambound",
+  "npcId": 250078,
+  "mobType": "MobTypeDragonkin",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 2404053,
+  "melee": {
+    "minBaseDamage": 3605.7,
+    "swingSeconds": 2.5,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "dream",
+      "name": "Nythus the Dreambound",
+      "lastsSeconds": 87.2
+    },
+    {
+      "key": "waking",
+      "name": "Nythus the Dreambound",
+      "lastsSeconds": 10,
+      "stunned": true,
+      "damageTaken": 2
+    },
+    {
+      "key": "nightmare",
+      "name": "Nythus the Dreambound"
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1315237,
+      "name": "Breath of Decay",
+      "target": "tank",
+      "school": "nature",
+      "damage": 4466,
+      "castSeconds": 3,
+      "timers": [
+        {
+          "landsAt": [
+            16.3
+          ],
+          "thenEvery": 17.8
+        }
+      ]
+    },
+    {
+      "spellId": 1270262,
+      "name": "Emerald Lightning",
+      "target": "raid",
+      "school": "nature",
+      "damage": 1911,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "landsAt": [
+            11.7
+          ],
+          "thenEvery": 16.4
+        }
+      ],
+      "raiders": 1
+    },
+    {
+      "spellId": 1271000,
+      "name": "Crushing Brambles",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            34,
+            87.5,
+            138.5
+          ],
+          "thenEvery": 52
+        }
+      ],
+      "summons": {
+        "bramble": [
+          5
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1270643,
+      "name": "Unstable Dream",
+      "target": "raid",
+      "school": "nature",
+      "damage": 368,
+      "castSeconds": 5,
+      "timers": [
+        {
+          "landsAt": [
+            57.2
+          ],
+          "thenEvery": 0
+        }
+      ]
+    }
+  ],
+  "pulses": [
+    {
+      "spellId": 1270260,
+      "name": "Rootbound Agony",
+      "school": "nature",
+      "damage": 178,
+      "everySeconds": 2,
+      "firstSeconds": 2
+    }
+  ],
+  "adds": [
+    {
+      "key": "bramble",
+      "name": "Crushing Bramble",
+      "npcId": 257210,
+      "count": 5,
+      "health": 12833,
+      "lifeSeconds": 9,
+      "inReach": false,
+      "pulse": {
+        "spellId": 1271000,
+        "name": "Crushing Brambles",
+        "school": "nature",
+        "damage": 1203,
+        "on": "held",
+        "firstSeconds": 1.5,
+        "everySeconds": 1.5
+      }
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "In front of him only the tank is hit: Breath of Decay.",
+    "Hits one raider at random, not the one furthest away: Emerald Lightning.",
+    "Its damage to those near its target is avoided: Emerald Lightning.",
+    "Knockbacks are left out: Unstable Dream.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Crushing Bramble."
+  ]
+}

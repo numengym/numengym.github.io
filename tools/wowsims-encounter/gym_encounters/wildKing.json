@@ -1,0 +1,311 @@
+{
+  "format": "numen-gym-encounter",
+  "version": 2,
+  "source": "https://numengym.github.io",
+  "key": "wildKing",
+  "raid": "Hyjal Summit",
+  "name": "Valdrus Blackthorne, the Wild King",
+  "npcId": 250079,
+  "mobType": "MobTypeHumanoid",
+  "creatureFamily": "CreatureFamilyElf",
+  "level": 63,
+  "mapDifficulty": 6007,
+  "raidSize": 20,
+  "health": 2389121,
+  "melee": {
+    "minBaseDamage": 2481.9,
+    "swingSeconds": 2,
+    "spread": 0.116,
+    "attackPower": 321.4
+  },
+  "phases": [
+    {
+      "key": "elf1",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 24.7
+    },
+    {
+      "key": "spider",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 30
+    },
+    {
+      "key": "elf2",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 6.4
+    },
+    {
+      "key": "raven",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 30
+    },
+    {
+      "key": "elf3",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 15
+    },
+    {
+      "key": "lizard",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 12.8
+    },
+    {
+      "key": "gather",
+      "name": "Valdrus Blackthorne, the Wild King",
+      "lastsSeconds": 21
+    },
+    {
+      "key": "wild",
+      "name": "Valdrus Blackthorne, the Wild King"
+    }
+  ],
+  "mates": [],
+  "abilities": [
+    {
+      "spellId": 1270178,
+      "name": "Cosmic Wrath",
+      "target": "tank",
+      "school": "nature",
+      "damage": 6435,
+      "castSeconds": 2,
+      "timers": [
+        {
+          "phase": "elf1",
+          "landsAt": [
+            3
+          ],
+          "thenEvery": 2.43
+        },
+        {
+          "phase": "elf2",
+          "landsAt": [
+            3
+          ],
+          "thenEvery": 2.43
+        },
+        {
+          "phase": "elf3",
+          "landsAt": [
+            3
+          ],
+          "thenEvery": 2.43
+        }
+      ]
+    },
+    {
+      "spellId": 1269624,
+      "name": "Malignancy",
+      "target": "raid",
+      "school": "nature",
+      "damage": 1100,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "spider",
+          "landsAt": [
+            9.1
+          ],
+          "thenEvery": 9.7
+        },
+        {
+          "phase": "wild",
+          "landsAt": [
+            0.8
+          ],
+          "thenEvery": 20.7
+        }
+      ],
+      "raiders": 5,
+      "dot": {
+        "damage": 1100,
+        "everySeconds": 3,
+        "lastsSeconds": [
+          0.1,
+          5.9
+        ]
+      }
+    },
+    {
+      "spellId": 0,
+      "name": "Silken Tomb",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "spider",
+          "landsAt": [
+            15.2
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "summons": {
+        "tomb": [
+          5
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 0,
+      "name": "Convoke the Spirits",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "landsAt": [
+            83
+          ],
+          "thenEvery": 8.1
+        }
+      ],
+      "summons": {
+        "spirit": [
+          1
+        ]
+      },
+      "summonDelay": 0
+    },
+    {
+      "spellId": 1269603,
+      "name": "Dire Laceration",
+      "target": "tank",
+      "school": "physical",
+      "damage": 7257,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "raven",
+          "landsAt": [
+            12.8
+          ],
+          "thenEvery": 0
+        },
+        {
+          "phase": "wild",
+          "landsAt": [
+            2
+          ],
+          "thenEvery": 18
+        }
+      ],
+      "dot": {
+        "damage": 848,
+        "everySeconds": 2,
+        "lastsSeconds": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "spellId": 1269585,
+      "name": "Dreadful Screech",
+      "target": "raid",
+      "school": "shadow",
+      "damage": 0,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "raven",
+          "landsAt": [
+            15.2
+          ],
+          "thenEvery": 0
+        },
+        {
+          "phase": "wild",
+          "landsAt": [
+            0.8
+          ],
+          "thenEvery": 0
+        }
+      ],
+      "raiders": 5
+    },
+    {
+      "spellId": 1269904,
+      "name": "Chain Lightning",
+      "target": "tank",
+      "school": "nature",
+      "damage": 3805,
+      "castSeconds": 0,
+      "timers": [
+        {
+          "phase": "lizard",
+          "landsAt": [
+            6.7
+          ],
+          "thenEvery": 12.9
+        },
+        {
+          "phase": "wild",
+          "landsAt": [
+            12.9
+          ],
+          "thenEvery": 12.9
+        }
+      ]
+    },
+    {
+      "spellId": 1269150,
+      "name": "Wild Form",
+      "target": "none",
+      "school": "physical",
+      "damage": 0,
+      "castSeconds": 15,
+      "timers": [
+        {
+          "phase": "gather",
+          "landsAt": [
+            21
+          ],
+          "thenEvery": 0
+        }
+      ]
+    }
+  ],
+  "pulses": [
+    {
+      "spellId": 1269185,
+      "name": "Dreamfall",
+      "school": "nature",
+      "damage": 136,
+      "everySeconds": 2,
+      "firstSeconds": 32
+    }
+  ],
+  "adds": [
+    {
+      "key": "tomb",
+      "name": "Silken Tomb",
+      "npcId": 256746,
+      "count": 5,
+      "health": 10694,
+      "lifeSeconds": 8,
+      "inReach": false
+    },
+    {
+      "key": "spirit",
+      "name": "Wild Spirit",
+      "npcId": 256654,
+      "count": 3,
+      "health": 14241,
+      "lifeSeconds": 15,
+      "inReach": false
+    }
+  ],
+  "notes": [
+    "Measured from one kill on Warcraft Logs (December 2026); the timers are the same every pull. Damage is before armor and resistances.",
+    "How long an add lives is an estimate. A share of his health falls at that share of the fight's length.",
+    "The log shows no damage from it: Dreadful Screech.",
+    "Its damage to those near its target is avoided: Chain Lightning.",
+    "Out of a cleave's reach, so no target in the sim; what it does to the raid is in: Silken Tomb, Wild Spirit.",
+    "Killed before it gets where it is going: Wild Spirit.",
+    "Two tanks take turns on him; here one takes it all: Valdrus Blackthorne, the Wild King."
+  ]
+}
