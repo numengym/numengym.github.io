@@ -47,20 +47,22 @@ const PROT_GEAR = [
 // 02a36b0 #1162): the Pre-BiS Fury sources with Destiny, a sword, in place of the dual-wield pair (no known source; its
 // Strength proc rate is a log fit, EV-0132); Battleborn Armbraces, the Battleboots of Heroism (Greater Agility), Hand of
 // Justice (it beats Blackhand's Breadth on fights of 180 s and longer), Don Julio's Band and Bloodseeker, Alterac Valley
-// rewards; the Agility necklace enchant (904, wowsims 5402938).
+// rewards; the Agility necklace enchant (904, wowsims 5402938); Superior Strength (2563) on the gloves (wowsims 5ee9061).
+// No longer among wowsims' presets since ce11849 (Fury 2H commented out in its UI): the fury2h spec starts in it from here.
 export const PRE_BIS_FURY_2H_GEAR = [
   { id: 12640, enchant: 2543 }, { id: 15411, enchant: 904 }, { id: 22241 }, { id: 272414, enchant: 7667 },
-  { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 8207 },
+  { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 2563 },
   { id: 272403 }, { id: 15062, enchant: 2543 }, { id: 226857, enchant: 1887 }, { id: 272408 }, { id: 19325 },
   { id: 22321 }, { id: 11815 }, { id: 647, enchant: 1900 }, {}, { id: 19107 },
 ];
 
 // The wowsims Pre-BiS Arms set (no longer the preset since wowsims #1633; ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json): the Fury 2H set with Blackhand's
 // Breadth in place of Hand of Justice (wowsims d809f22 #1162) and the Strength necklace enchant (856) in place of
-// Agility (wowsims 5402938, bf6de8f). Destiny beats Arcanite Champion, the Blacksmithing craft, by 4 to 5 %.
+// Agility (wowsims 5402938, bf6de8f). Destiny beats Arcanite Champion, the Blacksmithing craft, by 4 to 5 %. Superior
+// Strength (2563) on the gloves since wowsims 5ee9061.
 export const PRE_BIS_ARMS_GEAR = [
   { id: 12640, enchant: 2543 }, { id: 15411, enchant: 856 }, { id: 22241 }, { id: 272414, enchant: 7667 },
-  { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 8207 },
+  { id: 252484, enchant: 1891 }, { id: 13400, enchant: 1885 }, { id: 15063, enchant: 2563 },
   { id: 272403 }, { id: 15062, enchant: 2543 }, { id: 226857, enchant: 1887 }, { id: 272408 }, { id: 19325 },
   { id: 22321 }, { id: 13965 }, { id: 647, enchant: 1900 }, {}, { id: 19107 },
 ];
@@ -695,11 +697,14 @@ const PRE_BIS_SETS = {
 // The gear each of them wore until 22 December 2026 (its BiS set): a saved character still in exactly that moves along
 // (main.js preBisGear1).
 export const BIS_DEFAULT_ITEMS = {};
+// The Pre-BiS sets wowsims no longer offers among its presets: Fury 2H since wowsims ce11849.
+const PRE_BIS_KEPT = { fury2h: PRE_BIS_FURY_2H_GEAR };
 for (const [spec, [sim, group, name]] of Object.entries(PRE_BIS_SETS)) {
   const set = WOWSIMS_PRESETS[sim].gear.find((g) => g.group === group && g.name === name);
   BIS_DEFAULT_ITEMS[spec] = SPECS[spec].loadout.items;
-  // A set wowsims renamed or dropped leaves the spec on the gear above.
-  if (set) SPECS[spec].loadout = { ...SPECS[spec].loadout, items: set.items.map((it) => (it.id ? { ...it } : {})) };
+  // A set wowsims renamed or dropped leaves the spec on the gear above, or on its Pre-BiS set kept here.
+  const items = set ? set.items : PRE_BIS_KEPT[spec];
+  if (items) SPECS[spec].loadout = { ...SPECS[spec].loadout, items: items.map((it) => (it.id ? { ...it } : {})) };
 }
 
 // ---- enchants for the presets wowsims leaves bare -----------------------------------------------------------
