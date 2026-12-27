@@ -3,7 +3,7 @@
 // Weapon on every main-hand hit), Maelstrom Weapon making
 // Lightning Bolt instant, Flurry, Elemental Devastation, Fire Nova off the fire totem, Rage of the Farseer, and your own
 // Strength of Earth and Windfury Totems for yourself. Formulas follow wowsims/forever sim/shaman/*.go.
-import { ABILITIES, ALACRITY, ENH_IMBUE, FARSEER, FLAMETONGUE, STORMSTRIKE, TALENT, WINDFURY_WEAPON } from '../../data/shaman.js';
+import { ABILITIES, ALACRITY, ENH_IMBUE, FARSEER, FLAMETONGUE, MAELSTROM_TOTEM, STORMSTRIKE, TALENT, WINDFURY_WEAPON } from '../../data/shaman.js';
 import { BUFF_GROUPS } from '../../data/buffs.js';
 import { ShamanFight } from './fight.js';
 
@@ -23,6 +23,7 @@ export class EnhancementFight extends ShamanFight {
     this.ohNext = Infinity;
     this.dual = false;
     const t = this.tal;
+    this.maelstromTotem = t.maelstromWeapon > 0 && (sheet.itemIds || []).includes(MAELSTROM_TOTEM.id);
     // Mental Dexterity: attack power from Intellect; Thundering Strikes: melee crit too.
     this.c = {
       ...sheet,
@@ -131,11 +132,17 @@ export class EnhancementFight extends ShamanFight {
       case 'rageOfTheFarseer': this.setAura(id, ab.duration); return;
       default: break;
     }
+    // Totem of the Maelstrom prices the bolt on its cast time at cast end (an instant on 1.5 s).
+    const boltCast = this.maelstromTotem && LIGHTNING_BOLTS.has(id) ? (c.instant ? 0 : this.castTime(id)) || MAELSTROM_TOTEM.instant : 0;
+    this.boltLanded = false;
     super.completeCast(c);
     // Maelstrom Weapon is spent by the Lightning Bolt it made faster, and Maelstrom Ready! goes with it; a Chain
     // Lightning takes Maelstrom Ready! off (talents_enhancement.go applyMaelstromWeapon, wowsims bc17504).
     if (LIGHTNING_BOLTS.has(id)) { this.dropAura('maelstromWeapon'); this.maelstromReady = false; }
     if (id === 'chainLightning') this.maelstromReady = false;
+    // The bolt lands after its cast spent the stacks: Totem of the Maelstrom's stack stays (item_totems.go).
+    if (boltCast && this.boltLanded
+      && this.rng() < TALENT.maelstromWeapon.ppm[this.tal.maelstromWeapon] * MAELSTROM_TOTEM.share * boltCast / 60) this.gainMaelstrom();
   }
 
   // Clearcasting stays on a Lightning Bolt that consumes five Maelstrom Weapon stacks, and on a Chain Lightning cast
@@ -161,6 +168,7 @@ export class EnhancementFight extends ShamanFight {
   }
   spellHit(id, target, opts) {
     const landed = super.spellHit(id, target, opts);
+    if (landed && LIGHTNING_BOLTS.has(id)) this.boltLanded = true;
     if (landed && STORMSTRIKE.reach.has(id) && this.stormstrikeUp(target)) this.own(target).stormstrike = 0;
     return landed;
   }
@@ -204,15 +212,18 @@ export class EnhancementFight extends ShamanFight {
     if (this.imbue === 'FlametongueWeapon') this.flametongue(target);
     // Windfury Totem's strike 10610 never procs Maelstrom Weapon (0 of 261 landed strikes in logs; Windfury Weapon's
     // strike does): wowsims 434723c / 743ed9b, talents_enhancement.go applyMaelstromWeapon.
-    if (t.maelstromWeapon && !windfury && this.rng() < TALENT.maelstromWeapon.ppm[t.maelstromWeapon] * this.c.mh.speed / 60) {
-      const a = this.aura('maelstromWeapon');
-      const max = TALENT.maelstromWeapon.maxStacks;
-      const stacks = Math.min(max, (a ? a.stacks : 0) + 1);
-      // Maelstrom Ready! goes up as the stacks reach five (a refresh at five leaves it as it is) and comes off with them.
-      if (!a) this.maelstromReady = false;
-      if (stacks === max && (!a || a.stacks < max)) this.maelstromReady = true;
-      this.setAura('maelstromWeapon', TALENT.maelstromWeapon.duration, stacks);
-    }
+    if (t.maelstromWeapon && !windfury && this.rng() < TALENT.maelstromWeapon.ppm[t.maelstromWeapon] * this.c.mh.speed / 60) this.gainMaelstrom();
+  }
+
+  // One Maelstrom Weapon stack (a melee hit's, or Totem of the Maelstrom's off a landed Lightning Bolt).
+  gainMaelstrom() {
+    const a = this.aura('maelstromWeapon');
+    const max = TALENT.maelstromWeapon.maxStacks;
+    const stacks = Math.min(max, (a ? a.stacks : 0) + 1);
+    // Maelstrom Ready! goes up as the stacks reach five (a refresh at five leaves it as it is) and comes off with them.
+    if (!a) this.maelstromReady = false;
+    if (stacks === max && (!a || a.stacks < max)) this.maelstromReady = true;
+    this.setAura('maelstromWeapon', TALENT.maelstromWeapon.duration, stacks);
   }
 
   // Improved Stormstrike: a swing you dodge or parry can make Stormstrike ready at once.

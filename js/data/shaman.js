@@ -200,6 +200,12 @@ export const CHARGED_FLAMES_TOTEM = { id: 263412, cost: 5, spells: new Set(['lig
 // periodic damage for Flame Shock (effect 2, misc 22), multiplicative as every percent modifier (wowsims 204613c,
 // item_totems.go NewSpellDataEquipAura). We model Flame Shock and Earth Shock.
 export const TOTEM_OF_RAGE = { id: 22395, dmg: 0.02 };
+// Totem of the Maelstrom (272432, dummy 1291078): a landed Lightning Bolt (not Chain Lightning, not an overload) can give
+// a Maelstrom Weapon stack at half (effect 1, 50) the talent's rate per minute, priced on the bolt's own cast time read
+// at cast end, an instant on the 1.5 s global cooldown and a hardcast under 1.5 s on its own time, no floor (EV-0344).
+// The bolt lands after the cast spent the stacks, so its stack stays (wowsims fdddefa / 2fa7651, item_totems.go; was
+// priced on the main hand's speed).
+export const MAELSTROM_TOTEM = { id: 272432, share: 0.5, instant: 1.5 };
 // The Furious Storm (450626): The Five Thunders reissue's 4-piece bonus, The Elements' 5-piece, for 27775: 65 spell
 // damage and healing for 10 sec. Its row states no chance; wowsims' override gives it 1 proc per minute (a log fit, not
 // yet validated: EV-0144), rolled by a landed white swing on the weapon's speed and by a spell cast on its cast time, at
