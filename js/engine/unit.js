@@ -542,7 +542,8 @@ export class Unit {
   // A hit on the player. Physical damage is reduced by armor, a spell's by your resistance. Returns the damage taken.
   // periodic: a tick (its rage counts double, as a spell school's does). swing: a mob's melee auto attack (a whelp's
   // bite, the training hit); any other physical hit is a special (Cleave, Tail Sweep).
-  takeDamage(amount, { school = 'physical', name = 'Boss', periodic = false, swing = false } = {}) {
+  // self: damage you deal to yourself (a Goblin Sapper Charge's hit on you).
+  takeDamage(amount, { school = 'physical', name = 'Boss', periodic = false, swing = false, self = false } = {}) {
     if (this.over || this.dead) return 0;
     const armorMult = school === 'physical' ? this.armorTakenMult() : this.resistTakenMult(school);
     // The rage a hit gives reads it after your damage taken multipliers, before armor and resistances (wowsims
@@ -551,12 +552,12 @@ export class Unit {
     const taken = this.damageTakenMult();
     const special = school === 'physical' && !periodic && !swing;
     const dmg = amount * armorMult * taken;
-    return this.suffer(dmg, special ? Math.max(0, dmg) : amount * taken, { name, school, periodic, special });
+    return this.suffer(dmg, special ? Math.max(0, dmg) : amount * taken, { name, school, periodic, special, self });
   }
 
   // Damage dmg (after mitigation; raw before it, which the rage from it counts) taken from `name`.
   // special: a physical hit that is not a melee auto attack (takeDamage).
-  suffer(dmg, raw, { name, school = 'physical', outcome = 'hit', periodic = false, special = false }) {
+  suffer(dmg, raw, { name, school = 'physical', outcome = 'hit', periodic = false, special = false, self = false }) {
     if (this.over || this.dead) return 0; // nothing lands on the dead
     // Immune (a mage's Ice Block, immuneUntil; Blessing of Protection against physical hits): nothing lands.
     const shielded = this.hasExternals && school === 'physical' && this.externalOn('physImmune');
@@ -577,7 +578,7 @@ export class Unit {
     this.emit({ type: 'hurt', amount: Math.round(dmg), name, school, outcome });
     // The rage it gives (raw): a school other than physical, a periodic tick, or a physical hit that is not a melee auto
     // attack gives twice a melee swing's (wowsims 1eb92e0, 77c8d27 sim/core/rage.go SpellDamageTakenRageMultiplier).
-    this.onDamageTaken(periodic || special || school !== 'physical' ? raw * SPELL_DAMAGE_TAKEN_RAGE_MULT : raw, dmg, outcome, school, periodic);
+    this.onDamageTaken(periodic || special || school !== 'physical' ? raw * SPELL_DAMAGE_TAKEN_RAGE_MULT : raw, dmg, outcome, school, periodic, self);
     if (this.health <= 0) {
       this.health = 0;
       this.dead = true;
@@ -1233,7 +1234,7 @@ export class Unit {
         const crits = baseSpellCrit(sp, key);
         const critRoll = () => crits && this.rng() < (this.cs.spellCrit || 0) / 100;
         if (SELF_DAMAGE.has(fx.b)) {
-          this.takeDamage(critRoll() ? amount * 2 : amount, { school: SCHOOL_OF_MASK[sp.sc] || 'physical', name });
+          this.takeDamage(critRoll() ? amount * 2 : amount, { school: SCHOOL_OF_MASK[sp.sc] || 'physical', name, self: true });
           continue;
         }
         const targets = key === 'explosive' ? this.targets.filter((t) => t.i === this.primary || this.geo.dist[t.i] <= 10) : [this.target];

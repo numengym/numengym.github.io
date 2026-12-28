@@ -170,7 +170,7 @@ export class WarriorFight extends Unit {
   spellLands() { return this.rng() >= Math.max(0, SPELL_MISS - this.hitPct('mh') / 100); }
 
   // A hit taken gives rage and can proc Enrage and Blood Craze.
-  onDamageTaken(amount, dmg, outcome, school = 'physical', periodic = false) {
+  onDamageTaken(amount, dmg, outcome, school = 'physical', periodic = false, self = false) {
     // Berserker Rage doubles it (sim/warrior/berserker_rage.go, whose amount waits on an in-game test).
     const rage = DAMAGE_TAKEN_RAGE * amount * (this.aura('berserkerRage') ? ABILITIES.berserkerRage.damageTakenRage : 1);
     this.review.rageFromDamage += rage;
@@ -181,9 +181,11 @@ export class WarriorFight extends Unit {
     // A critical strike taken always Enrages, for 5% a rank (hotfix push 115123). One Enrage is up at a time: a proc
     // for a lower percent does nothing while the running Enrage has 3 sec or more left, else it replaces it with its own
     // percent and a full duration (wowsims e395134, 7529c80, EV-0304, talents_fury.go enrageStrongerHoldsUntil).
+    // Damage you deal to yourself (a Goblin Sapper Charge's hit on you) gives no Enrage, crit or not (wowsims 37d7e38,
+    // EV-0345); it still gives rage.
     const crit = outcome === 'crit';
     const enrageChance = crit ? TALENT.enrage.critChance : school === 'physical' ? TALENT.enrage.chance : TALENT.enrage.spellChance;
-    if (this.tal.enrage && !periodic && this.rng() < enrageChance) {
+    if (this.tal.enrage && !periodic && !self && this.rng() < enrageChance) {
       const pct = this.tal.enrage * (crit ? TALENT.enrage.critDmgPerRank : TALENT.enrage.dmgPerRank);
       const running = this.aura('enrage');
       if (!(running && pct < (this.enragePct ?? 0) && running.end - this.t >= TALENT.enrage.strongerHoldsUntil)) {
