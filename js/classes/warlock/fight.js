@@ -33,6 +33,8 @@ export class WarlockFight extends CasterFight {
   }
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
+  // Cooldown On Event (wowsims 7f061eb, EV-0346): Amplify Curse 18288's 3 min (sim/warlock/talents_affliction.go) start their cooldown when the buff ends.
+  static COOLDOWN_ON_EVENT = { amplifyCurse: 'amplifyCurse' };
   static PREPULL = new Set([]);
 
   constructor(sheet, opts, rng = Math.random, encounter = null) {

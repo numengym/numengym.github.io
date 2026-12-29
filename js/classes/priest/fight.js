@@ -36,6 +36,9 @@ export class PriestFight extends CasterFight {
   }
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
+  // Cooldown On Event (wowsims 7f061eb, EV-0346): Shadowform 15473's 1.5 s category cooldown start their cooldown when the buff ends.
+  // Inner Focus does so by hand below.
+  static COOLDOWN_ON_EVENT = { shadowform: 'shadowform' };
   static PREPULL = new Set(['shadowform', 'innerFocus', 'powerInfusion', 'shadowguard', 'touchOfWeakness']);
 
   constructor(sheet, opts, rng = Math.random, encounter = null) {

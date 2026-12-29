@@ -18,6 +18,10 @@ const SPELL_CRIT_MULT = 1.5;
 export class RogueFight extends Unit {
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
+  // Cooldown On Event (wowsims 7f061eb, EV-0346): Cold Blood 14177 and Stealth 1787 (sim/rogue/talents_assassination.go,
+  // stealth.go) start their cooldown when the buff ends.
+  // Vanish's Stealth too, as wowsims' Vanish activates the Stealth aura.
+  static COOLDOWN_ON_EVENT = { coldBlood: 'coldBlood', stealth: 'stealth' };
 
   constructor(sheet, opts, rng = Math.random, encounter = null) {
     super(sheet, opts, rng, encounter);
@@ -405,6 +409,7 @@ export class RogueFight extends Unit {
     if (ab.ranged) { const why = this.rangedBlocker(id); if (why) return why; }
     if (ab.outOfCombat && this.started) return "Can't do that while in combat";
     if (id === 'stealth' && this.aura('stealth')) return 'You are already stealthed';
+    if (this.cooldownOnEventActive(id)) return 'Already active';
     if (ab.stealth && !this.aura('stealth') && !this.aura('ghostlyStrike')) return 'You must be stealthed';
     if (ab.dagger && !this.isDagger('mh')) return 'Requires a dagger in the main hand';
     if (ab.daggers && !(this.isDagger('mh') && this.isDagger('oh'))) return 'Requires a dagger in each hand';

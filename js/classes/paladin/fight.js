@@ -26,6 +26,8 @@ const LIGHT_HEALS = new Set(['holyLight', 'flashOfLight', 'holyShockHeal']);
 export class PaladinFight extends Unit {
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
+  // Cooldown On Event (wowsims 7f061eb, EV-0346): Divine Favor 20216's 2 min start their cooldown when the buff ends.
+  static COOLDOWN_ON_EVENT = { divineFavor: 'divineFavor' };
 
   constructor(sheet, opts, rng = Math.random, encounter = null) {
     super(sheet, opts, rng, encounter);
@@ -512,6 +514,7 @@ export class PaladinFight extends Unit {
     // picked in the fight's conditions. The training dummies are neither.
     if (ab.undeadOnly && !['undead', 'demon'].includes(this.cond.creature)) return `${ab.name} works only on undead and demons`;
     if (ab.paladinAura && this.aura(id)) return 'Already active';
+    if (this.cooldownOnEventActive(id)) return 'Already active';
     if (this.castTime(id) > 0 && this.geo.moving) return "Can't do that while moving";
     if (this.casting) return 'Ability is not ready yet';
     if (this.cdLeft(id) > 0) return 'Ability is not ready yet';

@@ -31,6 +31,8 @@ function pawOf(weapon, speed) {
 export class FeralFight extends Unit {
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
+  // Cooldown On Event (wowsims 7f061eb, EV-0346): Prowl 9913's 10 s category cooldown (sim/druid/prowl.go) start their cooldown when the buff ends.
+  static COOLDOWN_ON_EVENT = { prowl: 'prowl' };
 
   constructor(sheet, opts, rng = Math.random, encounter = null) {
     super(sheet, opts, rng, encounter);

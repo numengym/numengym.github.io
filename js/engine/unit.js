@@ -136,6 +136,10 @@ export class Unit {
   // The class's actions and aura names (a class module sets them): { id: { name, cost, cd, gcd, item, ... } }.
   static ABILITIES = {};
   static AURA_NAMES = {};
+  // Spells the game flags Cooldown On Event (Attributes[0] 0x2000000): { buff: ability }. Their cooldown starts again
+  // when the buff ends or is used up, and they cannot be cast while it is up (wowsims 7f061eb, sim/core/cast.go
+  // startCooldownsWhenBuffEnds, EV-0346). The cast still starts it too, as wowsims' payAndStartCooldowns does.
+  static COOLDOWN_ON_EVENT = {};
 
   // sheet: character sheet from character.js.
   // opts: { duration, targets, queueWindow, end, execute, health, moveEvery, moveFor, hitEvery, ... }
@@ -1074,6 +1078,7 @@ export class Unit {
     delete this.auras[id];
     this.rescaleSwings(hasteBefore);
     this.closeAura(id, end);
+    this.cooldownOnEvent(id);
     this.onAuraExpired(id);
   }
 
@@ -1085,6 +1090,16 @@ export class Unit {
     delete this.auras[id];
     this.rescaleSwings(hasteBefore);
     this.closeAura(id, this.t);
+    this.cooldownOnEvent(id);
+  }
+
+  cooldownOnEvent(auraId) {
+    const id = this.constructor.COOLDOWN_ON_EVENT[auraId];
+    if (id && this.A[id] && this.A[id].cd) this.cds[id] = this.t + this.cooldownFor(id);
+  }
+  // The refusal for a Cooldown On Event spell cast while its buff is up.
+  cooldownOnEventActive(id) {
+    return Object.entries(this.constructor.COOLDOWN_ON_EVENT).some(([aura, ab]) => ab === id && this.aura(aura));
   }
 
   // A haste change speeds up or slows down the swings already in progress.
