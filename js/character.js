@@ -225,7 +225,7 @@ export function computeSheet(loadout, opts = {}) {
   const zoneName = (gameZone(cond.zoneId) || ZONES.trainingGrounds).name;
 
   const s = {}; // sparse stat totals from gear, enchants and consumables
-  const pct = { critPct: 0, hitPct: 0, hastePct: 0, expertisePct: 0, consumableCrit: 0, imbueCrit: 0, spellCrit: 0, castSpeed: 0 };
+  const pct = { critPct: 0, hitPct: 0, hastePct: 0, expertisePct: 0, consumableCrit: 0, imbueCrit: 0, mhImbueCrit: 0, spellCrit: 0, castSpeed: 0 };
   const gear = [];
   const procs = [];
   const uses = {};
@@ -361,7 +361,10 @@ export function computeSheet(loadout, opts = {}) {
       weapon.flat += c.wd || 0;
       addStats(s, c.s);
       const extra = IMBUE_EXTRAS[c.id];
-      if (extra) { pct.critPct += extra.critPct || 0; pct.imbueCrit += extra.critPct || 0; pct.spellCrit += extra.spellCritPct || 0; }
+      if (extra) {
+        pct.critPct += extra.critPct || 0; pct.imbueCrit += extra.critPct || 0; pct.spellCrit += extra.spellCritPct || 0;
+        if (key === 'mhImbueId') pct.mhImbueCrit += extra.critPct || 0;
+      }
       // An oil's spell on the weapon's hits (Shadow Oil, Frost Oil).
       const oil = IMBUE_PROCS[c.id];
       if (oil) procs.push({ name: oil.name, source: c.n, icon: oil.icon, hand: key === 'mhImbueId' ? 'mh' : 'oh', ppm: 0, chance: oil.chance, icd: oil.icd, weapon: true, fx: { b: oil.spell } });
@@ -506,6 +509,7 @@ export function computeSheet(loadout, opts = {}) {
     ap: Math.round(base.ap + str * cs.apPerStr + agi * cs.apPerAgi + (s[STAT.ap] || 0) + b.ap + versusAp + (adj.ap || 0)),
     // A hunter's ranged attack power: 2 per Agility, the ranged attack power on gear; and the bow, gun or crossbow.
     imbueCritPct: pct.imbueCrit, // a stone's crit, on the weapon it sharpens (not a hunter's shots)
+    mhImbueCritPct: pct.mhImbueCrit, // the main-hand stone's share of it (a rogue's Death Mark cap)
     rap: Math.round((base.rap || 0) + agi * (cs.rangedApPerAgi || 0) + (s[RANGED_AP] || 0) + setRap + (against[RANGED_AP] || 0)),
     ranged,
     critPct: round2(cs.physCrit + agi * cs.critPerAgi + (s[STAT.crit] || 0) / RATING.crit + b.critPct + b.raidCritPct + pct.critPct + pct.consumableCrit + (racial.critPct || 0) + (adj.critPct || 0)),

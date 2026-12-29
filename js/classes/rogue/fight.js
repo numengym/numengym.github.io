@@ -244,16 +244,20 @@ export class RogueFight extends Unit {
   // Death Mark (death_mark.go): while the mark is on a target, a share of the physical damage you deal it is stored,
   // twice the share for Garrote and Rupture; the mark's own payout is not, nor poisons or other magic damage (wowsims
   // 0e240f2, EV-0192), nor Windfury Totem's strikes (wowsims 533c291, buffs.IsWindfuryTotemStrike). The cap is checked as each hit is stored, with your
-  // attack power and crit at that moment, and the store stops once it is reached (wowsims bcb3ea7, currentCap).
+  // attack power and crit at that moment, and the store stops once it is reached (wowsims bcb3ea7, currentCap). Its crit is
+  // the sheet's melee crit with the main-hand sharpening stone's and not the off-hand one's (wowsims 55f021d:
+  // PhysicalCritPercent + MHAuto().BonusCritPercent, EV-0310).
   record(key, name, amount, outcome, target = 0, icon = null) {
     super.record(key, name, amount, outcome, target, icon);
     const t = this.targets && this.targets.find((x) => x.i === target);
     const mark = t && this.own(t).deathMark;
     if (!mark || key === 'deathMark' || key === 'windfury' || !(amount > 0) || mark.end < this.t || !this.physicalKey(key)) return;
     const dm = TALENT.deathMark, points = mark.points;
-    const cap = (dm.capBase + dm.capPerPoint * points + dm.capApPerPoint * points * this.ap()) * (1 + this.critPct() / 100) * mark.coup * dm.capCoup;
+    const cap = (dm.capBase + dm.capPerPoint * points + dm.capApPerPoint * points * this.ap()) * (1 + this.markCritPct() / 100) * mark.coup * dm.capCoup;
     if (mark.stored < cap) mark.stored = Math.min(mark.stored + amount * mark.rate * (key === 'garrote' || key === 'rupture' ? 2 : 1), cap);
   }
+
+  markCritPct() { return this.critPct() - (this.c.imbueCritPct || 0) + (this.c.mhImbueCritPct || 0); }
 
   // Whether a recorded hit is physical: the poisons and Touch of the Grave are not, and an item proc is as its spell's
   // school (spell school mask 1 is physical).
