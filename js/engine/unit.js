@@ -540,16 +540,18 @@ export class Unit {
   // Armor and resistances from the class's own buffs (a paladin's Devotion and resistance auras).
   bonusArmor() { return 0; }
   resistance(school) { return 0; }
-  // A spell's average share resisted: resistance / (5 x the attacker's level 63) x 75%, at most 75%.
+  // A spell's average share resisted: resistance / (5 x the attacker's level 63) x 75%, at most 75% (wowsims f4b6410,
+  // spell_resistances.go averageResist, EV-0352).
   resistTakenMult(school) { return 1 - Math.min(0.75, 0.75 * this.resistance(school) / (5 * 63)); }
 
   // A hit on the player. Physical damage is reduced by armor, a spell's by your resistance. Returns the damage taken.
   // periodic: a tick (its rage counts double, as a spell school's does). swing: a mob's melee auto attack (a whelp's
   // bite, the training hit); any other physical hit is a special (Cleave, Tail Sweep).
-  // self: damage you deal to yourself (a Goblin Sapper Charge's hit on you).
-  takeDamage(amount, { school = 'physical', name = 'Boss', periodic = false, swing = false, self = false } = {}) {
+  // self: damage you deal to yourself (a Goblin Sapper Charge's hit on you). resist: false for a spell your resistance
+  // does not touch (a Rune's damage to you, which has no defense type).
+  takeDamage(amount, { school = 'physical', name = 'Boss', periodic = false, swing = false, self = false, resist = true } = {}) {
     if (this.over || this.dead) return 0;
-    const armorMult = school === 'physical' ? this.armorTakenMult() : this.resistTakenMult(school);
+    const armorMult = school === 'physical' ? this.armorTakenMult() : resist ? this.resistTakenMult(school) : 1;
     // The rage a hit gives reads it after your damage taken multipliers, before armor and resistances (wowsims
     // b3784e4, sim/core/rage.go); a physical special's reads the damage that lands, after armor (wowsims 77c8d27,
     // EV-0118: max(0, PostOutcomeDamage), before absorbs).
@@ -1249,7 +1251,9 @@ export class Unit {
         const crits = baseSpellCrit(sp, key);
         const critRoll = () => crits && this.rng() < (this.cs.spellCrit || 0) / 100;
         if (SELF_DAMAGE.has(fx.b)) {
-          this.takeDamage(critRoll() ? amount * 2 : amount, { school: SCHOOL_OF_MASK[sp.sc] || 'physical', name, self: true });
+          // With no defense type, the Runes' damage to their user meets no resistance (wowsims f3967b1 / f091222,
+          // consumable_explosives.go registerCasterDamageSpell, SpellFlagNoPartialResist, EV-0352).
+          this.takeDamage(critRoll() ? amount * 2 : amount, { school: SCHOOL_OF_MASK[sp.sc] || 'physical', name, self: true, resist: sp.dt != null });
           continue;
         }
         const targets = key === 'explosive' ? this.targets.filter((t) => t.i === this.primary || this.geo.dist[t.i] <= 10) : [this.target];
