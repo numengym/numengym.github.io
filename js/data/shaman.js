@@ -278,24 +278,25 @@ export const BUFFS = { greaterBlessingOfKings: true, greaterBlessingOfWisdom: 1 
 export const DEBUFFS = { curseOfElements: true, judgementOfWisdom: true };
 
 // The wowsims Enhancement defaults (ui/specs/shaman/enhancement/defaults.siml since wowsims 502b672 (#1457), was
-// builds/default.build.json of fd868ed): Dwarf, Totem of the Maelstrom, Windfury Weapon (ENH_IMBUE) and an Elemental
-// Sharpening Stone (5cfcade; was Shadow Oil); since 1e89edc and 8042428 (#1701) five pieces of The Spiritcaller's Rage
-// (Crown, Spaulders, Armor, Leggings and Treads, the last three ilvl 65) with Locket of Forbidden Love, Astral Veil,
-// Destructive Bindings, Songwood Grasps, Moonsplitter Cord, Ring of Violet Diamonds, Ring of Last Light, Heart of
-// Wyrmthalak, Darkmoon Card: Maelstrom and Wyr'raendor, the Rotcleaver (Spellblasting), same enchants (5cfcade: Destructive
-// Bindings and the Maelstrom card for Kindred Bands and Prism of Duality; was six pieces of The Five Thunders with Black
-// Dragonscale Helm, Nacreous Shell Necklace, Ironfeather Leggings and The Unstoppable Force). Its item swap set holds The
-// Unstoppable Force (Spellblasting; 5cfcade, was the Manual Crowd Pummeler with Crusader) but is off by default (no
-// enable_item_swap, swap_mh_imbue Frost Oil and imbue_mh_swap gone), so '$Using MCP' is false and the rotation never
-// swaps (f4b05de's swap at -30s and back once its Haste is over runs again if you turn the swap set on). Not modelled:
-// Hunter's Mark, Dragonbreath Chili and the Goblin Sapper Charge (extras).
+// builds/default.build.json of fd868ed): Windshaper Skyborne (041ac77, #1880; was Dwarf), Totem of the Storm (041ac77; was
+// Totem of the Maelstrom), Windfury Weapon (ENH_IMBUE) and an Elemental Sharpening Stone (5cfcade; was Shadow Oil); since
+// 8d115f3 (#1880) the Phase 1 set: five pieces of The Spiritcaller's Rage (Spaulders, Armor, Grips, Leggings and Treads,
+// all ilvl 65 but the Armor) with Thaloruun, Crown of the Wild King, Locket of Forbidden Love, Astral Veil (041ac77 keeps
+// it for the hit cap over 8d115f3's Cloak of the Verdant Conclave), Destructive Bindings, Moonsplitter Cord, Ring of Violet
+// Diamonds, Band of Fallen Ambition, Heart of Wyrmthalak, Prism of Duality and Wyr'raendor, the Rotcleaver with Crusader
+// (06c063e; was Spellblasting), same other enchants (was 1e89edc's Spiritcaller Crown, Songwood Grasps, Ring of Last Light
+// and Darkmoon Card: Maelstrom). Its item swap set holds The Blackrock Slicer (Crusader; 8d115f3, was 5cfcade's The
+// Unstoppable Force) but is off by default (no enable_item_swap, swap_mh_imbue Frost Oil and imbue_mh_swap gone), so
+// '$Using MCP' is false and the rotation never swaps (f4b05de's swap at -30s and back once its Haste is over runs again
+// if you put the Manual Crowd Pummeler in the swap set and turn it on). Not modelled: Hunter's Mark, Dragonbreath Chili
+// and the Goblin Sapper Charge (extras).
 export const ENH_TALENTS = '053303102-055030110051212151-01'; // 502b672: Ancestral Knowledge 5, Elemental Weapons 1, Improved Ghost Wolf 2, Improved Stormstrike 1, Tidal Focus 1
-export const ENH_GEAR = [ // 1e89edc (#1701), 5cfcade
-  { id: 280957, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 280956 }, { id: 278539, enchant: 7667 }, { id: 280955, enchant: 1891 },
-  { id: 278948, enchant: 7665 }, { id: 278941, enchant: 2563 }, { id: 278308 }, { id: 280954, enchant: 2543 }, { id: 280953, enchant: 8737 },
-  { id: 278921 }, { id: 278311 }, { id: 22321 }, { id: 19289 }, { id: 278217, enchant: 7662 }, {}, { id: 272432 },
+export const ENH_GEAR = [ // 8d115f3, 041ac77, 06c063e (#1880)
+  { id: 278488, enchant: 2543 }, { id: 279498, enchant: 856 }, { id: 280956 }, { id: 278539, enchant: 7667 }, { id: 280955, enchant: 1891 },
+  { id: 278948, enchant: 7665 }, { id: 280952, enchant: 2563 }, { id: 278308 }, { id: 280954, enchant: 2543 }, { id: 280953, enchant: 8737 },
+  { id: 278921 }, { id: 280212 }, { id: 22321 }, { id: 278304 }, { id: 278217, enchant: 1900 }, {}, { id: 23199 },
 ];
-export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 19323, enchant: 7662 }, {}, {}] }; // 5cfcade: The Unstoppable Force (was f4b05de's Pummeler; off by default since 1e89edc)
+export const ENH_ITEM_SWAP = { items: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { id: 13285, enchant: 1900 }, {}, {}] }; // 8d115f3: The Blackrock Slicer with Crusader (was 5cfcade's The Unstoppable Force, f4b05de's Pummeler; off by default since 1e89edc)
 export const ENH_IMBUE = 'WindfuryWeapon'; // enhancementShaman.options.classOptions.imbueMh (fd868ed; was FlametongueWeapon)
 export const ENH_CONSUMABLES = {
   flaskId: 13512, foodId: 250067, conjuredId: 12662, explosiveId: 260814, mhImbueId: 18262, // Elemental Sharpening Stone (5cfcade; was f4b05de's Shadow Oil); 1e89edc drops the Pummeler's Frost Oil (swap_mh_imbue)
