@@ -2,8 +2,7 @@
 //   sim/core/spelldata/spells_auto_gen.go  - spell damage (base points + points per level to 60), coefficients, cast
 //                                            times, costs, cooldowns; talent rank curves (generatedCurves)
 //   sim/warlock/*.go                       - how the spells, banes, curses, demons and talents behave
-// Not modelled: Hellfire, Rain of Fire, Drain Life and Drain Soul, Curse of Recklessness and Weakness, the Voidwalker
-// and Felhunter, summoning in the fight, Fel Domination.
+// Not modelled: summoning a demon in the fight (Inferno's Infernal aside), Fel Domination.
 import { TALENT_TREE_DATA, TALENT_TREES } from './warlock-talent-tree.js';
 import { PET_COMMANDS, PET_COMMAND_IDS } from './pet-commands.js';
 
@@ -116,6 +115,11 @@ export const ABILITIES = {
   // 11678 (Rank 4): an 8 s channel, 1185 mana: a wave of 220 + 0.6 x 2 levels, 8.3%, Fire every 2 s on every enemy in an
   // 8 yard area at your target (1282385).
   rainOfFire: { name: 'Rain of Fire', spellId: 11678, icon: 'spell_shadow_rainoffire', key: '', school: 'fire', cost: 1185, channel: 8, ticks: 4, tick: 221.2, coef: 0.083, radius: 8, ground: true, gcd: true, spell: true },
+  // 1122 (Summon): a 2 s cast, 1 hour, 100% of base mana (and an Infernal Stone, not counted): 200 + 100% Fire to every
+  // enemy within 10 yards of the target (22699: no class mask, so no talent of yours, crits at 150%), then the Infernal
+  // (INFERNAL) takes your demon's place for Subjugate Demon's 5 min; Demonic Sacrifice's effect stays (wowsims 4845f41 /
+  // 084d63e inferno.go, EV-0353). No preset casts it (no major cooldown).
+  inferno: { name: 'Inferno', spellId: 1122, icon: 'spell_shadow_summoninfernal', key: '', school: 'fire', castTime: 2, cd: 3600, costPct: 1, base: 200, coef: 1, radius: 10, ground: true, gcd: true, spell: true },
   curseOfElements: { name: 'Curse of the Elements', spellId: 1311680, icon: 'warlock_curse_shadow', key: 'T', school: 'shadow', cost: 200, duration: 300, dmg: 0.1, curse: true, gcd: true, spell: true },
   // 18288 (talent): 3 min: the next Bane of Agony deals 50% more.
   amplifyCurse: { name: 'Amplify Curse', spellId: 18288, icon: 'spell_shadow_contagion', key: 'G', cost: 0, cd: 180, duration: 30, talent: 'amplifyCurse' },
@@ -179,6 +183,18 @@ export const PETS = {
     melee: { avg: 0.691 * CREATURE_DPS * 2, spread: 0.162, speed: 2, ap: 258, apPerSpellDamage: 0.17, dmg: 0.8 },
   },
 };
+// Inferno's Infernal (creature 89, wowsims inferno.go, EV-0353): it takes nothing from you (no stats, haste, talents,
+// Warlock Pet Scaling, Orc's Command). It swings at the target Inferno was cast on for 2.6 times the level 60 creature's
+// 2 s swing (377.2 ±14%), first 2 s after the summon, 43% slower under Subjugate Demon (20882: A_MOD_MELEE_HASTE_3 -43,
+// symmetric: 2.86 s), from behind at a level 60 creature's table (8% miss, 6.5% dodge, 40% glancing, 5% crit less 3%);
+// it lands for 200 Fire on every enemy within 10 yards (22703) and burns those within 8 yards for 55 every 2 s
+// (Immolation 19483 / 20153: 25 + 0.5 a level), its spells at 17% miss and no crit. It leaves after 5 min or at your
+// next summon.
+export const INFERNAL = {
+  duration: 300, swing: { avg: 2.6 * CREATURE_DPS * 2, spread: 0.14, speed: 2 * 1.43, first: 2 }, crit: 0.05,
+  landing: { spellId: 22703, name: 'Inferno Effect', base: 200, radius: 10 },
+  immolation: { spellId: 20153, name: 'Immolation', base: 55, period: 2, radius: 8 },
+};
 // Demonic Sacrifice (18788): the demon given up before the fight grants its effect while no summon cancels it: the
 // Imp 15% more Shadow damage (Burning Shadow, 18789), the Succubus 15% more Fire damage (Touch of Fire, 18791).
 export const SACRIFICE = { imp: { school: 'shadow', dmg: 0.15, name: 'Burning Shadow' }, succubus: { school: 'fire', dmg: 0.15, name: 'Touch of Fire' } };
@@ -200,7 +216,7 @@ export const AFFLICTION_DOTS = ['corruption', 'siphonLife', 'baneOfAgony'];
 
 export const ACTION_BAR = [
   [...PET_COMMAND_IDS, 'firebolt', 'lashOfPain'],
-  ['shadowBolt', 'incinerate', 'searingPain', 'immolate', 'corruption', 'baneOfAgony', 'baneOfDoom', 'siphonLife', 'wrack', 'conflagrate', 'shadowburn', 'soulFire', 'deathCoil', 'drainLife', 'drainSoul', 'hellfire', 'rainOfFire'],
+  ['shadowBolt', 'incinerate', 'searingPain', 'immolate', 'corruption', 'baneOfAgony', 'baneOfDoom', 'siphonLife', 'wrack', 'conflagrate', 'shadowburn', 'soulFire', 'deathCoil', 'drainLife', 'drainSoul', 'hellfire', 'rainOfFire', 'inferno'],
   ['curseOfElements', 'curseOfRecklessness', 'curseOfWeakness', 'amplifyCurse', 'lifeTap', 'racial', 'trinket1', 'trinket2', 'weapon', 'swapWeapons', 'potion', 'offensivePotion', 'defensivePotion', 'conjured', 'explosive', 'wand'],
 ];
 export const ALL_ACTIONS = ACTION_BAR.flat();
@@ -214,8 +230,8 @@ export const AURAS = {
   sacrifice: { name: 'Demonic Sacrifice', icon: 'spell_shadow_psychicscream' },
 };
 
-export const METER_NAMES = { petMelee: 'Melee (demon)', lashOfPain: 'Lash of Pain', firebolt: 'Firebolt', demonicBrand: 'Demonic Brand' };
-export const METER_ICONS = { petMelee: 'spell_shadow_summonsuccubus', lashOfPain: 'spell_shadow_curse', firebolt: 'spell_fire_firebolt', demonicBrand: 'spell_fire_soulburn' };
+export const METER_NAMES = { petMelee: 'Melee (demon)', lashOfPain: 'Lash of Pain', firebolt: 'Firebolt', demonicBrand: 'Demonic Brand', infernalMelee: 'Melee (Infernal)', infernalLanding: 'Inferno Effect', infernalImmolation: 'Immolation (Infernal)' };
+export const METER_ICONS = { petMelee: 'spell_shadow_summonsuccubus', lashOfPain: 'spell_shadow_curse', firebolt: 'spell_fire_firebolt', demonicBrand: 'spell_fire_soulburn', infernalMelee: 'spell_shadow_summoninfernal', infernalLanding: 'spell_shadow_summoninfernal', infernalImmolation: 'spell_fire_incinerate' };
 export const THREAT_NAMES = {};
 
 // One wowsims gear set per build (ui/specs/warlock/dps/gear_sets/<build>.gear.json), the P1 set each build equips since

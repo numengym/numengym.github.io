@@ -1971,7 +1971,7 @@ function showError(text) {
 const SPIN = new Set(['whirlwind', 'whirlwindOh']);
 const OFF_HAND = new Set(['oh']);
 // A warlock's demon's hits play on the demon.
-const PET_KEYS = new Set(['petMelee', 'lashOfPain', 'firebolt', 'demonicBrand', 'bite', 'claw', 'savageRend', 'swipe', 'dismember', 'pinch', 'mine',
+const PET_KEYS = new Set(['petMelee', 'lashOfPain', 'firebolt', 'demonicBrand', 'infernalMelee', 'infernalLanding', 'infernalImmolation', 'bite', 'claw', 'savageRend', 'swipe', 'dismember', 'pinch', 'mine',
   'lightningBreath', 'thunderstomp', 'demoralizingScreech', 'tendonRip', 'web', 'scorpidPoison', 'dustCloud']);
 
 function onFightEvent(ev) {
@@ -4049,7 +4049,9 @@ function frame(now) {
     state.arena.setForm(f.form || (CLASS_ID === 'druid' && f.tal && f.tal.moonkinForm ? 'moonkin' : null));
     state.arena.setVeil({ alpha: f.aura('stealth') ? 0.5 : 1, shadow: !!f.aura('shadowform') });
     // A warlock's demon or a hunter's pet fights beside you; a Beast Mastery hunter's hawks circle the target.
-    state.arena.setPet(f.pet ? f.pet.kind : null, f.pet && f.pet.category);
+    // Inferno's Infernal in the demon's place: it just fights.
+    const infernal = !f.pet && f.infernal && f.infernal.end > f.t;
+    state.arena.setPet(f.pet ? f.pet.kind : infernal ? 'infernal' : null, f.pet ? f.pet.category : infernal ? 'warlock' : undefined);
     state.arena.setPetState(f.pet ? { engaged: f.pet.engaged, stay: f.pet.stay } : null);
     if (f.hawksUp) state.arena.setHawks(f.hawksUp());
     // A hunter holds the bow, gun or crossbow at range and the melee weapon in melee.

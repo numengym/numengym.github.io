@@ -4,7 +4,7 @@
 // (the Succubus's swings and Lash of Pain, the Imp's Firebolt) or given up to Demonic Sacrifice. Formulas follow
 // wowsims/forever sim/warlock/*.go.
 import {
-  ABILITIES, AGONIZING_FLAMES, AURAS, BANE_CAST, DESTRUCTION, IMPROVED_DRAINS, MALEVOLENCE, NIGHTFALL, PETS, PET_AUTO_ATTACK, SACRIFICE, SHADOW_DOTS, SHADOW_MASTERY_DIRECT,
+  ABILITIES, AGONIZING_FLAMES, AURAS, BANE_CAST, DESTRUCTION, IMPROVED_DRAINS, INFERNAL, MALEVOLENCE, NIGHTFALL, PETS, PET_AUTO_ATTACK, SACRIFICE, SHADOW_DOTS, SHADOW_MASTERY_DIRECT,
   AFFLICTION_DOTS, CURSES, SOUL_SHARDS, SPELL_CRIT_BONUS, SPELL_MISS, TALENT, parseTalents,
 } from '../../data/warlock.js';
 import { RATING } from '../../data/warrior.js';
@@ -22,14 +22,15 @@ const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants
 const PUSHBACK_RANKS = [0, 0.23, 0.47, 0.7];
 const DRAINS = new Set(['drainLife', 'drainSoul', 'drainMana']);
 
-// The demon's own damage (Bane of Havoc does not share it).
-const DEMON_KEYS = new Set(['petMelee', ...Object.values(PETS).map((p) => p.spell && p.spell.id).filter(Boolean)]);
+// The demon's own damage and the Infernal's (Bane of Havoc does not share it).
+const DEMON_KEYS = new Set(['petMelee', 'infernalMelee', 'infernalLanding', 'infernalImmolation', ...Object.values(PETS).map((p) => p.spell && p.spell.id).filter(Boolean)]);
 
 export class WarlockFight extends CasterFight {
   pushbackResist(c) {
     const ab = this.A[c.id] || {};
     if (DRAINS.has(c.id)) return PUSHBACK_RANKS[this.tal.felConcentration || 0] || 0;
-    return ab.school === 'fire' || c.id === 'shadowBolt' ? PUSHBACK_RANKS[this.tal.intensity || 0] || 0 : 0;
+    // Intensity's class mask (18135) does not hold Inferno's (1122).
+    return (ab.school === 'fire' && c.id !== 'inferno') || c.id === 'shadowBolt' ? PUSHBACK_RANKS[this.tal.intensity || 0] || 0 : 0;
   }
   static ABILITIES = ABILITIES;
   static AURA_NAMES = Object.fromEntries(Object.entries(AURAS).map(([id, a]) => [id, a.name]));
@@ -50,6 +51,7 @@ export class WarlockFight extends CasterFight {
     if (sacrificed && sacrificed === summon) sacrificed = null;
     this.sacrificed = sacrificed;
     this.pet = summon && PETS[summon] ? this.makePet(summon) : null;
+    this.infernal = null; // Inferno's Infernal while it is out: { target, end, loop }
   }
 
   get petOut() { return !!this.pet; }
@@ -219,6 +221,7 @@ export class WarlockFight extends CasterFight {
     }
     if (!ab.spell) return;
     if (this.needsShard(id)) this.shards--;
+    if (id === 'inferno') { this.inferno(this.target); return; }
     // Shadow Trance is spent by the instant Shadow Bolt it made.
     if (id === 'shadowBolt' && c.instant && this.aura('shadowTrance')) this.dropAura('shadowTrance');
     const target = this.target;
@@ -630,7 +633,7 @@ export class WarlockFight extends CasterFight {
 
   petSwing(loop) {
     const p = this.pet;
-    if (this.over || p.loop !== loop) return;
+    if (this.over || !p || p.loop !== loop) return; // gone: dismissed by Inferno
     const target = this.target;
     const m = p.melee;
     const hit = (this.c.spellHitPct || 0) + (TALENT.suppression.hitPct[this.tal.suppression] || 0);
@@ -657,7 +660,7 @@ export class WarlockFight extends CasterFight {
   // Its spell: on autocast as its mana and cooldown allow, or once when you queue it (the pet bar).
   petCast(loop) {
     const p = this.pet;
-    if (this.over || p.loop !== loop) return;
+    if (this.over || !p || p.loop !== loop) return;
     const s = p.spell;
     if (!s) return; // a demon that only swings
     const target = this.target;
@@ -682,6 +685,73 @@ export class WarlockFight extends CasterFight {
         this.petJudgementOfWisdom();
       }
       this.schedule(this.t + Math.max(0, s.gcd - cast), () => this.petCast(loop));
+    });
+  }
+
+  // ---- Inferno's Infernal (data/warlock.js INFERNAL) -----------------------------------------------------
+
+  // Inferno lands: its hit on every enemy within 10 yards of the target, rolled on each, while the demon out still gives
+  // its bonuses; then the demon goes (Demonic Sacrifice's effect stays) and the Infernal comes down on that target
+  // (wowsims inferno.go registerInferno, summon.go dismissDemon). A second Inferno ends the first Infernal.
+  inferno(target) {
+    const ab = ABILITIES.inferno;
+    const raw = ab.base + this.spellPower(ab.school) * ab.coef;
+    for (const t of this.areaTargets(ab.radius, ab.ground)) {
+      if (this.rng() >= this.hitChance(ab.school, ab)) { this.record('inferno', ab.name, 0, 'miss', t.i); continue; }
+      let dmg = raw * this.spellMult('inferno', ab.school, t);
+      const crit = this.rng() < this.critChance('inferno');
+      if (crit) dmg *= this.critMult('inferno', false);
+      this.record('inferno', ab.name, dmg, crit ? 'crit' : 'hit', t.i);
+    }
+    if (this.pet) { this.petDisengage(); this.pet = null; }
+    const inf = this.infernal = { target: target.i, end: this.t + INFERNAL.duration, loop: Symbol('infernal') };
+    this.schedule(inf.end, () => { if (this.infernal === inf) this.infernal = null; });
+    this.infernalArea('infernalLanding', INFERNAL.landing, inf);
+    const burn = (at) => this.schedule(at, () => {
+      if (this.over || this.infernal !== inf || at > inf.end + 1e-9) return;
+      this.infernalArea('infernalImmolation', INFERNAL.immolation, inf);
+      burn(at + INFERNAL.immolation.period);
+    });
+    burn(this.t + INFERNAL.immolation.period);
+    this.infernalSwingAt(inf, this.t + INFERNAL.swing.first);
+  }
+  // The target the Infernal fights: the one Inferno was cast on, the target you have once it is dead.
+  infernalTarget(inf) {
+    const t = this.targets[inf.target];
+    return t && !t.dead ? t : this.target;
+  }
+  // Its landing and Immolation: Fire on every enemy near its target, 17% miss, no crit, its own spell power none; your
+  // Curse of the Elements and the target's vulnerabilities count.
+  infernalArea(key, s, inf) {
+    const at = this.infernalTarget(inf);
+    const d0 = this.geo.dist[at.i];
+    for (const t of this.targets) {
+      if (t.dead || Math.abs(this.geo.dist[t.i] - d0) > s.radius) continue;
+      if (this.rng() < SPELL_MISS) { this.record(key, s.name, 0, 'miss', t.i); continue; }
+      const dmg = s.base * (1 + Math.max(this.own(t).coeEnd > this.t ? ABILITIES.curseOfElements.dmg : 0, this.enc.raid.spellDmgTaken || 0)) * this.spellVulnMult(t);
+      this.record(key, s.name, dmg, 'hit', t.i);
+    }
+  }
+  infernalSwingAt(inf, at) {
+    this.schedule(at, () => {
+      if (this.over || this.infernal !== inf || at > inf.end + 1e-9) return;
+      const target = this.infernalTarget(inf);
+      const m = INFERNAL.swing;
+      const r = this.rng();
+      let acc = PET_MELEE.miss;
+      let outcome = 'hit';
+      if (r < acc) outcome = 'miss';
+      else if (r < (acc += PET_MELEE.dodge)) outcome = 'dodge';
+      else if (r < (acc += PET_MELEE.glance)) outcome = 'glance';
+      else if (r < acc + Math.max(0, INFERNAL.crit - PET_CRIT_SUPPRESSION)) outcome = 'crit';
+      let dmg = 0;
+      if (outcome !== 'miss' && outcome !== 'dodge') {
+        dmg = (m.avg * (1 + (this.rng() * 2 - 1) * m.spread) + this.enc.raid.physDmgTaken + this.enc.physDmgTaken(target, this.t)) * this.armorMult(target);
+        if (outcome === 'glance') dmg *= PET_MELEE.glanceMult;
+        if (outcome === 'crit') dmg *= 2;
+      }
+      this.record('infernalMelee', 'Melee (Infernal)', dmg, outcome, target.i);
+      this.infernalSwingAt(inf, at + m.speed);
     });
   }
 
