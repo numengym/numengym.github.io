@@ -676,8 +676,9 @@ Object.assign(SPECS, {
 // Every spec starts in wowsims' pre-raid set (js/data/wowsims-presets.js, so a regenerated file brings a changed set
 // along); its BiS sets are on the Character tab's wowsims presets. [sim, the set's group, its name]. The Hunter turret and
 // the Rogue Sinister Strike sets serve several builds. wowsims has no set of their own for these: Restoration Shaman and
-// Druid wear the caster set of their class; Protection and Holy Paladin its placeholder of level 60 dungeon, quest and
-// crafted gear. Smite (no wowsims sim) and the Feral sets (wowsims has the one, dungeon gear) stay as they are above.
+// Druid wear the caster set of their class; Holy Paladin its placeholder of level 60 dungeon, quest and crafted gear
+// (Protection Paladin too until its Balanced Pre-BiS set, wowsims 957acba/ed2b78a). Smite (no wowsims sim) and the
+// Feral sets (wowsims has the one, dungeon gear) stay as they are above.
 const PRE_BIS_SETS = {
   fury: ['warrior/dps', 'Fury', 'Pre-BiS'], fury2h: ['warrior/dps', 'Fury 2H', 'Pre-BiS'], arms: ['warrior/dps', 'Arms', 'Pre-BiS'],
   prot: ['warrior/protection', 'Balanced', 'Pre-BiS'],
@@ -685,7 +686,7 @@ const PRE_BIS_SETS = {
   combatBs: ['rogue/dps', 'Backstab', 'Pre-raid'], subtlety: ['rogue/dps', 'Hemorrhage', 'Pre-raid'], hemoSf: ['rogue/dps', 'Hemorrhage', 'Pre-raid'],
   arcane: ['mage/dps', 'Arcane', 'Preraid'], arcaneFire: ['mage/dps', 'Arcane', 'Preraid'], fire: ['mage/dps', 'Fire', 'Preraid'], ffb: ['mage/dps', 'Fire', 'Preraid'], frost: ['mage/dps', 'Frost', 'Preraid'],
   retribution: ['paladin/retribution', 'Unsealed Wrath', 'Pre-BiS'], holyShock: ['paladin/retribution', 'Holy Shock', 'Pre-BiS'],
-  protPaladin: ['paladin/protection', undefined, 'Default'], holyPaladin: ['paladin/holy', undefined, 'Default'],
+  protPaladin: ['paladin/protection', 'Balanced', 'Pre-BiS'], holyPaladin: ['paladin/holy', undefined, 'Default'],
   shadow: ['priest/dps', undefined, 'Pre-Raid BiS'], holyPriest: ['priest/healer', undefined, 'Pre-raid'],
   elemental: ['shaman/elemental', undefined, 'Pre-Raid BiS'], restoShaman: ['shaman/elemental', undefined, 'Pre-Raid BiS'], enhancement: ['shaman/enhancement', undefined, 'Pre-Raid BiS'],
   marksmanship: ['hunter/dps', 'Turret', 'Pre-BiS'], survival: ['hunter/dps', 'Turret', 'Pre-BiS'], beastMastery: ['hunter/dps', 'Turret', 'Pre-BiS'],
@@ -708,7 +709,7 @@ for (const [spec, [sim, group, name]] of Object.entries(PRE_BIS_SETS)) {
 }
 
 // ---- enchants for the presets wowsims leaves bare -----------------------------------------------------------
-// The wowsims gear sets for these specs carry no enchants (resto on its P1 set, Protection Paladin, the priest's; the
+// The wowsims gear sets for these specs carry no enchants (resto on its P1 set, Protection Paladin's placeholder, the priest's; the
 // Feral sets are enchanted since wowsims #1256): they get the usual ones for the role, by slot (head, neck, shoulders,
 // back, chest, wrist, hands, waist, legs, feet, rings, trinkets, main hand, off hand, ranged). Casters as wowsims'
 // Balance pre-raid set has them (Balance itself plays that set with its own enchants, wowsims a6b8a65; the cloak bare since
