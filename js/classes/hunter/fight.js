@@ -9,6 +9,7 @@ import {
 } from '../../data/hunter.js';
 import { SPELL_MISS } from '../../data/mage.js';
 import { CasterFight } from '../caster.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 
 const HOME = 12; // the turret builds' shooting spot, in yards
 // The pet's and the hawks' melee against a level 63 boss from behind it: as the warlock's demon (warlock/fight.js), a
@@ -279,8 +280,10 @@ export class HunterFight extends CasterFight {
 
   // Lacerating Strikes: a share of the bite over 21 s. A new bite replaces the bleed outright, even when it ticks for
   // less: the unticked damage is lost and the new share starts a full 7 ticks on a new timer (wowsims 774fc18,
-  // talents_survival.go registerLaceratingStrikes).
-  lacerate(target, amount) {
+  // talents_survival.go registerLaceratingStrikes). The share loses what the target's level takes off (LEVEL_DAMAGE_MULT,
+  // wowsims 36b17db).
+  lacerate(target, share) {
+    const amount = share * LEVEL_DAMAGE_MULT;
     const L = TALENT.laceratingStrikes;
     const own = this.own(target);
     const token = Symbol('lacerate');

@@ -8,6 +8,7 @@ import { ABILITIES, AURAS, BENEDICTION, PALADIN_AURAS, SEALS, SEAL_DURATION, SPE
 import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { RATING } from '../../data/warrior.js';
 import { Unit, attackTable } from '../../engine/unit.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 
 const LIBRAM_OF_LAW = 272435;     // +4% Judgement of Righteousness, of Fury and of Command
 const LIBRAM_OF_FERVOR = 23203;   // +48 Seal of the Crusader attack power, +33 Judgement of the Crusader
@@ -342,8 +343,9 @@ export class PaladinFight extends Unit {
       const ab = ABILITIES.sealOfFury;
       const before = this.meter.sealOfFuryProc ? this.meter.sealOfFuryProc.damage : 0;
       this.holyMelee('sealOfFuryProc', 'Seal of Fury', () => (ab.procBase + ab.procCoef * spJotc) * this.improvedSeals(), target, { critOnly: true });
-      // With a shield on, all the Holy damage (shieldShare) becomes an absorb shield too (the newest replaces the last).
-      if (this.c.shield) this.sofShield = (this.meter.sealOfFuryProc.damage - before) * ab.shieldShare;
+      // With a shield on, all the Holy damage (shieldShare) becomes an absorb shield too (the newest replaces the last),
+      // less what the target's level takes off (LEVEL_DAMAGE_MULT; seal_of_fury.go, wowsims 36b17db).
+      if (this.c.shield) this.sofShield = (this.meter.sealOfFuryProc.damage - before) * ab.shieldShare * LEVEL_DAMAGE_MULT;
     }
   }
 

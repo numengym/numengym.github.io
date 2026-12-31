@@ -29,6 +29,10 @@ export const RAID_WEAPON_DEBUFFS = {
 const WIELDER_OTHER_HITS_PER_MINUTE = 48;
 const WIELDER_STRIKE_DODGE_CHANCE = 0.065;
 export const BOSS_ARMOR = 3731; // the wowsims Raid Target, level 63
+// The share of a hit on a level 63 target that a copy, burn, bleed, shield or leech heal made of the hit keeps: a level 60
+// creature's health over a level 63 one's, 4365 / 4763 = 0.916 (sim/core/health.go LevelBasedDamageMultiplier,
+// base_stats_auto_gen.go; wowsims 79d14a5 / 36b17db, EV-0355). The hit itself takes none of it.
+export const LEVEL_DAMAGE_MULT = 4365 / 4763;
 
 export class Encounter {
   constructor({ targets = 1, raid = {}, rng = Math.random } = {}) {

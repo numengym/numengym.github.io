@@ -6,6 +6,7 @@ import {
 } from '../../data/rogue.js';
 import { RANGE } from '../../data/warrior.js';
 import { Unit } from '../../engine/unit.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 import { DB } from '../../data/db.js';
 
 const WEAPON = { axe: 1, dagger: 2, fist: 3, mace: 4, sword: 9 }; // wowsims WeaponType
@@ -217,7 +218,7 @@ export class RogueFight extends Unit {
       if (outcome === 'crit') dmg *= this.critMultiplier(true, id);
     }
     this.record(id, name, dmg, outcome, target.i);
-    if (dmg > 0) this.afterDeal(id, dmg, target);
+    if (dmg > 0) this.afterDeal(id, dmg / this.armorMult(target), target);
     this.afterMelee(outcome, target, { hand, yellow: true, id: cast });
     if (this.landed(outcome) && hand === 'mh') this.maybeWindfury(); // every main-hand ability, Kick included (wowsims 8f415b4)
     return outcome;
@@ -291,11 +292,13 @@ export class RogueFight extends Unit {
 
   // Blade Flurry: a melee hit also hits the next enemy for the same damage, with the first target's armor taken
   // out and the second target's put in (talents_combat.go registerBladeFlurry, spell 1230700 since wowsims 088fc4e,
-  // 22482 before: result.Damage / ArmorAndResistanceMultiplier, SpellFlagPhysicalSchoolDamage; wowsims 4bbdee2, EV-0233).
-  afterDeal(key, dmg, from) {
+  // 22482 before: result.Damage / ArmorAndResistanceMultiplier, SpellFlagPhysicalSchoolDamage; wowsims 4bbdee2, EV-0233),
+  // less the share the first target's level takes off (LEVEL_DAMAGE_MULT, wowsims 36b17db). `preArmor` is the hit with
+  // its target's armor taken out, as Unit.deal passes it for the swings.
+  afterDeal(key, preArmor, from) {
     if (!this.aura('bladeFlurry') || key === 'bladeFlurryHit' || key.startsWith('proc')) return;
     const other = this.targets.find((t) => t.i !== from.i && !t.dead && this.geo.dist[t.i] <= RANGE.whirlwind);
-    if (other) this.record('bladeFlurryHit', 'Blade Flurry', dmg / this.armorMult(from) * this.armorMult(other), 'hit', other.i);
+    if (other) this.record('bladeFlurryHit', 'Blade Flurry', preArmor * LEVEL_DAMAGE_MULT * this.armorMult(other), 'hit', other.i);
   }
 
   // The poison on a hand, off a landed melee hit with it (poisons.go registerPoisonProc).
@@ -577,7 +580,7 @@ export class RogueFight extends Unit {
         }
         this.record(id, ab.name, dmg, outcome, target.i);
         if (this.dual) {
-          if (dmg > 0) this.afterDeal(id, dmg, target);
+          if (dmg > 0) this.afterDeal(id, dmg / this.armorMult(target), target);
           this.afterMelee(outcome, target, { hand: 'oh', yellow: true, id });
           this.maybeWindfury(); // Always Hit: it always lands
         }
@@ -718,7 +721,7 @@ export class RogueFight extends Unit {
     dmg *= this.damageMult() * this.armorMult(target);
     if (outcome === 'crit') dmg *= this.critMultiplier(true, key);
     this.record(key, `Mutilate (${hand === 'mh' ? 'Main Hand' : 'Off Hand'})`, dmg, outcome, target.i);
-    this.afterDeal(key, dmg, target);
+    this.afterDeal(key, dmg / this.armorMult(target), target);
     this.afterMelee(outcome, target, { hand, yellow: true, id: key });
   }
 

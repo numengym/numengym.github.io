@@ -5,6 +5,7 @@ import {
   parseTalents,
 } from '../../data/warrior.js';
 import { EXECUTE_PHASE, Unit } from '../../engine/unit.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 
 const WEAPON = { axe: 1, mace: 4, polearm: 6, staff: 8, sword: 9 }; // wowsims WeaponType
 // Usable before the pull without starting the fight (the wowsims APLs' pre-pull: Berserker Rage at -4.5 s,
@@ -395,7 +396,10 @@ export class WarriorFight extends Unit {
   // hears it, while equip procs do; the normalized hit (26654) is a main-hand weapon hit, which the main hand's
   // procs hear (wowsims f0fb975 / 52f8552). The copy takes the hit's damage with your damage bonuses already in it,
   // and they apply to it again, except Two-Handed Weapon Specialization, which needs a weapon the copy lacks and so
-  // counts once (talents_arms.go registerSweepingStrikes, EV-0182, wowsims 83185ed / 1cbe25b).
+  // counts once (talents_arms.go registerSweepingStrikes, EV-0182, wowsims 83185ed / 1cbe25b). The copy keeps the share
+  // of the first target's level (LEVEL_DAMAGE_MULT, wowsims 79d14a5); the normalized hit does not. The second target's
+  // percent damage taken applies to the copy and its flat physical damage taken adds nothing (SpellFlagIgnoreTarget-
+  // FlatPhysical): no target here carries a percent of its own, so only the level factor moves a number.
   afterDeal(key, preArmor, from) {
     const a = this.aura('sweepingStrikes');
     if (!a || NO_SWEEP.has(key) || key.startsWith('proc')) return;
@@ -407,7 +411,7 @@ export class WarriorFight extends Unit {
     const twoHandSpec = this.c.mh.twoHand ? 1 + this.tal.twohandedWeaponSpecialization * TALENT.twohandedWeaponSpecialization.dmgPerRank : 1;
     const raw = normalized ? this.weaponDamage('mh', true) * this.damageMult() : preArmor * this.damageMult() / twoHandSpec;
     if (normalized) this.normalizedSweep(raw, other);
-    else this.record('sweepingStrikes', 'Sweeping Strikes', raw * this.armorMult(other), 'hit', other.i);
+    else this.record('sweepingStrikes', 'Sweeping Strikes', raw * LEVEL_DAMAGE_MULT * this.armorMult(other), 'hit', other.i);
     this.rollProcs('mh', false, other, !normalized);
     // The copied hit 12723 has no defense type, so it is no melee attack and never rolls Windfury Totem (0 of 490 in
     // logs); the normalized hit 26654 rolls it (wowsims 0e8c4a7 / 6f86c3c, core/buffs/drivers.go).

@@ -6,6 +6,7 @@ import {
 } from '../../data/mage.js';
 import { RATING } from '../../data/warrior.js';
 import { CasterFight } from '../caster.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 
 // 400573 as of hotfix 113531 (wowsims 5508974): 12% of Intellect as spell damage, Arcane Blast 100% more per charge, 18 s.
 const ARCANE_CHARGES = { max: 4, duration: 18, intShare: 0.12, costPerStack: 1 };
@@ -527,8 +528,10 @@ export class MageFight extends CasterFight {
     }
   }
 
-  // Ignite (412538): two ticks over 4 s; a new crit adds its share to what has not ticked and starts again.
-  ignite(target, amount) {
+  // Ignite (412538): two ticks over 4 s; a new crit adds its share to what has not ticked and starts again. The share
+  // loses what the target's level takes off (LEVEL_DAMAGE_MULT; talents_fire.go registerIgnite, wowsims 36b17db).
+  ignite(target, share) {
+    const amount = share * LEVEL_DAMAGE_MULT;
     const own = this.own(target);
     const { duration, period } = TALENT.ignite;
     const ticks = duration / period;

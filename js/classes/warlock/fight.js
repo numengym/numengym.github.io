@@ -9,6 +9,7 @@ import {
 } from '../../data/warlock.js';
 import { RATING } from '../../data/warrior.js';
 import { CasterFight } from '../caster.js';
+import { LEVEL_DAMAGE_MULT } from '../../engine/target.js';
 
 const PET_CRIT_SUPPRESSION = 0.03; // a level 63 boss, as your melee
 const PET_MELEE = { miss: 0.08, dodge: 0.065, glance: 0.4, glanceMult: 0.65 };
@@ -393,14 +394,15 @@ export class WarlockFight extends CasterFight {
   }
 
   // Your damage to any other target: Bane of Havoc's target takes 15% of it as well (as dealt, nothing modifies it
-  // again; your demon's does not count).
+  // again; your demon's does not count), less what the hit target's level takes off (LEVEL_DAMAGE_MULT; bane_of_havoc.go,
+  // wowsims 36b17db).
   record(key, name, amount, outcome, target = 0, icon = null) {
     super.record(key, name, amount, outcome, target, icon);
     const h = this.havocOn;
     if (h == null || !(amount > 0) || target === h || key === 'baneOfHavoc' || DEMON_KEYS.has(key)) return;
     const t = this.targets[h];
     if (!t || t.dead || !(this.own(t).baneOfHavocEnd > this.t)) return;
-    super.record('baneOfHavoc', ABILITIES.baneOfHavoc.name, amount * ABILITIES.baneOfHavoc.share, 'hit', h);
+    super.record('baneOfHavoc', ABILITIES.baneOfHavoc.name, amount * ABILITIES.baneOfHavoc.share * LEVEL_DAMAGE_MULT, 'hit', h);
   }
 
   // Nightfall: a Corruption, Wrack or drain tick can make the next Shadow Bolt instant.
@@ -447,7 +449,7 @@ export class WarlockFight extends CasterFight {
           const crit = this.rng() < this.critChance(id);
           if (crit) dmg *= this.critMult(id, true);
           this.record(id, ab.name, dmg, crit ? 'crit' : 'hit', target.i);
-          if (ab.heals) this.selfHeal(dmg);
+          if (ab.heals) this.selfHeal(dmg * LEVEL_DAMAGE_MULT); // a leech heal loses the target's level share (core/health.go RegisterLeechHeal, wowsims 36b17db)
           if (NIGHTFALL.has(id)) this.rollNightfall();
         }
         if (k === ab.ticks) { this.endWrack(c); this.casting = null; this.emit({ type: 'castEnd', id }); }
