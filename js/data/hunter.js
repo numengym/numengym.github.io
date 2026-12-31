@@ -121,7 +121,7 @@ export const PET_SPELLS = {
 export const PET_CHARGE = { name: 'Charge', spellId: 27685, icon: 'ability_hunter_pet_boar', cost: 35, cd: 25, minRange: 8, maxRange: 25, speed: 3, ap: 490 };
 // The families (pet_families_auto_gen.go): the Tamed Pet Passive's damage (its first effect) and what each casts,
 // longest cooldown first (the order it casts in while it walks in; in melee range autocast picks evenly among what it
-// can cast, every 0.8 s: wowsims a67b8e3, fight.js petAct). The keys are the arena's models.
+// can cast, every 0.81 s: wowsims 2ea3736, fight.js petAct). The keys are the arena's models.
 const fam = (name, dmg, spells, extra = {}) => ({ name, dmg, ...extra, abilities: spells.map((id) => ({ id, ...PET_SPELLS[id] })).sort((a, b) => b.cd - a.cd) });
 export const PET_FAMILIES = {
   bat: fam('Bat', 0.07, ['bite']),

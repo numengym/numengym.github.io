@@ -16,6 +16,7 @@ const PET_MELEE = { miss: 0.08, dodge: 0.065, glance: 0.4, glanceMult: 0.65 };
 const ORC_COMMAND = 1.05; // Orc: your demons deal 5% more (sim/core/racials.go applyCommand)
 const SUCCUBUS_START = 1; // the Succubus walks in from your side before its first swing
 const DEMON_SPEED = 7; // yards a second, walking back in after a recall
+const PET_AUTOCAST_STEP = 0.81; // a demon's autocast picks only on the fight's 0.81 s steps (wowsims 2ea3736/da4c237 core/pet.go PetAutocastStep, warlock pets.go ExecuteCustomRotation, EV-0187)
 const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants.go PetUpdateInterval)
 
 // Intensity (wowsims/forever 18135): Destruction spells (Shadow Bolt and the fire ones) are pushed back 23/47/70% less;
@@ -659,7 +660,10 @@ export class WarlockFight extends CasterFight {
     this.petSwingAt(this.t + m.speed / p.ownerMelee, loop);
   }
 
-  // Its spell: on autocast as its mana and cooldown allow, or once when you queue it (the pet bar).
+  // Its spell: on autocast as its mana and cooldown allow, looked at on each autocast step of the fight's clock (a
+  // Firebolt that ends between two steps waits for the next, so the Imp casts every 2.43 s; out of mana it looks again
+  // each step, so a Life Tap's mana is used at the next one: wowsims 2ea3736/da4c237 pets.go ExecuteCustomRotation), or
+  // once when you queue it (the pet bar), as soon as its mana and cooldown allow.
   petCast(loop) {
     const p = this.pet;
     if (this.over || !p || p.loop !== loop) return;
@@ -667,8 +671,17 @@ export class WarlockFight extends CasterFight {
     if (!s) return; // a demon that only swings
     const target = this.target;
     if (!p.autocast[s.id] && p.queued !== s.id) { p.idle = true; return; }
-    const wait = Math.max(this.petManaIn(s.cost), (p.spellReady || 0) - this.t);
-    if (wait > 0) { this.schedule(this.t + Math.max(0.1, wait), () => this.petCast(loop)); return; }
+    if (p.queued !== s.id) {
+      const k = Math.round(this.t / PET_AUTOCAST_STEP);
+      const onStep = Math.abs(this.t - k * PET_AUTOCAST_STEP) < 1e-6;
+      if (!onStep || this.petManaIn(s.cost) > 0 || (p.spellReady || 0) > this.t + 1e-9) {
+        this.schedule((Math.floor(this.t / PET_AUTOCAST_STEP + 1e-6) + 1) * PET_AUTOCAST_STEP, () => this.petCast(loop));
+        return;
+      }
+    } else {
+      const wait = Math.max(this.petManaIn(s.cost), (p.spellReady || 0) - this.t);
+      if (wait > 0) { this.schedule(this.t + Math.max(0.1, wait), () => this.petCast(loop)); return; }
+    }
     if (p.queued === s.id) p.queued = null;
     p.mana -= s.cost;
     const cast = (s.castTime || 0) / p.ownerCast;

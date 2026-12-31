@@ -18,7 +18,7 @@ const PET_MELEE = { miss: 0.08, dodge: 0.065, glance: 0.4, glanceMin: 0.55, glan
 const MELEE_REACH = 4; // where the pet stops, in yards (wowsims MoveTo(MaxMeleeRange - 1))
 const ORC_COMMAND = 1.05; // Orc: your pet deals 5% more; not the hawks, guardians (sim/core/racials.go applyCommand, a5b7898, EV-0270)
 const RANGE_MELEE = 5; // the melee abilities' reach, in yards (as the engine's melee range)
-const PET_AUTOCAST_STEP = 0.8; // the pet's autocast decides in steps this long, two after a cast (wowsims a67b8e3 pets.go)
+const PET_AUTOCAST_STEP = 0.81; // the pet's autocast decides in steps this long, two after a cast (wowsims 2ea3736 core/pet.go PetAutocastStep, EV-0187; was 0.8)
 const PET_HEARTBEAT = 5.25; // the pet heartbeat, in seconds (sim/core/constants.go PetUpdateInterval)
 
 const NO_RANGED = { name: 'No ranged weapon', min: 1, max: 1, speed: 3, norm: 2.8, flat: 0 };
@@ -1037,7 +1037,7 @@ export class HunterFight extends CasterFight {
     this.petSwingAt(this.t + s.speed / this.petHaste());
   }
 
-  // The pet's abilities. Autocast decides in 0.8 s steps, two of them after a cast, and picks evenly among what it
+  // The pet's abilities. Autocast decides in 0.81 s steps, two of them after a cast, and picks evenly among what it
   // can cast (wowsims 8f08858 pets.go castRandomReady, EV-0187). It holds a row that reaches more than one enemy
   // (cleave: Savage Rend, Swipe, Mine!...) while one enemy is up, and casts Dust Cloud only onto an enemy without the
   // pet's Dust Cloud (petAutocasts). One you ask for goes out at once. Walking in, the first that reaches from where it
