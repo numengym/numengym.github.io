@@ -1310,6 +1310,10 @@ export class Unit {
     this.emit({ type: 'lacerations', target: target.i, duration, max, bp });
   }
 
+  // The factor a white swing's equip procs per minute are cut by: WeaponSpeedMultiplier, faster and lighter swings
+  // (Seal of the Crusader, paladin fight.js; Juju Flurry is not in the fight).
+  whiteSwingProcCut() { return 1; }
+
   // Item, enchant and racial procs on a landed melee hit with `hand`. noWeaponProcs: an ability that is no weapon hit,
   // one whose row requires a shield (Shield Slam, Shield Bash) or has magic or no DefenseType (Sweeping Strikes' copied
   // hit), casts no weapon proc (a weapon's chance on hit, an enchant's, an oil's); equip procs still hear it (wowsims
@@ -1318,7 +1322,11 @@ export class Unit {
   // it casts is heard by the weapon procs once more: the main hand's own chance on hit, enchant and oil roll again, and
   // the strike that roll casts rolls nothing; a strike cast off anything else rolls nothing (wowsims 35b669d / 26f6d4c,
   // R-0040: shared_utils.go procDamageHandler). strikeOnly: that second roll, which equip procs never hear (a proc).
-  rollProcs(hand, extra, target, noWeaponProcs = false, chain = false, strikeOnly = false) {
+  // whiteSwing: the hit is a white swing (an extra attack's too, not Windfury Totem's strike, a special), whose equip
+  // procs rated in procs per minute have 1/whiteSwingProcCut() of their chance: a set bonus's, a talent's, an item's
+  // equip effect; a weapon's chance on hit, an enchant and an oil keep all of it (wowsims 59be952 / c50c3f2,
+  // core/procs.go newAuraProcManager whiteSwingProc, EV-0062).
+  rollProcs(hand, extra, target, noWeaponProcs = false, chain = false, strikeOnly = false, whiteSwing = false) {
     this.c.procs.forEach((p, n) => {
       const i = p.key ?? n; // a swap set's proc goes by its own number (character.js)
       if (p.hand !== 'any' && p.hand !== hand) return;
@@ -1332,7 +1340,7 @@ export class Unit {
       const sp = DB.spells[p.fx.b];
       if (extra && sp && sp.fx.some((e) => e.t === 'E_ADD_EXTRA_ATTACKS')) return;
       const speed = (hand === 'oh' && this.c.oh ? this.c.oh : this.c.mh).speed;
-      const chance = p.chance || (p.ppm * speed) / 60;
+      const chance = p.chance || (p.ppm * speed) / 60 / (whiteSwing && !p.weapon ? this.whiteSwingProcCut() : 1);
       if (this.rng() >= chance) return;
       if (p.icd) this.procIcd[i] = this.t + p.icd;
       const label = p.hand === 'any' ? p.name : `${p.name} (${p.hand.toUpperCase()})`;
@@ -1651,7 +1659,7 @@ export class Unit {
     const { hand = 'mh', extra = false } = ctx;
     const noWeaponProcs = !!ctx.noWeaponProcs || (this.pawSwings && !ctx.white);
     this.beforeProcs(outcome, target, ctx);
-    if (this.landed(outcome)) this.rollProcs(hand, extra, target, noWeaponProcs, !!ctx.white && hand === 'mh' && !ctx.windfury && !this.pawSwings);
+    if (this.landed(outcome)) this.rollProcs(hand, extra, target, noWeaponProcs, !!ctx.white && hand === 'mh' && !ctx.windfury && !this.pawSwings, false, !!ctx.white && !ctx.windfury);
     // Judgement of Wisdom on the target (a raid debuff): half your melee hits restore mana.
     if (this.c.jow && this.landed(outcome) && this.rng() < 0.5) this.energize(0, this.c.jow, 'Judgement of Wisdom');
     this.afterProcs(outcome, target, ctx);

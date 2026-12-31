@@ -332,10 +332,11 @@ export class PaladinFight extends Unit {
       this.holyMelee('sealOfRighteousnessProc', 'Seal of Righteousness', () => (ABILITIES.sealOfRighteousness.perHit / 100 * w.speed * hand2[0] + hand2[1] * spJotc) * this.improvedSeals(), target, { critOnly: true });
     } else if (seal === 'sealOfCommand') {
       // 7 PPM with a 1 sec ICD; an Echo's copy rolls the same chance but neither checks nor starts the ICD
-      // (seal_of_command.go).
+      // (seal_of_command.go). The Echo rolls it as the white swing that spends it, so under Seal of the Crusader it
+      // has 1/1.4 of it (wowsims 59be952, NewLegacyPPMManager on ProcMaskMeleeWhiteHit, EV-0062).
       const ab = ABILITIES.sealOfCommand;
       if (!echo && (this.icd.soc || 0) > this.t) return;
-      if (this.rng() >= ab.ppm * this.c.mh.speed / 60) return;
+      if (this.rng() >= ab.ppm * this.c.mh.speed / 60 / (echo ? this.whiteSwingProcCut() : 1)) return;
       if (!echo) this.icd.soc = this.t + ab.icd;
       const more = this.improvedSeals();
       this.holyMelee('sealOfCommandProc', 'Seal of Command', () => (this.weaponDamage('mh', false) + ab.coef * sp) * ab.weapon * more, target, { coef: ab.coef });
@@ -357,6 +358,10 @@ export class PaladinFight extends Unit {
     const dmg = super.weaponDamage(hand, normalized, bonusAp);
     return this.aura('sealOfTheCrusader') ? dmg / ABILITIES.sealOfTheCrusader.speed : dmg;
   }
+
+  // Under Seal of the Crusader a white swing has 1/1.4 of an equip proc's or Echo of Command's chance a minute; specials,
+  // weapon procs and enchants keep all of it (wowsims 59be952, core/procs.go newAuraProcManager, EV-0062).
+  whiteSwingProcCut() { return this.aura('sealOfTheCrusader') ? ABILITIES.sealOfTheCrusader.speed : 1; }
 
   activeSeal() { return this.seal && this.aura(this.seal) ? this.seal : null; }
   hasItem(id) { return (this.c.itemIds || []).includes(id); }
