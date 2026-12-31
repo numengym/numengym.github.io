@@ -391,7 +391,8 @@ export class WarriorFight extends Unit {
   }
 
   // Sweeping Strikes: a melee hit also hits another nearby enemy for the same damage before armor, using a
-  // charge; an Execute in the execute phase is copied as a normalized main-hand hit instead (talents_arms.go).
+  // charge; an Execute brings a normalized main-hand hit instead when the second target is above 20% health, and the
+  // copy when it is at or below 20%: the second target's health decides (talents_arms.go, EV-0213, wowsims 552d990).
   // The copied hit (12723) has no DefenseType, so no weapon proc (a weapon's chance on hit, an enchant's, an oil's)
   // hears it, while equip procs do; the normalized hit (26654) is a main-hand weapon hit, which the main hand's
   // procs hear (wowsims f0fb975 / 52f8552). The copy takes the hit's damage with your damage bonuses already in it,
@@ -407,7 +408,7 @@ export class WarriorFight extends Unit {
     if (!other) return;
     a.stacks--;
     if (a.stacks <= 0) this.dropAura('sweepingStrikes');
-    const normalized = key === 'execute' && this.executePhase();
+    const normalized = key === 'execute' && !this.executePhase(0, other.i);
     const twoHandSpec = this.c.mh.twoHand ? 1 + this.tal.twohandedWeaponSpecialization * TALENT.twohandedWeaponSpecialization.dmgPerRank : 1;
     const raw = normalized ? this.weaponDamage('mh', true) * this.damageMult() : preArmor * this.damageMult() / twoHandSpec;
     if (normalized) this.normalizedSweep(raw, other);
@@ -433,7 +434,7 @@ export class WarriorFight extends Unit {
     this.maybeWindfury(); // Not a Proc: it rolls Windfury Totem (wowsims 8f415b4; 63 of 119 Whirlwinds in logs, 0e8c4a7)
   }
 
-  // The normalized strike 26654 (Whirlwind's, and an Execute's below 20%) is never missed, dodged or parried and rolls
+  // The normalized strike 26654 (Whirlwind's, and an Execute's on a second target above 20%) is never missed, dodged or parried and rolls
   // a crit of its own, whatever the hit that brought it rolled (wowsims 9aa88bd, EV-0213; OutcomeMeleeSpecialCritOnly).
   // Its class mask is not Impale's, so a crit deals double. The crit starts Deep Wounds (main hand) but never Flurry
   // (wowsims 8e11d14, talents_fury.go registerFlurry, an owner ruling: no log shows it).

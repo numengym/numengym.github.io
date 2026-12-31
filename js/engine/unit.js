@@ -334,9 +334,10 @@ export class Unit {
     }
     return Math.max(0, 1 - (this.t + dt) / this.o.duration);
   }
-  executePhase(dt = 0) {
+  // Target i's execute phase (the primary target's by default): each target keeps its own (wowsims target_health.go).
+  executePhase(dt = 0, i = this.primary) {
     if ((this.o.execute || 'last20') === 'never') return false;
-    return this.started && this.healthPct(this.primary, dt) <= EXECUTE_PHASE;
+    return this.started && this.healthPct(i, dt) <= EXECUTE_PHASE;
   }
   // Seconds of fight left, dt seconds from now: by the clock, the dummies' health at your DPS so far, or
   // Infinity when you end the fight yourself.
