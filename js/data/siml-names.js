@@ -1,7 +1,8 @@
 // The SIML name table for rotations (js/siml.js), trimmed from wowsims Forever's sim/siml/names.json (MIT,
 // https://github.com/wowsims/forever, master of 2026-10-30; the classes' spell names of master of 2026-11-03, f61d169,
 // the rogue's names of 6ee3c30 (hotfix 113578), which name every talent too, for talent_is_known and talent_rank;
-// the lower ranks by rank name, as cabfdc2 and e5872f1, and the Balance druid's lower ranks of 9bc420a), the table that says which spell, aura or item a
+// the lower ranks by rank name, as cabfdc2 and e5872f1, the Balance druid's lower ranks of 9bc420a, and the
+// Scrolls of Imbue Striking and Quickening of df3cb87), the table that says which spell, aura or item a
 // name in a .siml file means (sim/siml/SPEC.md section 7.4). Kept: every class's and the shared spell, aura,
 // target_aura, target_spell and pet_aura names with their spell id, tag and rank; and the items a rotation can cast or
 // read, those of the game's database (js/data/db.js) with a use effect, its consumables and the items the game's APLs
@@ -860,7 +861,8 @@ export const SIML_NAMES = {
     scroll_of_imbue_baleflame:277487 scroll_of_imbue_balefrost:277496 scroll_of_imbue_flame:277497
     scroll_of_imbue_frost:277485 scroll_of_imbue_greater_flame:277500 scroll_of_imbue_greater_frost:277501
     scroll_of_imbue_lesser_flame:274947 scroll_of_imbue_manablade:277498 scroll_of_imbue_precision:277502
-    scroll_of_imbue_spark:277489 scroll_of_imbue_spellbreak:277503 scroll_of_intellect:955 scroll_of_intellect_ii:2290
+    scroll_of_imbue_quickening:277495 scroll_of_imbue_spark:277489 scroll_of_imbue_spellbreak:277503
+    scroll_of_imbue_striking:277486 scroll_of_intellect:955 scroll_of_intellect_ii:2290
     scroll_of_intellect_iii:4419 scroll_of_intellect_iv:10308 scroll_of_protection:3013 scroll_of_protection_ii:1478
     scroll_of_protection_iii:4421 scroll_of_protection_iv:10305 scroll_of_spirit:1181 scroll_of_spirit_ii:1712
     scroll_of_spirit_iii:4424 scroll_of_spirit_iv:10306 scroll_of_stamina:1180 scroll_of_stamina_ii:1711
