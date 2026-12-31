@@ -39,7 +39,8 @@ export const CLASS_STATS = {
     apPerStr: 2, apPerAgi: 0, rangedApPerAgi: 1, critPerAgi: 0.05, critPerInt: 0.0167, physCrit: 0.9, spellCrit: 1.8, dodge: 0.9, dodgePerAgi: 0.05,
   },
   hunter: {
-    base: { str: 55, agi: 125, sta: 90, int: 65, spi: 70, ap: 100, rap: 110, health: 1467, mana: 1720 },
+    // Base attributes 122 Agility, 62 Intellect, 92 Stamina (sim/core/base_stats.go, EV-0357, wowsims e1862cf).
+    base: { str: 55, agi: 122, sta: 92, int: 62, spi: 70, ap: 100, rap: 110, health: 1467, mana: 1720 },
     // sim/hunter/hunter.go: 1 attack power per Strength and Agility, 2 ranged attack power per Agility.
     apPerStr: 1, apPerAgi: 1, rangedApPerAgi: 2, critPerAgi: 0.0189, critPerInt: 0.0165, physCrit: 0, spellCrit: 3.6, dodge: 0, dodgePerAgi: 0.0378,
   },
