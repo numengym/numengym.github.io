@@ -1,6 +1,6 @@
 // The rogue's side of the rotation helper (js/apl.js): which wowsims spell, aura and talent ids are which of the
 // trainer's actions, and how the look-ahead predicts energy (it regenerates, 10 per second) and combo points.
-import { ABILITIES, ENERGY, MAX_COMBO_POINTS } from '../../data/rogue.js';
+import { ABILITIES, ENERGY, GRIMSTITCH, MAX_COMBO_POINTS } from '../../data/rogue.js';
 import { RACIALS } from '../../data/warrior.js';
 
 const SPELLS = {};
@@ -26,6 +26,8 @@ export const ROGUE_APL_HOOKS = {
   spells: SPELLS,
   auras: AURAS,
   talents: TALENTS,
+  // The Tier 1 5-piece bonus (1301708) is known with 5 pieces of Grimstitch Armor on (wowsims 65caa9b's Eviscerate line).
+  known(ev, sid) { return sid === GRIMSTITCH.auraId ? !!ev.f.grimstitch5 : undefined; },
   other: { OtherActionOffensivePotion: 'offensivePotion', OtherActionResourcePotion: 'potion', OtherActionDefensivePotion: 'defensivePotion' },
   items: { 7676: 'conjured' }, // Thistle Tea
 

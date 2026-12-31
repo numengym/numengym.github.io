@@ -1,7 +1,7 @@
 // The rogue on top of the core unit (engine/unit.js): energy, combo points, stealth, poisons, the rogue's abilities
 // and talents. Formulas follow wowsims/forever sim/rogue/*.go and sim/core/energy.go.
 import {
-  ABILITIES, AGGRESSION, AURAS, BUILDERS, COLD_BLOODED, DEADLY_TICKS, ENERGY, EUREKA_ABILITIES, FINISHERS, INSTANT_BASE, LETHALITY,
+  ABILITIES, AGGRESSION, AURAS, BUILDERS, COLD_BLOODED, DEADLY_TICKS, ENERGY, EUREKA_ABILITIES, FINISHERS, GRIMSTITCH, INSTANT_BASE, LETHALITY,
   MAX_COMBO_POINTS, OPPORTUNITY, POISED, POISON_ITEMS, POISONS, REFUND_ON_MISS, ROGUE_GCD, TALENT, THREAT_MULT, VENOM, parseTalents,
 } from '../../data/rogue.js';
 import { RANGE } from '../../data/warrior.js';
@@ -29,6 +29,7 @@ export class RogueFight extends Unit {
     // Gnome Eureka! reaches the rogue's own abilities.
     const r = this.racial.active;
     if (r && r.abilities) this.racial = { ...this.racial, active: { ...r, spellId: 1259812, abilities: EUREKA_ABILITIES } };
+    this.grimstitch5 = ((sheet.sets || {})[GRIMSTITCH.set] || 0) >= GRIMSTITCH.pieces; // Tier 1 5 pieces (1301708)
     this.maxEnergy = ENERGY.max + (TALENT.vigor.energy[this.tal.vigor] || 0);
     this.energyNow = this.maxEnergy; // energy at energyAt: it regenerates continuously (energy.go ticks every 100 ms)
     this.energyAt = 0;
@@ -380,6 +381,7 @@ export class RogueFight extends Unit {
     const t = this.tal;
     if (id === 'sinisterStrike' || id === 'hemorrhage') cost -= TALENT.efficientStrikes.cost[t.efficientStrikes] || 0;
     if (id === 'eviscerate' && t.flawlessExecution) cost -= TALENT.flawlessExecution.eviscerateCost;
+    if (this.grimstitch5 && GRIMSTITCH.abilities.has(id)) cost -= GRIMSTITCH.cost; // Grimstitch Armor 5 pieces (1301708)
     if (id === 'garrote') cost -= TALENT.dirtyDeeds.cost[t.dirtyDeeds] || 0;
     if (id === 'exposeArmor') cost -= TALENT.improvedExposeArmor.cost[t.improvedExposeArmor] || 0;
     if (this.aura('poised') && POISED.abilities.has(id)) cost -= POISED.energy + (TALENT.composure.cost[t.composure] || 0);

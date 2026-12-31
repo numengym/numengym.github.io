@@ -124,6 +124,10 @@ export const AGGRESSION = new Set(['sinisterStrike', 'eviscerate']);
 // class mask) costs 10 less (Composure more); a cast of one spends it. Not Shank or Death Mark.
 export const POISED = { energy: 10, abilities: new Set(['sinisterStrike', 'backstab', 'kick', 'garrote', 'ambush', 'eviscerate', 'sliceAndDice',
   'exposeArmor', 'rupture', 'hemorrhage', 'ghostlyStrike', 'feint', 'bladeFlurry', 'mutilate']) };
+// Grimstitch Armor (item set 2099, the rogue's Tier 1, sim/common/forever/item_sets_auto_gen.go), 5 pieces: 1.60.0 - Item -
+// Tier 1 - Rogue 5P Bonus - Eviscerate and Death Mark (1301708, a flat modifier of -5 energy on both). Its 3-piece Kidney
+// Shot cooldown and its 4-piece attack power against Humanoids are not modelled (the 4-piece +24 attack power is character.js').
+export const GRIMSTITCH = { set: 'Grimstitch Armor', pieces: 5, auraId: 1301708, cost: 5, abilities: new Set(['eviscerate', 'deathMark']) };
 export const OPPORTUNITY = new Set(['backstab', 'ambush', 'mutilateMh', 'mutilateOh']);
 
 // Poisons (sim/rogue/poisons.go): Instant Poison VI 11337 on the main hand (20%), Deadly Poison on the off hand
