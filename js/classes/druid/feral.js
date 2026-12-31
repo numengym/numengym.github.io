@@ -4,7 +4,7 @@
 // resource (Shifting Power, Innervate, the mana potion). Formulas follow wowsims/forever sim/druid/*.go.
 import {
   ABILITIES, AURAS, BEAR_GCD, CAT_GCD, CLEARCASTING, ENERGY, ENRAGE, FEROCITY_ENERGY, FEROCITY_RAGE, FORMS, GENESIS,
-  COST_IDOLS, ENRAGED_IDOL, SHIFTING_TIDES_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
+  COST_IDOLS, ENRAGED_IDOL, SHIFTING_TIDES_IDOL, HOWLING_IDOL, IMPROVED_RIP_IDOL, PRIMAL_ATTRACTION_IDOL, MAX_COMBO_POINTS, OMEN, PAW_VARIANCE, POISED, REFUND_ON_MISS, SAVAGE_FURY, TALENT, parseTalents,
 } from '../../data/feral.js';
 import { MANA, spiritManaRegen } from '../../data/class-stats.js';
 import { DAMAGE_TAKEN_RAGE, PLAYER_LEVEL, RAGE, THREAT } from '../../data/warrior.js';
@@ -83,6 +83,7 @@ export class FeralFight extends Unit {
     this.tidesIdol = (sheet.itemIds || []).includes(SHIFTING_TIDES_IDOL.id) ? SHIFTING_TIDES_IDOL.mana : 0;
     this.costIdols = COST_IDOLS.filter((x) => (sheet.itemIds || []).includes(x.id));
     this.ripIdolTicks = (sheet.itemIds || []).includes(IMPROVED_RIP_IDOL.id) ? IMPROVED_RIP_IDOL.duration / ABILITIES.rip.period : 0;
+    this.rakeIdol = (sheet.itemIds || []).includes(PRIMAL_ATTRACTION_IDOL.id);
     this.setAura(this.form === 'cat' ? 'catForm' : 'bearForm', Infinity);
     if (this.form === 'cat') this.setAura('poised', Infinity); // Poised: full energy out of combat at the pull
     Object.assign(this.review, { energyWasted: 0, cpWasted: 0, rageWasted: 0, ripDown: 0, rageFromDamage: 0, mauls: 0 });
@@ -341,24 +342,51 @@ export class FeralFight extends Unit {
     return outcome;
   }
 
-  // A bleed's ticks; they can crit (the rows' "periodic can crit"). A new one starts them again.
+  // A bleed's ticks; they can crit (the rows' "periodic can crit"). A new one starts them again. The ticks run on a
+  // chain, one scheduled at a time, so extendBleed can move the end: a tick every period while one fits before the end,
+  // and an end between two ticks deals one more whole tick at the end (wowsims dot.go ExtendExpiry, EV-0306).
   bleed(target, key, ticks, period, tickDmg, { id = key, stacks = null } = {}) {
     const own = this.own(target);
     const token = Symbol(key);
     own[key] = token;
     own[`${key}End`] = this.t + ticks * period;
+    own[`${key}Next`] = this.t + period;
+    own[`${key}Period`] = period;
+    own[`${key}Tick`] = () => {
+      // A tick takes no flat physical damage: Gift of Arthas and Lacerations add nothing to it, and the bleed's dot
+      // has no bonus coefficient for your own (wowsims 5d26e39 spell_result.go, EV-0154).
+      let dmg = tickDmg() * this.abilityMult(id, true) * this.damageMult();
+      const crit = this.rng() < Math.max(0, this.critPct() / 100 - this.tables.mh.critSuppression);
+      if (crit) dmg *= this.critMultiplier(true);
+      this.record(key, ABILITIES[id].name, dmg, crit ? 'crit' : 'hit', target.i);
+    };
     if (stacks != null) own[`${key}Stacks`] = stacks;
-    for (let i = 1; i <= ticks; i++) {
-      this.schedule(this.t + i * period, () => {
-        if (own[key] !== token) return;
-        // A tick takes no flat physical damage: Gift of Arthas and Lacerations add nothing to it, and the bleed's dot
-        // has no bonus coefficient for your own (wowsims 5d26e39 spell_result.go, EV-0154).
-        let dmg = tickDmg() * this.abilityMult(id, true) * this.damageMult();
-        const crit = this.rng() < Math.max(0, this.critPct() / 100 - this.tables.mh.critSuppression);
-        if (crit) dmg *= this.critMultiplier(true);
-        this.record(key, ABILITIES[id].name, dmg, crit ? 'crit' : 'hit', target.i);
-      });
-    }
+    this.chainBleed(own, key);
+  }
+
+  // Schedules a bleed's next tick: its next period, or a short one at the end when the end comes first.
+  chainBleed(own, key) {
+    const token = own[key];
+    const link = Symbol(key);
+    own[`${key}Link`] = link;
+    const end = own[`${key}End`], next = own[`${key}Next`];
+    const at = next <= end + 1e-9 ? next : end;
+    if (at <= this.t + 1e-9) return;
+    this.schedule(at, () => {
+      if (own[key] !== token || own[`${key}Link`] !== link) return;
+      own[`${key}Tick`]();
+      own[`${key}Next`] = at + own[`${key}Period`];
+      if (at < own[`${key}End`] - 1e-9) this.chainBleed(own, key);
+    });
+  }
+
+  // Lets a running bleed last `by` longer, with at most `longest` left after it; its tick timer stays (wowsims dot.go
+  // ExtendExpiry). An ended bleed stays down.
+  extendBleed(target, key, by, longest) {
+    const own = this.own(target);
+    if (!own[key] || !(own[`${key}End`] > this.t + 1e-9)) return;
+    own[`${key}End`] = this.t + Math.min(own[`${key}End`] - this.t + by, longest);
+    this.chainBleed(own, key);
   }
 
   // Lacerate's bleed: a tick every period from the first application while the bleed runs (a tick at its end still
@@ -580,6 +608,11 @@ export class FeralFight extends Unit {
         const o = this.feralStrike(id, () => (ab.base + this.weaponDamage('mh', true)) * ab.weapon, { unavoidable: id === 'ravage' });
         if (ab.cp && this.landed(o)) this.addCombo(ab.cp, ab.name);
         if (!this.landed(o)) this.refund(cost);
+        // Idol of Primal Attraction: a Shred with damage extends your Rake on the target (PRIMAL_ATTRACTION_IDOL).
+        else if (id === 'shred' && this.rakeIdol) {
+          const ext = PRIMAL_ATTRACTION_IDOL.extend + (this.cond.creature === 'demon' ? PRIMAL_ATTRACTION_IDOL.demon : 0);
+          this.extendBleed(target, 'rake', ext, ABILITIES.rake.duration);
+        }
         break;
       }
       case 'rake': {

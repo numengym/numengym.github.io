@@ -73,6 +73,11 @@ export const ENRAGED_IDOL = { id: 272428, perTick: 1 };
 // Rip's class mask), one more 2 s tick at the same damage; Rake is untouched. As wowsims sim/druid/items.go (in the
 // Feral presets since #1256).
 export const IMPROVED_RIP_IDOL = { id: 220606, duration: 2 };
+// Idol of Primal Attraction (278969, equip 1309062): Shred damage extends your Rake on the target by 1 sec (its first
+// A_DUMMY, 1000 ms), 2 sec more against Demons (its second, 2000 ms), with at most Rake's full duration left after it;
+// the Rake's ticks keep their timer and an end between two ticks deals one more tick at the end. As wowsims
+// item_idols.go (ExtendExpiry, EV-0331, EV-0306).
+export const PRIMAL_ATTRACTION_IDOL = { id: 278969, extend: 1, demon: 2 };
 // Idol of Ferocity (22397, equip 27851): Claw and Rake cost 2 less energy; Idol of Brutality (23198, equip 28855):
 // Maul and Swipe 2 less rage (its -20 in the row's tenths of rage). Flat cost modifiers on their class masks (Claw and
 // Rake 4096, Maul and Swipe 2048), as wowsims 944f2ac (PR #972, druid/item_idols.go).
@@ -201,10 +206,22 @@ const FERALHEART_TANK = [
   { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 19325 }, { id: 260216 }, { id: 10418 }, { id: 272437 },
 ];
 export const GEAR = {
+  // wowsims 4671652 (#1885): the default is the Phase 1 set (feralcat/gear_sets/phase_1.gear.siml): Feralheart Cap,
+  // Eskhandar's Collar and Pelt, Twin Fang Mantle, Timbermaw Tunic, Destructive Bindings, Gloves of Stolen Divinity,
+  // Moonsplitter Cord, Dusksong Dungarees, Stillwater Striders, Loop of Lingering Echoes, Band of Fallen Ambition,
+  // Cleansed Vilebranch Medallion, Blackhand's Breadth, Sorlandris, Branch of a Thousand Shapes (Superior Impact) and
+  // Idol of Primal Attraction, the Cat set's enchants.
   cat: [
+    { id: 226792, enchant: 1508 }, { id: 18205, enchant: 904 }, { id: 278660, enchant: 2488 }, { id: 18204, enchant: 7667 },
+    { id: 252484, enchant: 1891 }, { id: 278948, enchant: 7656 }, { id: 280209, enchant: 8206 }, { id: 278308 },
+    { id: 278294, enchant: 1508 }, { id: 278930, enchant: 1887 }, { id: 278433 }, { id: 280212 }, { id: 270275 }, { id: 13965 },
+    { id: 278477, enchant: 1896 }, {}, { id: 278969 },
+  ],
+  // The Cat set, renamed Pre-Raid by 4671652, with Cleansed Vilebranch Medallion for Behemoth Bones.
+  catPreRaid: [
     { id: 226792, enchant: 1508 }, { id: 19491, enchant: 904 }, { id: 226790, enchant: 2488 }, { id: 13340, enchant: 7667 },
     { id: 252484, enchant: 1891 }, { id: 226788, enchant: 7656 }, { id: 19049, enchant: 8206 }, { id: 272396 },
-    { id: 15065, enchant: 1508 }, { id: 226794, enchant: 1887 }, { id: 19325 }, { id: 272408 }, { id: 13965 }, { id: 280065 },
+    { id: 15065, enchant: 1508 }, { id: 226794, enchant: 1887 }, { id: 19325 }, { id: 272408 }, { id: 13965 }, { id: 270275 },
     { id: 19323, enchant: 1896 }, {}, { id: 220606 },
   ],
   // wowsims 4779395 (bear.gear.siml): Necklace and Bracer Deflection, Cloak of Warding, Feralheart Grips and
@@ -215,6 +232,8 @@ export const GEAR = {
     { id: 226799, enchant: 8490 }, { id: 226803, enchant: 911 }, { id: 260216 }, { id: 15855 }, { id: 10418 }, { id: 272437 },
     { id: 18531, enchant: 8721 }, {}, { id: 23198 },
   ],
+  // 4671652 drops the cat's Hybrid gear preset; the Cat Hybrid build keeps it (the Bear's hybrid.gear.siml, the same
+  // leather) with The Unstoppable Force and Idol of Ferocity.
   catHybrid: [...FERALHEART_TANK, { id: 19323, enchant: 1896 }, {}, { id: 22397 }],
   bearHybrid: [...FERALHEART_TANK, { id: 18531, enchant: 8721 }, {}, { id: 23198 }],
 };

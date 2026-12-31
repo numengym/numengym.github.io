@@ -193,7 +193,7 @@ const DRUID_LOADOUT = {
 };
 
 // The Feral druid: wowsims' Feral Cat and Feral Bear presets (ui/specs/druid/feralcat/presets.ts, feralbear/presets.ts),
-// Tauren as there; the druid played in a form (variant feral, form cat or bear).
+// Tauren as there (the Cat Night Elf since wowsims 4671652); the druid played in a form (variant feral, form cat or bear).
 const FERAL_LOADOUT = {
   ...DRUID_LOADOUT,
   race: 'RaceTauren',
@@ -515,8 +515,9 @@ export const SPECS = {
   feralCat: {
     classId: 'druid',
     name: 'Feral Cat', build: 'Cat',
-    // Cat Form: Rip and Rake kept up, Ferocious Bite at 5 combo points, Shred, Shifting Power for energy.
-    loadout: { ...FERAL_LOADOUT, form: 'cat', items: FERAL.GEAR.cat, talentsString: FERAL.CAT_TALENTS, consumables: FERAL.CONSUMABLES.cat },
+    // Cat Form: Rip and Rake kept up, Ferocious Bite at 5 combo points, Shred, Shifting Power for energy. Night Elf in
+    // the Phase 1 set, as wowsims' defaults since 4671652 (#1885; was Tauren in the Cat set).
+    loadout: { ...FERAL_LOADOUT, race: 'RaceNightElf', form: 'cat', items: FERAL.GEAR.cat, talentsString: FERAL.CAT_TALENTS, consumables: FERAL.CONSUMABLES.cat },
     apl: CAT_APL,
     bars: FERAL_BARS(['shred', 'rake', 'rip', 'ferociousBite', 'claw', 'shiftingPower', 'ravage', 'pounce', 'faerieFire'], ['innervate', 'prowl', 'dash', 'feralChargeCat', 'barkskin']),
   },
