@@ -393,8 +393,9 @@ export const SPECS = {
     // The Holy Shock Retribution build: Seal of Command (Seal of Righteousness while the Manual Crowd Pummeler's Haste is
     // up and in the 10 s before it is ready, wowsims cecb84a, when the Pummeler is worn), Holy Shock with Divine Favor,
     // Champion of the Light (Intellect as spell damage). Since wowsims 523c3ef 2/2 Consecrated Ground and 3/5 Champion of
-    // the Light, the P1 BiS set (js/data/paladin.js) and no Manual Crowd Pummeler swap.
-    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.holyShock, talentsString: '05025210221021--0523300121130133', consumables: PALADIN.CONSUMABLES.holyShock },
+    // the Light, the P1 BiS set (js/data/paladin.js) and no Manual Crowd Pummeler swap; since wowsims 071964d a point in
+    // Oath of Light in place of Infusion of Light.
+    loadout: { ...PALADIN_LOADOUT, items: PALADIN.GEAR.holyShock, talentsString: '05025210220121--0523300121130133', consumables: PALADIN.CONSUMABLES.holyShock },
     apl: HOLY_SHOCK_APL,
     bars: PALADIN_BARS(['holyShock', 'judgement', 'sealOfCommand', 'holyStrike', 'consecration', 'exorcism', 'hammerOfWrath'], ['divineFavor', 'sealOfRighteousness', 'sealOfTheCrusader']),
   },
