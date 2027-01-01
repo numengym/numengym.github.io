@@ -40,7 +40,8 @@ export class Encounter {
     this.rng = rng;
     this.targets = Array.from({ length: targets }, (_, i) => ({ i, sunder: 0, sunderEnd: 0, shatter: 0, shatterEnd: 0,
       puncture: 0, punctureEnd: 0, vibro: 0, vibroEnd: 0, lacerations: 0, lacerationsEnd: 0, taken: 0, dead: false, own: {},
-      tcEnd: 0, slow: 0, demoEnd: 0, apReduction: 0 }));
+      tcEnd: 0, slow: 0, demoEnd: 0, apReduction: 0,
+      casting: false, stunned: false })); // casting / stunned: it dodges, parries and blocks nothing (world/encounter.js markAvoidance)
     if (this.raid.sunderFull) for (const t of this.targets) { t.sunder = SUNDER.maxStacks; t.sunderEnd = Infinity; }
     // The raid's wielders, rolling from the pull (TickImmediately): { def, next roll time } for each target.
     this.wielders = [this.raid.raidShatter && RAID_WEAPON_DEBUFFS.shatter, RAID_WEAPON_DEBUFFS[this.raid.raidPuncture]].filter(Boolean)

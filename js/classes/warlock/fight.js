@@ -644,7 +644,7 @@ export class WarlockFight extends CasterFight {
     let acc = Math.max(0, PET_MELEE.miss - hit * 8 / 17 / 100);
     let outcome = 'hit';
     if (r < acc) outcome = 'miss';
-    else if (r < (acc += PET_MELEE.dodge)) outcome = 'dodge';
+    else if (r < (acc += this.avoidsNothing(target) ? 0 : PET_MELEE.dodge)) outcome = 'dodge'; // none on a casting or stunned target (EV-0358)
     else if (r < (acc += PET_MELEE.glance)) outcome = 'glance';
     else if (r < acc + Math.max(0, this.spellCrit() / 100 - PET_CRIT_SUPPRESSION)) outcome = 'crit';
     let dmg = 0;
@@ -756,7 +756,7 @@ export class WarlockFight extends CasterFight {
       let acc = PET_MELEE.miss;
       let outcome = 'hit';
       if (r < acc) outcome = 'miss';
-      else if (r < (acc += PET_MELEE.dodge)) outcome = 'dodge';
+      else if (r < (acc += this.avoidsNothing(target) ? 0 : PET_MELEE.dodge)) outcome = 'dodge'; // none on a casting or stunned target (EV-0358)
       else if (r < (acc += PET_MELEE.glance)) outcome = 'glance';
       else if (r < acc + Math.max(0, INFERNAL.crit - PET_CRIT_SUPPRESSION)) outcome = 'crit';
       let dmg = 0;

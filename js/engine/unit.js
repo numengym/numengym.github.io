@@ -655,14 +655,17 @@ export class Unit {
   // Your defense skill above 300 and avoidance against a level 63 boss, as fractions (sim/core/unit.go
   // GetTotal*ChanceAsDefender): each defense point adds 0.04% to miss, dodge, parry and block.
   defenseSkill() { return (this.c.defense || 0) + this.bonusDefense(); }
+  // In the middle of your own cast or channel (the wand's Shoot aside) you dodge, parry and block nothing (wowsims
+  // d9e6ce9, sim/core/unit.go avoidsNothing, EV-0358).
   avoidance(attacker = null) {
     const def = this.defenseSkill() * PER_DEFENSE / 100;
     const ld = BOSS_MELEE.levelDelta;
+    const open = !!this.casting && this.casting.id !== 'wand';
     return {
       miss: Math.max(0, 0.05 + ld + def + this.bonusMiss(attacker)),
-      dodge: Math.max(0, ld + ((this.c.dodgePct || 0) + this.bonusDodge()) / 100 + def),
-      parry: Math.max(0, 0.05 + ld + ((this.c.parryPct || 0) + this.bonusParry()) / 100 + def),
-      block: this.c.shield ? Math.max(0, 0.05 + ld + ((this.c.blockPct || 0) + this.bonusBlock()) / 100 + def) : 0,
+      dodge: open ? 0 : Math.max(0, ld + ((this.c.dodgePct || 0) + this.bonusDodge()) / 100 + def),
+      parry: open ? 0 : Math.max(0, 0.05 + ld + ((this.c.parryPct || 0) + this.bonusParry()) / 100 + def),
+      block: this.c.shield && !open ? Math.max(0, 0.05 + ld + ((this.c.blockPct || 0) + this.bonusBlock()) / 100 + def) : 0,
       crit: Math.max(0, BOSS_MELEE.critPct / 100 - def),
       crush: BOSS_MELEE.crush,
     };
@@ -1496,11 +1499,14 @@ export class Unit {
     return this.addHitBonus(hand, hit);
   }
 
-  dodgeChance(hand) { return Math.max(0, this.tables[hand].dodge - this.c.expertisePct / 100); }
+  // A target in the middle of its own cast or channel, or stunned, dodges, parries and blocks nothing (wowsims d9e6ce9 /
+  // a6e979a, sim/core/unit.go avoidsNothing, EV-0358). The world's encounters mark it (world/encounter.js markAvoidance).
+  avoidsNothing(target) { return !!target && (!!target.casting || !!target.stunned); }
+  dodgeChance(hand, target) { return this.avoidsNothing(target) ? 0 : Math.max(0, this.tables[hand].dodge - this.c.expertisePct / 100); }
 
   // Parry and block only happen when you stand in front of the target (sim/core/spell_outcome.go).
-  parryChance(hand, target) { return this.geo.inFront[target.i] ? Math.max(0, this.tables[hand].parry - this.c.expertisePct / 100) : 0; }
-  blockChance(hand, target) { return this.geo.inFront[target.i] ? this.tables[hand].block : 0; }
+  parryChance(hand, target) { return this.geo.inFront[target.i] && !this.avoidsNothing(target) ? Math.max(0, this.tables[hand].parry - this.c.expertisePct / 100) : 0; }
+  blockChance(hand, target) { return this.geo.inFront[target.i] && !this.avoidsNothing(target) ? this.tables[hand].block : 0; }
 
   // White swing outcome: one roll over miss, dodge, parry, glance, block, crit, hit.
   rollWhite(hand, target) {
@@ -1513,7 +1519,7 @@ export class Unit {
     const r = this.rng();
     let acc = miss;
     if (r < acc) return 'miss';
-    acc += this.dodgeChance(hand);
+    acc += this.dodgeChance(hand, target);
     if (r < acc) return 'dodge';
     acc += this.parryChance(hand, target);
     if (r < acc) return 'parry';
@@ -1537,7 +1543,7 @@ export class Unit {
       const crit = Math.max(0, (this.critPctOn(target) + bonusCrit) / 100 - tb.critSuppression);
       return this.rng() < crit ? 'crit' : 'hit';
     }
-    acc += this.dodgeChance(hand);
+    acc += this.dodgeChance(hand, target);
     if (r < acc) return 'dodge';
     acc += this.parryChance(hand, target);
     if (r < acc) return 'parry';
@@ -1578,7 +1584,7 @@ export class Unit {
     let acc = Math.max(0, tb.miss - this.hitPct('mh') / 100);
     let outcome = 'hit';
     if (r < acc) outcome = 'miss';
-    else if (r < (acc += this.dodgeChance('mh'))) outcome = 'dodge';
+    else if (r < (acc += this.dodgeChance('mh', target))) outcome = 'dodge';
     else if (r < (acc += this.blockChance('mh', target))) outcome = 'block';
     else if (this.rng() < Math.max(0, this.critPctOn(target) / 100 - tb.critSuppression)) outcome = 'crit';
     const raw = w.min + this.rng() * (w.max - w.min) + ((this.c.rap || 0) / 14) * w.speed;

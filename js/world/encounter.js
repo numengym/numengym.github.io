@@ -99,6 +99,17 @@ const HEALING_PER_SECOND = 0.03; // your healers, as a share of maximum health
 // Bandalar's module can dress its Treants too). area: the raid it is fought in (world/environment.js ZONE_LOOKS).
 export { dressBoss };
 
+// Which targets are in the middle of a cast or stunned, for the fight's rolls: such a target dodges, parries and blocks
+// nothing (wowsims d9e6ce9 / a6e979a, sim/core/unit.go avoidsNothing, EV-0358). Hyjal's bosses keep a cast for each
+// target (casts), the others one for the boss (casting); a phase marked stunned stuns the boss. Called every frame.
+export function markAvoidance(f, enc) {
+  f.targets.forEach((target, i) => {
+    const c = enc && (enc.casts ? enc.casts[i] : i === 0 ? enc.casting : null);
+    target.casting = !!c && c.end > f.t;
+    target.stunned = !!enc && i === 0 && !!(enc.phase && enc.phase.stunned);
+  });
+}
+
 export class BruteEncounter {
   // onMessage(text): a plain raid warning. onAlert({ key, phase: 'cast' | 'land', cast }): the raid pack's alerts;
   // when it is given (and returns true) it replaces the raid warning for that mechanic. def: the encounter (its

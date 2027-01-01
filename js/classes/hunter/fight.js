@@ -867,7 +867,8 @@ export class HunterFight extends CasterFight {
   // a crit roll. Intimidation's charge makes the pet's next attack crit.
   beastRoll(white, crit, hit) {
     const miss = Math.max(0, PET_MELEE.miss - hit / 100);
-    const dodge = Math.max(0, PET_MELEE.dodge - (this.c.expertisePct || 0) / 100); // your expertise, inherited
+    // your expertise, inherited; a casting or stunned target dodges nothing (EV-0358)
+    const dodge = this.avoidsNothing(this.target) ? 0 : Math.max(0, PET_MELEE.dodge - (this.c.expertisePct || 0) / 100);
     const critChance = Math.max(0, crit / 100 - PET_MELEE.critSuppression);
     const r = this.rng();
     if (r < miss) return 'miss';

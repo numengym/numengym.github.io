@@ -4,7 +4,7 @@ import { Arena } from './world/arena.js';
 import { FX_COLORS } from './world/spell-fx.js';
 import { GFX_DEFAULTS, QUALITY, TIMES } from './world/environment.js';
 import { gearLook } from './world/models.js';
-import { BRUTE_INFO, BruteEncounter, ENCOUNTERS, dressBoss } from './world/encounter.js';
+import { BRUTE_INFO, BruteEncounter, ENCOUNTERS, dressBoss, markAvoidance } from './world/encounter.js';
 import { OnyxiaEncounter } from './world/onyxia.js';
 import { BandalarEncounter } from './world/bandalar.js';
 import { HyjalEncounter } from './world/hyjal.js';
@@ -2614,6 +2614,7 @@ function takeDebuffs(bot, f) {
   f.enc.targets.forEach((o, i) => {
     const t = its[i];
     if (!t) return;
+    t.casting = o.casting; t.stunned = o.stunned; // the boss's cast and stun, for its dodge, parry and block (EV-0358)
     if (o.spellVulnEnd > f.t && !(t.spellVulnEnd >= o.spellVulnEnd)) { t.spellVuln = o.spellVuln; t.spellVulnEnd = o.spellVulnEnd; }
     if (!(o.sunderEnd > f.t)) return;
     if (t.sunderEnd <= f.t || o.sunder > t.sunder || o.sunderEnd > t.sunderEnd) {
@@ -4077,6 +4078,7 @@ function frame(now) {
     updateRaidBots(f, dt);
     npcHeal(f);
     if (state.encounter && !state.paused) state.encounter.update();
+    markAvoidance(f, state.encounter); // a casting or stunned boss dodges, parries and blocks nothing (EV-0358)
     updateRaidPack(f);
     document.body.classList.toggle('in-fight', f.started && !f.over);
     draw(f, now);

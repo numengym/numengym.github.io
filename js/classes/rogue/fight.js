@@ -146,8 +146,8 @@ export class RogueFight extends Unit {
   gcdFor() { return ROGUE_GCD; }
   addCritBonus(crit) { return crit + (TALENT.malice.crit[this.tal.malice] || 0); }
   addHitBonus(hand, hit) { return hit + (TALENT.precision.hit[this.tal.precision] || 0); }
-  dodgeChance(hand) {
-    return Math.max(0, super.dodgeChance(hand) - (TALENT.weaponExpertise.expertise[this.tal.weaponExpertise] || 0) / 100);
+  dodgeChance(hand, target) {
+    return Math.max(0, super.dodgeChance(hand, target) - (TALENT.weaponExpertise.expertise[this.tal.weaponExpertise] || 0) / 100);
   }
   applyHasteBonus(h) {
     if (this.aura('sliceAndDice')) h *= 1 + ABILITIES.sliceAndDice.haste;
