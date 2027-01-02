@@ -173,7 +173,7 @@ export const TALENT = {
   // Arms. The spells state the full-rank value; the per-rank split is APPROX (the rank curves are in wowsims spelldata).
   improvedSlam: { castPerRank: 0.25, gcdPerRank: 0.25, cdPerRank: 2.5 }, // 12862: -0.5 s cast, -0.5 s GCD, -5 s cd at 2/2
   twohandedWeaponSpecialization: { dmgPerRank: 0.02 }, // 2/4/6% (Wowhead's talent calculator)
-  weaponmaster: { critPerRank: 1, armorIgnorePerRank: 0.03, extraAttackPerRank: 0.01 }, // 1290261: 5% / 15% / 5% at 5/5
+  weaponmaster: { critPerRank: 1, armorIgnorePerRank: 0.03, extraAttackPerRank: 0.01, icd: 0.2 }, // 1290261: 5% / 15% / 5% at 5/5; sword proc 12281: 200 ms ICD
   bloodthrill: { chancePerRank: 0.1 },                // 10/20% (Wowhead's talent calculator); swings on a target with Rend open Overpower
   // 12834 / bleed 412609 (12 s, 3 s ticks).
   // 12834: 20/40/60% of the critting weapon's average damage over the whole bleed (wowsims spells_auto_gen.go talent curve;

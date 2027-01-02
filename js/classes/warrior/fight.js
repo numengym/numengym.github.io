@@ -351,16 +351,18 @@ export class WarriorFight extends Unit {
     const flurryForCast = !!cast && !cast.flurry;
     if (cast) cast.flurry = true;
     // Weaponmaster with a sword: a chance on a main-hand hit for an extra attack (talents_arms.go registerWeaponmaster,
-    // 4f4cb43 / 9ae68f6 / 114a075, measured in game). Every landed Whirlwind strike rolls it, every target, until one
-    // grants the cast's one extra attack (wowsims 767b9e0, EV-0054); Cleave rolls it once a cast, on its first landed
-    // hit; Sweeping Strikes' hits never roll it (they never reach here); Windfury Totem's strike rolls it as a white
-    // swing does (wowsims 0e8c4a7: 8 of 198 clean strikes, 4.0%); the swing it grants itself does not, while swings
-    // other procs grant (Hand of Justice) do. The extra attack is lost if its target died before it swings.
+    // 4f4cb43 / 9ae68f6 / 114a075, measured in game). The talent 1290261 states only the chance; the sword proc 12281
+    // states the rest, with a 200 ms ICD from a proc (wowsims d2952d9 / 357d7bf, EV-0272): every landed Whirlwind
+    // strike rolls it (EV-0054) and Execute's cast attack and its hit both do, and the ICD keeps a cast to one extra
+    // attack. Cleave rolls it once a cast, on its first landed hit; Sweeping Strikes' hits never roll it (they never
+    // reach here); Windfury Totem's strike rolls it as a white swing does (wowsims 0e8c4a7: 8 of 198 clean strikes,
+    // 4.0%); the swing it grants itself does not, while swings other procs grant (Hand of Justice) do. The extra
+    // attack is lost if its target died before it swings.
     if (hand === 'mh' && this.landed(outcome) && this.tal.weaponmaster && this.c.mh.type === WEAPON.sword &&
-      source !== 'Weaponmaster' && !(queued && extra) && !(aoe && aoe.rolled)) {
-      if (aoe && !aoe.each) aoe.rolled = true;
+      source !== 'Weaponmaster' && !(queued && extra) && !(aoe && aoe.rolled) && (this.wmReady || 0) <= this.t) {
+      if (aoe) aoe.rolled = true;
       if (this.rng() < this.tal.weaponmaster * TALENT.weaponmaster.extraAttackPerRank) {
-        if (aoe) aoe.rolled = true;
+        this.wmReady = this.t + TALENT.weaponmaster.icd;
         const by = this.cause;
         this.schedule(this.t, () => this.because(by, () => {
           if (!target.dead) this.mainHandAttack({ extra: true, source: 'Weaponmaster' });
@@ -685,12 +687,11 @@ export class WarriorFight extends Unit {
         const inReach = this.targets.filter((t) => !t.dead && this.geo.dist[t.i] <= RANGE.whirlwind).slice(0, ab.maxTargets);
         const closest = inReach.reduce((a, t) => (!a || this.geo.dist[t.i] < this.geo.dist[a.i] ? t : a), null);
         let mhLanded = false;
-        const aoe = { rolled: false, each: true }; // Weaponmaster rolls on each strike, one extra attack a Whirlwind
         for (const t of inReach) {
           const more = t === closest ? 1 + this.tal.improvedWhirlwind * TALENT.improvedWhirlwind.closestPerRank : 1;
           const outcome = this.rollYellow('mh', t);
           this.deal(id, ab.name, this.landed(outcome) ? this.weaponDamage('mh', true) * more : 0, outcome, t, { yellow: true });
-          this.afterMelee(outcome, t, { aoe });
+          this.afterMelee(outcome, t, {}); // each strike rolls Weaponmaster; its ICD allows one extra attack
           if (this.landed(outcome)) this.maybeWindfury(); // each main-hand hit rolls Windfury Totem (wowsims 8f415b4)
           if (!mhLanded && this.landed(outcome)) this.whirlwindSweep(t);
           mhLanded = mhLanded || this.landed(outcome);
