@@ -10,11 +10,13 @@ import { TALENT_TREE_DATA, TALENT_TREES, parseTalents } from './druid.js';
 
 export { TALENT_TREE_DATA, TALENT_TREES, parseTalents };
 
-// The wowsims Cat, Bear and Hybrid presets (ui/specs/druid/feralcat/presets.ts, feralbear/presets.ts). Bear as
-// wowsims 4779395 (PR #1484, "Refresh the dedicated Bear presets", now its default build): no Balance points, the
-// whole Feral tree.
+// The wowsims Cat, Bear and Hybrid presets (ui/specs/druid/feralcat/presets.ts, feralbear/presets.ts). Bear: the
+// Defensive talents of wowsims 22a18fb (#1906, its default build; were the Bear talents of 4779395): no Balance points,
+// the whole Feral tree. The Offensive talents (22a18fb, in place of the Bear's Hybrid talents) take three Balance
+// points; Hybrid stays the cat's.
 export const CAT_TALENTS = '050021-53200032123012125001-055';
-export const BEAR_TALENTS = '-50230332123110125511-055';
+export const BEAR_TALENTS = '-51230302123112125511-055';
+export const BEAR_OFFENSIVE_TALENTS = '050022-50230202123110125011-055';
 export const HYBRID_TALENTS = '050012-50230302123110125011-055';
 export const DEFAULT_TALENTS = CAT_TALENTS;
 
@@ -224,7 +226,7 @@ export const GEAR = {
     { id: 15065, enchant: 1508 }, { id: 226794, enchant: 1887 }, { id: 19325 }, { id: 272408 }, { id: 13965 }, { id: 270275 },
     { id: 19323, enchant: 1896 }, {}, { id: 220606 },
   ],
-  // wowsims 4779395 (bear.gear.siml): Necklace and Bracer Deflection, Cloak of Warding, Feralheart Grips and
+  // wowsims 4779395 (bear.gear.siml, Pre-Raid since 22a18fb): Necklace and Bracer Deflection, Cloak of Warding, Feralheart Grips and
   // Waistguard, the rings swapped, Adaptive Combat Assistant for The Lion Horn of Stormwind.
   bear: [
     { id: 226801, enchant: 1507 }, { id: 275736, enchant: 925 }, { id: 226798, enchant: 2488 }, { id: 18413, enchant: 1889 },
@@ -233,9 +235,19 @@ export const GEAR = {
     { id: 18531, enchant: 8721 }, {}, { id: 23198 },
   ],
   // 4671652 drops the cat's Hybrid gear preset; the Cat Hybrid build keeps it (the Bear's hybrid.gear.siml, the same
-  // leather) with The Unstoppable Force and Idol of Ferocity.
+  // leather, itself dropped by 22a18fb) with The Unstoppable Force and Idol of Ferocity.
   catHybrid: [...FERALHEART_TANK, { id: 19323, enchant: 1896 }, {}, { id: 22397 }],
-  bearHybrid: [...FERALHEART_TANK, { id: 18531, enchant: 8721 }, {}, { id: 23198 }],
+  // wowsims 22a18fb (#1906): the Bear's Phase 1 set (feralbear/gear_sets/phase_1.gear.siml, in place of its Hybrid set;
+  // bear.gear.siml is now Pre-Raid): Roostkeeper's Visage, Gorget of Remorse, the ilvl 65 Grovekeeper leather,
+  // Cloak of the Verdant Conclave, Astral Bindings, Lover's Guile, Gloomrunner's Ring, The Uncertain Circle, Seed of
+  // Eternity, The Hanging Thread, Halberd of Regret (Recovery) and Idol of Ferocity; Wild Leather Armor Kits, Strength
+  // on the neck, Speed on the boots.
+  bearPhase1: [
+    { id: 278273, enchant: 1507 }, { id: 278475, enchant: 856 }, { id: 280987, enchant: 2488 }, { id: 278446, enchant: 1889 },
+    { id: 280988, enchant: 8719 }, { id: 278300, enchant: 1886 }, { id: 280991, enchant: 8719 }, { id: 278965 },
+    { id: 280989, enchant: 8719 }, { id: 280990, enchant: 8737 }, { id: 278426 }, { id: 278945 }, { id: 278208 }, { id: 278939 },
+    { id: 278228, enchant: 8721 }, {}, { id: 22397 },
+  ],
 };
 
 // The wowsims default consumables (#1256; Bear as 4779395). Cat: the potion slot is the Major Mana Potion (for Shifting

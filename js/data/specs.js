@@ -611,10 +611,11 @@ Object.assign(SPECS, {
     apl: DEMO_SHADOW_BRAND_APL,
     bars: SPECS.demonology.bars,
   },
-  // The feral Hybrid talents (cat and bear in one tree), on each form's build.
-  // On each form's Hybrid gear set (wowsims #1256).
+  // The feral Hybrid talents (cat and bear in one tree) on the cat's Hybrid gear set (wowsims #1256), and the Bear's
+  // Offensive talents on its Phase 1 set (wowsims 22a18fb, #1906, which dropped the Bear's Hybrid talents and gear; the
+  // key stays bearHybrid for saved characters).
   catHybrid: { ...SPECS.feralCat, build: 'Hybrid', base: 'feralCat', loadout: { ...SPECS.feralCat.loadout, items: FERAL.GEAR.catHybrid, talentsString: FERAL.HYBRID_TALENTS } },
-  bearHybrid: { ...SPECS.feralBear, build: 'Hybrid', base: 'feralBear', loadout: { ...SPECS.feralBear.loadout, items: FERAL.GEAR.bearHybrid, talentsString: FERAL.HYBRID_TALENTS } },
+  bearHybrid: { ...SPECS.feralBear, build: 'Offensive', base: 'feralBear', loadout: { ...SPECS.feralBear.loadout, items: FERAL.GEAR.bearPhase1, talentsString: FERAL.BEAR_OFFENSIVE_TALENTS } },
   // The hunter's weave build (the wowsims Melee Weave APL: shots from range, a walk in for a melee swing after each
   // Auto Shot) and the melee build (two one-handers, Aspect of the Beast, in melee all fight). wowsims 5e115e6 dropped
   // MM Weave (SV Weave's talents under another name) and BM Weave (below the BM build).
